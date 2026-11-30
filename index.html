@@ -581,6 +581,19 @@ details.wz p{margin:0 0 8px;line-height:1.6} details.wz p b{display:block;font-s
 .prep ol{margin:6px 0 4px;padding-left:1.4em}.prep li{margin:4px 0}.prep li b{display:block}
 .prep details{margin-top:8px}.prep summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
 .prep .ytgo{display:inline-block;margin:6px 0}
+.otter .otroom{display:flex;align-items:flex-end;gap:10px;margin:6px 0 8px;padding:10px;border-radius:14px;background:linear-gradient(#d9f0fb 0 62%,#bfe3c4 62%)}
+.otter .otpic{flex:none;width:112px;height:112px;padding:0;border:0;background:none;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}
+.otter .otpic .otsvg{display:block;image-rendering:pixelated}
+.otter .otpic.st0 .otsvg{width:64px;height:64px}.otter .otpic.st1 .otsvg{width:76px;height:76px}.otter .otpic.st2 .otsvg{width:88px;height:88px}
+.otter .otpic.st3 .otsvg,.otter .otpic.st4 .otsvg{width:104px;height:104px}
+.otter .otpic.hop .otsvg{animation:othop .5s ease-out 2}
+@keyframes othop{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}}
+@media (prefers-reduced-motion:reduce){.otter .otpic.hop .otsvg{animation:none}}
+.otter .otbub{flex:1;margin:0 0 30px;padding:8px 10px;border-radius:12px;background:#fff;color:#2a2a2a;font-size:.95rem;position:relative;min-height:2.4em}
+.otter .otbub:before{content:"";position:absolute;left:-8px;bottom:10px;border:8px solid transparent;border-right-color:#fff;border-left:0}
+.otter .otstat{margin:4px 0}
+.otter .otbar{height:10px;border-radius:5px;background:rgba(127,127,127,.25);overflow:hidden}.otter .otbar i{display:block;height:100%;background:#3f9ad8}
+.otter .otfeed{width:100%;min-height:52px;margin:8px 0 4px}
 .meal .mealrow button[aria-pressed="true"]{border-color:#2f9e44;background:rgba(47,158,68,.14);font-weight:700}
 .reward .tkask{margin:8px 0 0;word-break:keep-all;overflow-wrap:break-word;overflow-wrap:anywhere;line-break:strict}
 .ticket .muted{word-break:keep-all;overflow-wrap:break-word;overflow-wrap:anywhere;line-break:strict} /* its longer line breaks at a space, never inside a word */.pth::after{content:attr(data-t)}.pitchbox{display:flex;flex-direction:column;gap:8px;margin:10px auto;width:100%;max-width:480px;max-width:min(480px,max(300px,calc((100vh - 380px)/1.15)));max-width:min(480px,max(300px,calc((100dvh - 380px)/1.15)));scroll-margin-top:calc(env(safe-area-inset-top,0px) + 12px);word-break:keep-all;overflow-wrap:break-word;overflow-wrap:anywhere;line-break:strict}
@@ -918,6 +931,19 @@ const rides=v=>(v&1)+(v>>1&1);
 function bikeRides(b,f){const c=cleanBike(b); return Object.keys(c).filter(f||(()=>true)).reduce((n,d)=>n+rides(c[d]),0);}
 function bikeGain(n){return {st:Math.min(BIKECAP,n*BIKEPT),sp:BIKESPD?Math.min(BIKESPDCAP,Math.floor(n/BIKESPD)):0};}
 function bikePass(b){const n=BIKE?bikeRides(b):0, g=bikeGain(n); return {n,days:BIKE?Object.keys(cleanBike(b)).length:0,pt:g.st,sp:g.sp};}
+// v26 カワウソ: profile.otter {name, born, fed {"YYYY-MM-DD": n}}. Fish: OTSTART, and one for each note or mission record saved from born on
+// (OTDAY a day at most, by the day it was saved). What it has eaten (the sum of fed) picks its stage. Counted every time; only the feeding is saved.
+const OTTER=1, OTSTART=3, OTDAY=3, OTNAME=8, OTHUNGRY=3, OTSTAGES=[[0,"あかちゃん"],[5,"子ども"],[15,"わかもの"],[30,"おとな"],[50,"サッカー名人"]];
+const otName=v=>typeof v==="string"?Array.from(v.replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200c\u200e\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g,"").replace(/\s+/g," ").trim()).slice(0,OTNAME).join("").trim():"";
+function cleanOtter(x){if(!x||typeof x!=="object"||Array.isArray(x))return null; const name=otName(x.name), born=isoOr(x.born,""); if(!name||!born)return null;
+  const fed={}, f=x.fed; if(f&&typeof f==="object"&&!Array.isArray(f))Object.keys(f).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isInteger(f[d])&&f[d]>0&&f[d]<=99).sort().slice(-3000).forEach(d=>fed[d]=f[d]);
+  return {name,born,fed};}
+function otterEarn(es,ms,born){const per={}; (es||[]).concat(ms||[]).forEach(r=>{if(!r)return; const at=isoOr(r.createdAt,""); if(!at||at<born)return; const d=wday(r); per[d]=(per[d]||0)+1;});
+  return Object.keys(per).reduce((n,d)=>n+Math.min(OTDAY,per[d]),0);}
+function otterPass(p,es,ms){const o=OTTER&&p?cleanOtter(p.otter):null; if(!o)return null;
+  const fed=Object.keys(o.fed).reduce((n,d)=>n+o.fed[d],0), got=OTSTART+otterEarn(es,ms,o.born);
+  let st=0; OTSTAGES.forEach((x,i)=>{if(fed>=x[0])st=i;}); const nx=OTSTAGES[st+1], days=Object.keys(o.fed).sort();
+  return {name:o.name,born:o.born,fed,got,left:Math.max(0,got-fed),st,next:nx?nx[0]-fed:0,last:days.length?days[days.length-1]:"",o};}
 function mealPass(m){const c=cleanMeal(m); let pt=0, days=0; Object.keys(c).forEach(d=>{pt+=MEALPT[c[d]]; days++;}); return {pt:Math.min(MEALCAP,pt),raw:pt,days};}
 const WZ=Object.create(null); WAZA.forEach(w=>{WZ[w[0]]=w;});
 // the hero's goal with a learned シュート ({a} the passer) and the hero's assist with a learned パス ({s} the scorer)
@@ -2296,6 +2322,7 @@ function cleanProfile(p){const pick=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0;
   const ml=cleanMeal(p.meal); if(Object.keys(ml).length)p.meal=ml; else delete p.meal; // v22.3
   const pr=cleanPrep(p.prep); if(Object.keys(pr).length)p.prep=pr; else delete p.prep; // v24.7
   const bk=cleanBike(p.bike); if(Object.keys(bk).length)p.bike=bk; else delete p.bike; // v24.9
+  const ot=cleanOtter(p.otter); if(ot)p.otter=ot; else delete p.otter; // v26
   return p;}
 function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LS)||"{}");entries=d.entries||[];if(Array.isArray(entries))entries.forEach(kjNote);if(d.profile)profile=cleanProfile(Object.assign(profile,d.profile));if(d.game){game=Object.assign(newGame(),d.game);game.made=cleanMade(game.made);}}catch(e){}}
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify({entries,profile,game}));return true;}catch(e){return false;}}
@@ -2399,7 +2426,7 @@ function cleanGame(x){
   return g;
 }
 function cleanBackupProfile(x){const s=(v,n)=>typeof v==="string"?v.trim().slice(0,n):"";
-  return cleanProfile({name:s(x.name,12),number:x.number,team:s(x.team,12),color:x.color,pos:x.pos,side:x.side,hair:x.hair,hairColor:x.hairColor,skin:x.skin,wx:x.wx,chal:x.chal,mnames:x.mnames,meal:x.meal,prep:x.prep,bike:x.bike});}
+  return cleanProfile({name:s(x.name,12),number:x.number,team:s(x.team,12),color:x.color,pos:x.pos,side:x.side,hair:x.hair,hairColor:x.hairColor,skin:x.skin,wx:x.wx,chal:x.chal,mnames:x.mnames,meal:x.meal,prep:x.prep,bike:x.bike,otter:x.otter});}
 function bkParse(text){
   let d; try{d=JSON.parse(String(text||"").trim());}catch(e){return null;}
   if(!d||typeof d!=="object"||d.app!=="soccer-note"||!Array.isArray(d.entries))return null;
@@ -2431,7 +2458,11 @@ function bkPlan(d){
   Object.keys(bp).forEach(k=>{prep[k]=(pp[k]||0)|bp[k];}); const addPrep=Object.keys(bp).filter(k=>prep[k]!==pp[k]);
   const bb=cleanBike(d.profile&&d.profile.bike), pb=cleanBike(profile.bike), bike=Object.assign({},pb); // v24.9
   Object.keys(bb).forEach(k=>{bike[k]=(pb[k]||0)|bb[k];}); const addBike=Object.keys(bb).filter(k=>bike[k]!==pb[k]);
-  return {add,addM,fixJ,addMade,addNames,addMeal,addPrep,addBike,meal:cleanMeal(Object.assign({},bm,pm)),prep:cleanPrep(prep),bike:cleanBike(bike),names:Object.assign({},bn,mn),useGame:!!d.game&&ahead(d.game,game),usePt:!!d.game&&ptSpentOf(d.game)>ptSpentOf(game),useLp:!!d.game&&lpOf(d.game)>lpOf(game),usePb:!!d.game&&Object.keys(PLAYBONUS).some(k=>pbOf(d.game,k)>pbOf(game,k)),useProfile:!!d.profile&&!profile.name&&!profile.pos&&!!(d.profile.name||d.profile.pos)};
+  const bo=cleanOtter(d.profile&&d.profile.otter), po=cleanOtter(profile.otter); let otter=po, addOtter=false; // v26
+  if(bo&&!po){otter=bo; addOtter=true;}
+  else if(bo&&po){const f=Object.assign({},po.fed); Object.keys(bo.fed).forEach(k=>{if((f[k]||0)<bo.fed[k]){f[k]=bo.fed[k]; addOtter=true;}});
+    const born=bo.born<po.born?bo.born:po.born; if(born!==po.born)addOtter=true; otter={name:po.name,born,fed:f};}
+  return {add,addM,fixJ,addMade,addNames,addMeal,addPrep,addBike,addOtter,otter,meal:cleanMeal(Object.assign({},bm,pm)),prep:cleanPrep(prep),bike:cleanBike(bike),names:Object.assign({},bn,mn),useGame:!!d.game&&ahead(d.game,game),usePt:!!d.game&&ptSpentOf(d.game)>ptSpentOf(game),useLp:!!d.game&&lpOf(d.game)>lpOf(game),usePb:!!d.game&&Object.keys(PLAYBONUS).some(k=>pbOf(d.game,k)>pbOf(game,k)),useProfile:!!d.profile&&!profile.name&&!profile.pos&&!!(d.profile.name||d.profile.pos)};
 }
 // v14 the notes with the file's counts put back on the notes in fixJ (only {jug} changes), and what the device would hold after a restore.
 const withJug=(list,fixJ)=>{const f=new Map(fixJ.map(e=>[e.id,e])); return list.map(e=>f.has(e.id)?Object.assign({},e,{jug:cleanJug(f.get(e.id).jug)}):e);};
@@ -2812,7 +2843,7 @@ function viewHome(g){
   const max=Math.max(10,...Object.values(g.stats));
   const list=STATS.map(([k,t])=>`<div><span>${t}</span><span class="b"><i style="width:${Math.round(g.stats[k]/max*100)}%"></i></span><em>${g.stats[k]}</em></div>`).join("");
   const pw=profile.pos?`<p class="muted">${POS[profile.pos].n}は ${Object.entries(POS[profile.pos].w).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k])=>STATS.find(s=>s[0]===k)[1]).join("と ")}が とくに 大事。</p>`:"";
-  return `${settingsOpen?viewSettings():""}${setup}${empty}${ez}${nz}${sn}${hb}${ng}${missionPanel(g)}${streakPanel(g)}${growthCard(g)}${mealCard(g)}${bikeCard(g)}${prepCard(g)}${tkb}${shopNews(g)}
+  return `${settingsOpen?viewSettings():""}${setup}${empty}${ez}${nz}${sn}${hb}${ng}${missionPanel(g)}${streakPanel(g)}${OTTER?otterCard(g):""}${growthCard(g)}${mealCard(g)}${bikeCard(g)}${prepCard(g)}${tkb}${shopNews(g)}
   <section class="panel" id="ability"><h2>のうりょく</h2><div class="stats">${radar(g.stats)}<div class="statlist">${list}</div></div>
   ${ptBox(g)}
   ${g.stats.speed?"":`<p class="muted" id="speedHint">🏃 スピード(足の 速さ)は 新しい のうりょく。 体ポイントで 上げられるよ!</p>`}
@@ -2891,6 +2922,59 @@ async function setPrep(b){if(prepBusy||!loaded()||!profReady||!BODYCARE)return; 
   try{await store.setProfile({prep:p});}catch(e){prepBusy=false;flash("ほぞんできませんでした。");render();return;}
   prepBusy=false; render(); if(v&b)say(b===1?"じゅんび運動 やった! けがに 強い 体に なるよ。":"ぎゃく足デー! りょう足を 使える ように なろう!");
   let f=document.querySelector(`[data-prep="${b}"]`); if(f&&f.closest("details:not([open])"))f=document.querySelector("#fold-prepCard>summary"); if(f)f.focus();}
+// v26 カワウソの へや. OTPX: the frames, rows of letters (p: the colours). otterSVG draws one as rects (a row's run of one colour is one rect).
+const OTPX={"w":32,"h":32,"p":{"O":"#3b2314","b":"#94603a","d":"#6e4426","l":"#efd8b4","e":"#1c1410","w":"#ffffff","n":"#2a1a10","p":"#f4a3a3","m":"#5a3220","f":"#8fc0e0","F":"#3f73a0","g":"#c9e4f2","k":"#ffffff","K":"#2a2a2a","h":"#e2403b","y":"#f2c21a","Y":"#b8860b"},"f":{"idle":["................................","................................",".......O...OOOOOOOOOO...O.......","......ObOOObbbbbbbbbbOOObO......",".....ObbbbbbbbbbbbbbbbbbbbO.....","....ObbdbbbbbbbbbbbbbbbbdbbO....",".....ObbbbbbbbbbbbbbbbbbbbO.....",".....ObbbbbbbbbbbbbbbbbbbbO.....",".....ObbbbbbbbbbbbbbbbbbbbO.....",".....ObbbbwebbbbbbbbwebbbbO.....",".....ObbbbeebllllllbeebbbbO.....",".....ObblleelllllllleellbbO.....",".....OblllllllnwnnlllllllbO.....",".....ObppllllllnnllllllppbO.....",".....ObllllldllmmlldlllllbO.....","......ObbbllllmllmllllbbbO......",".......ObbbllllllllllbbbO.......","........ObbbllllllllbbbO........","........ObbbbbbbbbbbbbbO........",".......ObbbdddlllldddbbbO.......",".......ObbdddddlldddddbbO.......","......ObbbdddddlldddddbbbO......","......ObbbbdddlllldddbbbbO......","......ObbbllllllllllllbbbO......","......ObbbllllllllllllbbbdOOO...",".......ObbbllllllllllbbbdddddO..",".......ObbbllllllllllbbbddddddO.","........ObbbllllllllbbbdddddddO.","........OOddlllllllldddddddddO..",".......OddddddllllddddddddOOO...",".......OddddddOOOOddddddOO......","........OOddOO....OOddOO........"],"happy":["................................","................................",".......O...OOOOOOOOOO...O.......","......ObOOObbbbbbbbbbOOObO......",".....ObbbbbbbbbbbbbbbbbbbbO.....","....ObbdbbbbbbbbbbbbbbbbdbbO....",".....ObbbbbbbbbbbbbbbbbbbbO.....",".....ObbbbbbbbbbbbbbbbbbbbO.....",".....ObbbbbbbbbbbbbbbbbbbbO.....",".....ObbbbeebbbbbbbbeebbbbO.....",".....ObbbebbellllllebbebbbO.....",".....ObbllllllllllllllllbbO.....",".....OblllllllnwnnlllllllbO.....",".....ObppllllllnnllllllppbO.....",".....ObllllldllmmlldlllllbO.....","......ObbbllllmllmllllbbbO......",".......ObbbllllllllllbbbO.......","........ObbbllllllllbbbO........","........ObbbbbbbbbbbbbbO........",".......ObbbdddlllldddbbbO.......",".......ObbdddddlldddddbbO.......","......ObbbdddddlldddddbbbO......","......ObbbbdddlllldddbbbbO......","......ObbbllllllllllllbbbO......","......ObbbllllllllllllbbbdOOO...",".......ObbbllllllllllbbbdddddO..",".......ObbbllllllllllbbbddddddO.","........ObbbllllllllbbbdddddddO.","........OOddlllllllldddddddddO..",".......OddddddllllddddddddOOO...",".......OddddddOOOOddddddOO......","........OOddOO....OOddOO........"],"eat":["................................","................................",".......O...OOOOOOOOOO...O.......","......ObOOObbbbbbbbbbOOObO......",".....ObbbbbbbbbbbbbbbbbbbbO.....","....ObbdbbbbbbbbbbbbbbbbdbbO....",".....ObbbbbbbbbbbbbbbbbbbbO.....",".....ObbbbbbbbbbbbbbbbbbbbO.....",".....ObbbbbbbbbbbbbbbbbbbbO.....",".....ObbbbeebbbbbbbbeebbbbO.....",".....ObbbebbellllllebbebbbO.....",".....ObbllllllllllllllllbbO.....",".....OblllllllnwnnlllllllbO.....",".....ObppllllllnnllllllppbO.....",".....ObllllldlllllldlllllbO.....","......ObbbllllmmmmllllbbbO......",".......ObbblFFFmmlllFFbbO.......","........ObbFfffffFlFfbbO........","........ObFfwfffffffffbO........",".......ObbFfeffffffffbbbO.......",".......ObbdFggggggdFgdbbO.......","......ObbbddFFFFldddFFbbbO......","......ObbbbdddlllldddbbbbO......","......ObbbllllllllllllbbbO......","......ObbbllllllllllllbbbdOOO...",".......ObbbllllllllllbbbdddddO..",".......ObbbllllllllllbbbddddddO.","........ObbbllllllllbbbdddddddO.","........OOddlllllllldddddddddO..",".......OddddddllllddddddddOOO...",".......OddddddOOOOddddddOO......","........OOddOO....OOddOO........"],"sleepy":["................................","................................",".......O...OOOOOOOOOO...O.......","......ObOOObbbbbbbbbbOOObO......",".....ObbbbbbbbbbbbbbbbbbbbO.....","....ObbdbbbbbbbbbbbbbbbbdbbO....",".....ObbbbbbbbbbbbbbbbbbbbO.....",".....ObbbbbbbbbbbbbbbbbbbbO.....",".....ObbbbbbbbbbbbbbbbbbbbO.....",".....ObbbbbbbbbbbbbbbbbbbbO.....",".....ObbbeeeelllllleeeebbbO.....",".....ObbllllllllllllllllbbO.....",".....OblllllllnwnnlllllllbO.....",".....ObppllllllnnllllllppbO.....",".....ObllllldllmmlldlllllbO.....","......ObbbllllmllmllllbbbO......",".......ObbbllllllllllbbbO.......","........ObbbllllllllbbbO........","........ObbbbbbbbbbbbbbO........",".......ObbbdddlllldddbbbO.......",".......ObbdddddlldddddbbO.......","......ObbbdddddlldddddbbbO......","......ObbbbdddlllldddbbbbO......","......ObbbllllllllllllbbbO......","......ObbbllllllllllllbbbdOOO...",".......ObbbllllllllllbbbdddddO..",".......ObbbllllllllllbbbddddddO.","........ObbbllllllllbbbdddddddO.","........OOddlllllllldddddddddO..",".......OddddddllllddddddddOOO...",".......OddddddOOOOddddddOO......","........OOddOO....OOddOO........"],"ball":["................................","................................",".......O...OOOOOOOOOO...O.......","......ObOOObbbbbbbbbbOOObO......",".....ObbbbbbbbbbbbbbbbbbbbO.....","....ObbdbbbbbbbbbbbbbbbbdbbO....",".....ObbbbbbbbbbbbbbbbbbbbO.....",".....ObbbbbbbbbbbbbbbbbbbbO.....",".....ObbbbbbbbbbbbbbbbbbbbO.....",".....ObbbbeebbbbbbbbeebbbbO.....",".....ObbbebbellllllebbebbbO.....",".....ObbllllllllllllllllbbO.....",".....OblllllllnwnnlllllllbO.....",".....ObppllllllnnllllllppbO.....",".....ObllllldllmmlldlllllbO.....","......ObbbllllmllmllllbbbO......",".......ObbbllllllllllbbbO.......","........ObbbllllllllbbbO........","........ObbbbbKkkKbbbbbO........",".......ObbbddkkkkkkkdbbbO.......",".......ObbddkkkKKkkkddbbO.......","......ObbbddKkKKKKkKddbbbO......","......ObbbbdkkKKKKkkdbbbbO......","......ObbbllkkkkkkkkllbbbO......","......ObbblllKkkkkKlllbbbdOOO...",".......ObbblllkKKklllbbbdddddO..",".......ObbbllllllllllbbbddddddO.","........ObbbllllllllbbbdddddddO.","........OOddlllllllldddddddddO..",".......OddddddllllddddddddOOO...",".......OddddddOOOOddddddOO......","........OOddOO....OOddOO........"],"band":["................................","................................",".......O...OOOOOOOOOO...O.......","......ObOOObbbbbbbbbbOOObO......",".....ObbbbbbbbbbbbbbbbbbbbO.....","....ObbhhhhhhhhhhhhhhhhhhhbO....",".....ObhhhhhhhhhhhhhhhhhhhO.....",".....ObbbbbbbbbbbbbbbbbbbbO.....",".....ObbbbbbbbbbbbbbbbbbbbO.....",".....ObbbbwebbbbbbbbwebbbbO.....",".....ObbbbeebllllllbeebbbbO.....",".....ObblleelllllllleellbbO.....",".....OblllllllnwnnlllllllbO.....",".....ObppllllllnnllllllppbO.....",".....ObllllldllmmlldlllllbO.....","......ObbbllllmllmllllbbbO......",".......ObbbllllllllllbbbO.......","........ObbbllllllllbbbO........","........ObbbbbKkkKbbbbbO........",".......ObbbddkkkkkkkdbbbO.......",".......ObbddkkkKKkkkddbbO.......","......ObbbddKkKKKKkKddbbbO......","......ObbbbdkkKKKKkkdbbbbO......","......ObbbllkkkkkkkkllbbbO......","......ObbblllKkkkkKlllbbbdOOO...",".......ObbblllkKKklllbbbdddddO..",".......ObbbllllllllllbbbddddddO.","........ObbbllllllllbbbdddddddO.","........OOddlllllllldddddddddO..",".......OddddddllllddddddddOOO...",".......OddddddOOOOddddddOO......","........OOddOO....OOddOO........"]}};
+const otSvgC={};
+function otterSVG(f,cls){f=own(OTPX.f,f)?f:"idle"; if(!otSvgC[f]){const rows=OTPX.f[f]; let r="";
+    rows.forEach((row,y)=>{let x=0; while(x<row.length){const c=row[x]; let n=1; while(x+n<row.length&&row[x+n]===c)n++; if(c!==".")r+=`<rect x="${x}" y="${y}" width="${n}" height="1" fill="${OTPX.p[c]}"/>`; x+=n;}});
+    otSvgC[f]=r;}
+  return `<svg class="otsvg${cls?" "+cls:""}" viewBox="0 0 ${OTPX.w} ${OTPX.h}" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${otSvgC[f]}</svg>`;}
+const OTPET=["キュッ! なでて くれて ありがとう!","今日も ボールに さわった?","ノートを 書くと 魚が もらえるんだって!","パスを もらえる 場所に 動こうね!","こぼれ球、いっしょに 追いかけよう!",
+  "サッカー している ところ、見たいな!","がんばった ことを ノートに 書いてね!","キュイキュイ! いっしょに 大きく なろうね!"];
+let otBusy=false, otEdit=false, otSay="", otHop=false, otPetI=0, otEat=false;
+const otDays=(a,b)=>Math.round((Date.parse(b+"T00:00:00Z")-Date.parse(a+"T00:00:00Z"))/864e5);
+function otterMood(o){const t=today(); if(o.o.fed[t])return "full"; const last=o.last||wday({createdAt:o.born,date:t}); return otDays(last,t)>=OTHUNGRY?"hungry":"ok";}
+function otterCard(g){if(!OTTER||!loaded()||!profReady||(!profile.name&&!g.es.length))return "";
+  const o=otterPass(profile,g.es,g.ms);
+  if(!o||otEdit)return `<section class="panel otter" id="otterCard"><h2>🦦 カワウソの へや</h2>
+  <div class="otroom"><div class="otpic st0">${otterSVG(o?"happy":"sleepy")}</div></div>
+  <p>${o?`${esc(o.name)}の 新しい 名前を つけてね。`:"カワウソの あかちゃんが やって 来たよ! 名前を つけて あげよう。"}</p>
+  <form class="mname" id="otForm" autocomplete="off"><label for="ot-in">名前 <span class="muted">(${OTNAME}文字 まで)</span></label>
+  <input id="ot-in" type="text" maxlength="${OTNAME*2}" value="${o?esc(o.name):""}" enterkeyhint="done" spellcheck="false">
+  <div class="row"><button class="primary" type="submit"${otBusy?" disabled":""}>${o?"OK":"この 名前に する"}</button>${o?`<button class="ghost" type="button" id="otCancel">やめる</button>`:""}</div></form>
+  <p class="muted">ノートや ミッションで もらえる 🐟 魚を あげると、大きく 育つよ。</p></section>`;
+  const mood=otterMood(o), stn=OTSTAGES[o.st][1], nx=OTSTAGES[o.st+1];
+  const frame=otEat?"eat":otHop?"happy":mood==="hungry"?"sleepy":o.st>=4?"band":o.st>=3?"ball":mood==="full"?"happy":"idle";
+  const line=otSay||(mood==="hungry"?(o.left?"おなか すいたなあ… 魚を ちょうだい!":"おなか すいたなあ… ノートを 書いて 魚を もって来てね!")
+    :o.left?"魚の においが する! ちょうだい!":mood==="full"?"おなか いっぱい! 今日も サッカー がんばってね!":"ノートを 書いたら 魚を もって来てね!");
+  const pct=nx?Math.round((o.fed-OTSTAGES[o.st][0])/(nx[0]-OTSTAGES[o.st][0])*100):100;
+  return `<section class="panel otter" id="otterCard"><h2>🦦 ${esc(o.name)}の へや</h2>
+  <div class="otroom"><button type="button" class="otpic st${o.st}${otHop?" hop":""}" id="otPet" aria-label="${esc(o.name)}を なでる">${otterSVG(frame)}</button>
+  <p class="otbub" id="otBub">${esc(line)}</p></div>
+  <p class="otstat"><b>${esc(o.name)}</b> (${stn}) ・ 食べた 魚: <b>${o.fed}</b>ひき</p>
+  <div class="otbar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+  <p class="muted" id="otNext">${nx?`次の すがた(${nx[1]})まで あと ${o.next}ひき`:"一番 大きく なったよ! これからも 魚を あげてね。"}</p>
+  <button type="button" class="primary otfeed" id="otFeed"${o.left&&!otBusy?"":" disabled"}>🐟 魚を あげる <small>(のこり ${o.left}ひき)</small></button>
+  <p class="muted" id="otHow">🐟 ノートを 書くと 1ぴき、ミッションを すると 1ぴき もらえるよ(1日 ${OTDAY}びき まで)。</p>
+  <button type="button" class="ghost mini" id="otRename">名前を かえる</button></section>`;}
+async function otterName(v){if(otBusy||!OTTER||!loaded()||!profReady)return; const n=otName(v); if(!n){flash("名前を 入れてね。");const f=$("#ot-in");if(f)f.focus();return;}
+  const was=cleanOtter(profile.otter), o=was?{name:n,born:was.born,fed:was.fed}:{name:n,born:new Date().toISOString(),fed:{}};
+  otBusy=true; render();
+  try{await store.setProfile({otter:o});}catch(e){otBusy=false;flash("ほぞんできませんでした。");render();return;}
+  otBusy=false; otEdit=false; otSay=was?`${n}って よんでね!`:`はじめまして! ${n}だよ。 よろしくね!`; otHop=!was; render(); say(otSay); otAfter();
+  const f=$("#otPet"); if(f)f.focus();}
+async function otterFeed(){if(otBusy||!OTTER||!loaded()||!profReady||!lastG)return; const o=otterPass(profile,lastG.es,lastG.ms); if(!o||!o.left)return;
+  const d=today(), fed=Object.assign({},o.o.fed); fed[d]=Math.min(99,(fed[d]||0)+1);
+  otBusy=true; render();
+  try{await store.setProfile({otter:{name:o.name,born:o.born,fed}});}catch(e){otBusy=false;flash("ほぞんできませんでした。");render();return;}
+  otBusy=false; const n=otterPass(profile,lastG.es,lastG.ms), up=n&&n.st>o.st;
+  otSay=up?`🎉 ${o.name}が 大きく なった! 「${OTSTAGES[n.st][1]}」に なったよ!`:"モグモグ… おいしい! ありがとう!"; otEat=!up; otHop=up; render(); say(otSay); otAfter();
+  const f=$("#otFeed"); if(f&&!f.disabled)f.focus(); else{const p=$("#otPet"); if(p)p.focus();}}
+function otterPet(){const o=lastG&&otterPass(profile,lastG.es,lastG.ms); if(!o)return; otSay=otterMood(o)==="hungry"&&o.left?"なでて くれて うれしい! でも おなかが すいたな…":OTPET[otPetI++%OTPET.length];
+  otHop=true; otEat=false; render(); say(otSay); otAfter(); const f=$("#otPet"); if(f)f.focus();}
+let otT=0; function otAfter(){clearTimeout(otT); otT=setTimeout(()=>{otHop=false; otEat=false; const p=$("#otPet"); if(p&&tab==="home"){p.classList.remove("hop"); const o=lastG&&otterPass(profile,lastG.es,lastG.ms);
+  if(o){const mood=otterMood(o); p.innerHTML=otterSVG(mood==="hungry"?"sleepy":o.st>=4?"band":o.st>=3?"ball":mood==="full"?"happy":"idle");}}
+  otT=setTimeout(()=>{otSay="";},3600);},1400);} // what it said stays until the next drawing of home after 5 s (the room may fold then)
 // v24.9 自転車: today's ride to practice. A second tap takes it back (today only).
 let bikeBusy=false;
 function bikeCard(g){if(!BIKE||!loaded()||!profReady||(!profile.name&&!g.es.length))return "";
@@ -3520,16 +3604,16 @@ async function bkApply(){
       for(let i=0;i<p.add.length;i++){await db.collection("entries").doc(p.add[i].id).set(p.add[i]);const m=$("#bkmsg");if(m)m.textContent=`もどしています… ${i+1} / ${p.add.length}`;}
       await bkApplyNotesDb(p); // v14: the counts an older page dropped go back on those notes ({jug} only); the notes stay here until the snapshot lands
       {const add=p.add, addM=p.addM, fixJ=p.fixJ; p=bkPlan(d); p.add=add; p.addM=addM; p.fixJ=fixJ;} // a name changed or a match record that came in meanwhile is not overwritten
-      if(p.useProfile)await store.setProfile(Object.assign({},d.profile,{mnames:p.names,meal:p.meal,prep:p.prep,bike:p.bike}));
-      else if(p.addNames.length||p.addMeal.length||p.addPrep.length||p.addBike.length)await store.setProfile({mnames:p.names,meal:p.meal,prep:p.prep,bike:p.bike});
+      if(p.useProfile)await store.setProfile(Object.assign({},d.profile,{mnames:p.names,meal:p.meal,prep:p.prep,bike:p.bike,otter:p.otter}));
+      else if(p.addNames.length||p.addMeal.length||p.addPrep.length||p.addBike.length||p.addOtter)await store.setProfile({mnames:p.names,meal:p.meal,prep:p.prep,bike:p.bike,otter:p.otter});
       {const q=bkPlan(d); p.useGame=q.useGame; p.addMade=q.addMade; p.usePt=q.usePt; p.useLp=q.useLp; p.usePb=q.usePb;} // and the match record as it is after that write
       if(p.useGame||p.addMade.length||p.usePt||p.useLp||p.usePb){game=bkGame(p,d);await store.setGame();}
     }else{
       const before=[entries,game,profile];
       entries=withJug(entries,p.fixJ).concat(p.add); // v14: a new array (and new objects for the counts put back), so the roll-back below still holds
       if(p.useGame||p.addMade.length||p.usePt||p.useLp||p.usePb)game=bkGame(p,d);
-      if(p.useProfile)profile=cleanProfile(Object.assign({},profile,d.profile,{mnames:p.names,meal:p.meal,prep:p.prep,bike:p.bike}));
-      else if(p.addNames.length||p.addMeal.length||p.addPrep.length||p.addBike.length)profile=cleanProfile(Object.assign({},profile,{mnames:p.names,meal:p.meal,prep:p.prep,bike:p.bike}));
+      if(p.useProfile)profile=cleanProfile(Object.assign({},profile,d.profile,{mnames:p.names,meal:p.meal,prep:p.prep,bike:p.bike,otter:p.otter}));
+      else if(p.addNames.length||p.addMeal.length||p.addPrep.length||p.addBike.length||p.addOtter)profile=cleanProfile(Object.assign({},profile,{mnames:p.names,meal:p.meal,prep:p.prep,bike:p.bike,otter:p.otter}));
       if(!lsSave()){[entries,game,profile]=before;throw new Error("local");}
     }
     // v14: the records last, on their own: a failure there never undoes the notes, the match record, the look, the made pieces or the names.
@@ -4250,8 +4334,9 @@ function foldHome(){if(missionOpen&&mdraft[missionOpen])return;
   const meal=document.getElementById("mealCard"), ate=meal&&meal.querySelector('[data-meal][aria-pressed="true"]');
   const prc=document.getElementById("prepCard"), did=prc&&prc.querySelector('[data-prep][aria-pressed="true"]'); // v24.7
   const bkc=document.getElementById("bikeCard"), rode=bkc&&bkc.querySelector('[data-bike][aria-pressed="true"]'); // v24.9
-  ["posPanel","tipBook","spBook","skillBook","wazaBook","lookBook"].concat(ate?["mealCard"]:[]).concat(rode?["bikeCard"]:[]).concat(did?["prepCard"]:[]).forEach(id=>{const p=document.getElementById(id), h=p&&p.children[0]; if(!h||h.tagName!=="H2")return;
-    const d=foldBox(id,"",id==="mealCard"?"✓ 食べたよ":id==="prepCard"?"✓ やったよ":id==="bikeCard"?"✓ 行ったよ":"",[...p.children].slice(1)); if(!d)return; d.classList.add("pf"); const sm=d.querySelector("summary"); sm.insertBefore(h,sm.firstChild); sm.querySelector(".fold-t").remove();});}
+  const otf=document.getElementById("otFeed"), otz=!!otf&&otf.disabled&&!otBusy&&!otSay; // v26 nothing to give and nothing just said
+  ["posPanel","tipBook","spBook","skillBook","wazaBook","lookBook"].concat(ate?["mealCard"]:[]).concat(rode?["bikeCard"]:[]).concat(did?["prepCard"]:[]).concat(otz?["otterCard"]:[]).forEach(id=>{const p=document.getElementById(id), h=p&&p.children[0]; if(!h||h.tagName!=="H2")return;
+    const d=foldBox(id,"",id==="mealCard"?"✓ 食べたよ":id==="prepCard"?"✓ やったよ":id==="bikeCard"?"✓ 行ったよ":id==="otterCard"?"🐟 0ひき":"",[...p.children].slice(1)); if(!d)return; d.classList.add("pf"); const sm=d.querySelector("summary"); sm.insertBefore(h,sm.firstChild); sm.querySelector(".fold-t").remove();});}
 // The newest notes only; もっと 見る shows ten more. A note that is being worked on (a comment, stamps, the question before deleting) is never hidden.
 function foldNotes(){const ns=[...document.querySelectorAll("#view article.note")], old=document.getElementById("notesMore"); if(old)old.remove(); if(!ns.length)return;
   let lim=NOTES0+notesMore; ns.forEach((n,i)=>{if(i>=lim&&(n.querySelector("textarea,.stamp-pick,[data-delyes]")||n.dataset.id===handoff))lim=i+1;});
@@ -4269,7 +4354,7 @@ function bigWz(){const b=document.getElementById("pitchBox"); if(!b)return; cons
 function renderView(g){
   g=g||lastG;
   const ae=document.activeElement, active=ae&&ae.id, sg=!active&&ae&&ae.dataset&&ae.dataset.v!==undefined&&ae.parentElement&&ae.parentElement.dataset.seg?[ae.parentElement.dataset.seg,ae.dataset.v]:null;
-  const keep={};document.querySelectorAll('#view [id^="pc-"],#view #s-name,#view #s-num,#view #s-team,#view #bk-code,#view #wx-q,#view #gc-in,#view #mn-in').forEach(el=>keep[el.id]=el.value);
+  const keep={};document.querySelectorAll('#view [id^="pc-"],#view #s-name,#view #s-num,#view #s-team,#view #bk-code,#view #wx-q,#view #gc-in,#view #mn-in,#view #ot-in').forEach(el=>keep[el.id]=el.value);
   const mf=document.querySelector("#view #mnForm"), km=mf?mf.dataset.mate:null; // a name being typed belongs to one teammate
   const wait=!loaded()&&(tab==="team"||tab==="notes");
   if(BIGP)bigPitch(); // v25.8
@@ -4900,6 +4985,7 @@ async function setMateName(id,v){
   try{await store.setProfile({mnames:names});}catch(err){flash("ほぞんできませんでした。もう一度 ためしてください。");return;}
   mateEdit=null; render(); const f=document.querySelector(`[data-mname="${id}"]`); if(f)f.focus();
 }
+$("#view").addEventListener("submit",e=>{if(e.target.id!=="otForm")return; e.preventDefault(); const el=$("#ot-in"); otterName(el?el.value:"");}); // v26
 $("#view").addEventListener("submit",e=>{if(e.target.id!=="mnForm")return; e.preventDefault(); const el=$("#mn-in"); setMateName(e.target.dataset.mate,el?el.value:"");});
 // The side row in settings: shown for FW, MF and DF with the places that line has (left and right for a FW or DF, and the middle
 // too for a MF); a tap on the picked side takes it off.
@@ -4946,6 +5032,10 @@ $("#view").addEventListener("click",async e=>{
   if(b.dataset.meal){await setMeal(+b.dataset.meal);return;} // v22.3
   if(b.dataset.prep){await setPrep(+b.dataset.prep);return;} // v24.7
   if(b.dataset.bike){await setBike(+b.dataset.bike);return;} // v24.9
+  if(b.id==="otFeed"){await otterFeed();return;} // v26
+  if(b.id==="otPet"){otterPet();return;}
+  if(b.id==="otRename"){otEdit=true;otSay="";render();const f=$("#ot-in");if(f){f.focus();try{f.select();}catch(err){}}return;}
+  if(b.id==="otCancel"){otEdit=false;render();const f=$("#otRename");if(f)f.focus();return;}
   if(b.dataset.mname){if(!loaded()||!profReady){flash("読みこみ中です。少し 待ってから もう一度 おしてね。");return;}mateEdit=b.dataset.mname;render();const f=$("#mn-in");if(f){f.focus();try{f.select();}catch(err){}}return;}
   if(b.id==="mnCancel"){const id=mateEdit;mateEdit=null;render();const f=document.querySelector(`[data-mname="${id}"]`);if(f)f.focus();return;}
   if(b.id==="mnReset"){await setMateName(mateEdit,"");return;}
@@ -5205,7 +5295,7 @@ Promise.resolve(use).then(d=>{
   db.collection("entries").onSnapshot(snap=>{clearTimeout(timer);mode="db";entries=snap.docs.map(x=>kjNote(Object.assign({id:x.id},x.data())));render();},
     err=>{clearTimeout(timer);mode="error";render();});
   msListen(); // v14: the mission records, apart from the notes (a failure there never sets mode)
-  db.doc("profile/main").onSnapshot(s=>{const was=profReady&&loaded(), before=was?curGoal():null; profReady=true;if(s.exists){const d=s.data()||{};profile=cleanProfile(Object.assign({},profile,d,{mnames:d.mnames,meal:d.meal,prep:d.prep,bike:d.bike}));}if(was)followGoal(before,curGoal());if(was)freshDraft();render();},()=>{profReady=true;render();});
+  db.doc("profile/main").onSnapshot(s=>{const was=profReady&&loaded(), before=was?curGoal():null; profReady=true;if(s.exists){const d=s.data()||{};profile=cleanProfile(Object.assign({},profile,d,{mnames:d.mnames,meal:d.meal,prep:d.prep,bike:d.bike,otter:d.otter}));}if(was)followGoal(before,curGoal());if(was)freshDraft();render();},()=>{profReady=true;render();});
   // Skip echoes of our own writes while one is queued or a match is being played back: the local state is already ahead.
   db.doc("game/main").onSnapshot(s=>{if(gameBusy||(live&&!live.done))return;gameReady=true;if(s.exists){game=Object.assign(newGame(),s.data());game.made=cleanMade(game.made);}render();},()=>{});
 }).catch(()=>{goLocal();});
