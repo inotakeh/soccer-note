@@ -581,6 +581,8 @@ details.wz p{margin:0 0 8px;line-height:1.6} details.wz p b{display:block;font-s
 .prep ol{margin:6px 0 4px;padding-left:1.4em}.prep li{margin:4px 0}.prep li b{display:block}
 .prep details{margin-top:8px}.prep summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
 .prep .ytgo{display:inline-block;margin:6px 0}
+@media (max-width:459px){.tabrow button{font-size:.72rem;letter-spacing:-.02em}} /* v26.1 six tabs */
+.tabrow .dot.otdot{background:#3f9ad8;color:#fff}
 .otter .otroom{display:flex;align-items:flex-end;gap:10px;margin:6px 0 8px;padding:10px;border-radius:14px;background:linear-gradient(#d9f0fb 0 62%,#bfe3c4 62%)}
 .otter .otpic{flex:none;width:112px;height:112px;padding:0;border:0;background:none;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}
 .otter .otpic .otsvg{display:block;image-rendering:pixelated}
@@ -796,6 +798,8 @@ button.pt{min-width:48px;min-height:48px;justify-content:center;cursor:pointer;z
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5H3v1a4 4 0 0 0 4 4M17 5h4v1a4 4 0 0 1-4 4M12 14v4M8 21h8"/></svg>しあい<span class="dot" id="tkdot" hidden></span></button>
   <button type="button" data-tab="notes">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>ノート</button>
+  <button type="button" data-tab="otter" id="otTab" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="7" r="2"/><circle cx="18.5" cy="7" r="2"/><path d="M12 4.5c4.4 0 7.5 3 7.5 7.5S16.4 20 12 20s-7.5-3.6-7.5-8S7.6 4.5 12 4.5z"/><path d="M11 13.5h2M9 10.5v.5M15 10.5v.5"/></svg>カワウソ<span class="dot otdot" id="otdot" hidden></span></button>
   </div>
 </nav>
 
@@ -933,7 +937,7 @@ function bikeGain(n){return {st:Math.min(BIKECAP,n*BIKEPT),sp:BIKESPD?Math.min(B
 function bikePass(b){const n=BIKE?bikeRides(b):0, g=bikeGain(n); return {n,days:BIKE?Object.keys(cleanBike(b)).length:0,pt:g.st,sp:g.sp};}
 // v26 カワウソ: profile.otter {name, born, fed {"YYYY-MM-DD": n}}. Fish: OTSTART, and one for each note or mission record saved from born on
 // (OTDAY a day at most, by the day it was saved). What it has eaten (the sum of fed) picks its stage. Counted every time; only the feeding is saved.
-const OTTER=1, OTSTART=3, OTDAY=3, OTNAME=8, OTHUNGRY=3, OTSTAGES=[[0,"あかちゃん"],[5,"子ども"],[15,"わかもの"],[30,"おとな"],[50,"サッカー名人"]];
+const OTTER=1, OTTAB=1, OTSTART=3, OTDAY=3, OTNAME=8, OTHUNGRY=3, OTSTAGES=[[0,"あかちゃん"],[5,"子ども"],[15,"わかもの"],[30,"おとな"],[50,"サッカー名人"]];
 const otName=v=>typeof v==="string"?Array.from(v.replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200c\u200e\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g,"").replace(/\s+/g," ").trim()).slice(0,OTNAME).join("").trim():"";
 function cleanOtter(x){if(!x||typeof x!=="object"||Array.isArray(x))return null; const name=otName(x.name), born=isoOr(x.born,""); if(!name||!born)return null;
   const fed={}, f=x.fed; if(f&&typeof f==="object"&&!Array.isArray(f))Object.keys(f).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isInteger(f[d])&&f[d]>0&&f[d]<=99).sort().slice(-3000).forEach(d=>fed[d]=f[d]);
@@ -2788,6 +2792,7 @@ function renderCard(g){
   document.querySelector(".card").style.setProperty("--team",kitColor(L.color||TEAMCOLORS[0]));
   const nx=UNLOCKS.find(u=>u[0]>g.level); $("#unlock").innerHTML=nx?`Lv.${nx[0]} で <b>${esc(nx[1])}</b>`:`全部 かいほう ずみ!${g.stars?" ★×"+g.stars:""}`;
   const tk=gameReady?tickets(g):0, dot=$("#tkdot"); dot.hidden=!tk; dot.textContent=tk;
+  const otb=$("#otTab"), otd=$("#otdot"); if(otb){otb.hidden=!(OTTER&&OTTAB); const op=OTTER&&OTTAB&&profReady&&loaded()?otterPass(profile,g.es,g.ms):null; otd.hidden=!(op&&op.left); otd.textContent=op&&op.left?op.left:"";} // v26.1
   fitCard();
 }
 // On wide screens the card stays pinned beside the page. The styles need the height of its text block to keep the whole card above the tab bar.
@@ -2843,7 +2848,7 @@ function viewHome(g){
   const max=Math.max(10,...Object.values(g.stats));
   const list=STATS.map(([k,t])=>`<div><span>${t}</span><span class="b"><i style="width:${Math.round(g.stats[k]/max*100)}%"></i></span><em>${g.stats[k]}</em></div>`).join("");
   const pw=profile.pos?`<p class="muted">${POS[profile.pos].n}は ${Object.entries(POS[profile.pos].w).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k])=>STATS.find(s=>s[0]===k)[1]).join("と ")}が とくに 大事。</p>`:"";
-  return `${settingsOpen?viewSettings():""}${setup}${empty}${ez}${nz}${sn}${hb}${ng}${missionPanel(g)}${streakPanel(g)}${OTTER?otterCard(g):""}${growthCard(g)}${mealCard(g)}${bikeCard(g)}${prepCard(g)}${tkb}${shopNews(g)}
+  return `${settingsOpen?viewSettings():""}${setup}${empty}${ez}${nz}${sn}${hb}${ng}${missionPanel(g)}${streakPanel(g)}${OTTER&&!OTTAB?otterCard(g):""}${growthCard(g)}${mealCard(g)}${bikeCard(g)}${prepCard(g)}${tkb}${shopNews(g)}
   <section class="panel" id="ability"><h2>のうりょく</h2><div class="stats">${radar(g.stats)}<div class="statlist">${list}</div></div>
   ${ptBox(g)}
   ${g.stats.speed?"":`<p class="muted" id="speedHint">🏃 スピード(足の 速さ)は 新しい のうりょく。 体ポイントで 上げられるよ!</p>`}
@@ -2934,6 +2939,7 @@ const OTPET=["キュッ! なでて くれて ありがとう!","今日も ボー
 let otBusy=false, otEdit=false, otSay="", otHop=false, otPetI=0, otEat=false;
 const otDays=(a,b)=>Math.round((Date.parse(b+"T00:00:00Z")-Date.parse(a+"T00:00:00Z"))/864e5);
 function otterMood(o){const t=today(); if(o.o.fed[t])return "full"; const last=o.last||wday({createdAt:o.born,date:t}); return otDays(last,t)>=OTHUNGRY?"hungry":"ok";}
+function viewOtter(g){const c=otterCard(g); return c||`<section class="panel otter empty"><h2>🦦 カワウソの へや</h2><p class="muted">${profReady?"せんしゅの 名前を 入れるか、ノートを 1さつ 書くと、カワウソの あかちゃんが やって 来るよ!":"読みこみ中…"}</p></section>`;}
 function otterCard(g){if(!OTTER||!loaded()||!profReady||(!profile.name&&!g.es.length))return "";
   const o=otterPass(profile,g.es,g.ms);
   if(!o||otEdit)return `<section class="panel otter" id="otterCard"><h2>🦦 カワウソの へや</h2>
@@ -2972,7 +2978,7 @@ async function otterFeed(){if(otBusy||!OTTER||!loaded()||!profReady||!lastG)retu
   const f=$("#otFeed"); if(f&&!f.disabled)f.focus(); else{const p=$("#otPet"); if(p)p.focus();}}
 function otterPet(){const o=lastG&&otterPass(profile,lastG.es,lastG.ms); if(!o)return; otSay=otterMood(o)==="hungry"&&o.left?"なでて くれて うれしい! でも おなかが すいたな…":OTPET[otPetI++%OTPET.length];
   otHop=true; otEat=false; render(); say(otSay); otAfter(); const f=$("#otPet"); if(f)f.focus();}
-let otT=0; function otAfter(){clearTimeout(otT); otT=setTimeout(()=>{otHop=false; otEat=false; const p=$("#otPet"); if(p&&tab==="home"){p.classList.remove("hop"); const o=lastG&&otterPass(profile,lastG.es,lastG.ms);
+let otT=0; function otAfter(){clearTimeout(otT); otT=setTimeout(()=>{otHop=false; otEat=false; const p=$("#otPet"); if(p&&tab===(OTTAB?"otter":"home")){p.classList.remove("hop"); const o=lastG&&otterPass(profile,lastG.es,lastG.ms);
   if(o){const mood=otterMood(o); p.innerHTML=otterSVG(mood==="hungry"?"sleepy":o.st>=4?"band":o.st>=3?"ball":mood==="full"?"happy":"idle");}}
   otT=setTimeout(()=>{otSay="";},3600);},1400);} // what it said stays until the next drawing of home after 5 s (the room may fold then)
 // v24.9 自転車: today's ride to practice. A second tap takes it back (today only).
@@ -4356,9 +4362,9 @@ function renderView(g){
   const ae=document.activeElement, active=ae&&ae.id, sg=!active&&ae&&ae.dataset&&ae.dataset.v!==undefined&&ae.parentElement&&ae.parentElement.dataset.seg?[ae.parentElement.dataset.seg,ae.dataset.v]:null;
   const keep={};document.querySelectorAll('#view [id^="pc-"],#view #s-name,#view #s-num,#view #s-team,#view #bk-code,#view #wx-q,#view #gc-in,#view #mn-in,#view #ot-in').forEach(el=>keep[el.id]=el.value);
   const mf=document.querySelector("#view #mnForm"), km=mf?mf.dataset.mate:null; // a name being typed belongs to one teammate
-  const wait=!loaded()&&(tab==="team"||tab==="notes");
+  const wait=!loaded()&&(tab==="team"||tab==="notes"||tab==="otter");
   if(BIGP)bigPitch(); // v25.8
-  $("#view").innerHTML=wait?`<section class="panel empty"><p class="muted">読みこみ中…</p></section>`:tab==="home"?viewHome(g):tab==="write"?viewWrite():tab==="team"?viewTeam(g):tab==="match"?viewMatch(g):viewNotes(g);
+  $("#view").innerHTML=wait?`<section class="panel empty"><p class="muted">読みこみ中…</p></section>`:tab==="home"?viewHome(g):tab==="write"?viewWrite():tab==="team"?viewTeam(g):tab==="match"?viewMatch(g):tab==="otter"&&OTTER&&OTTAB?viewOtter(g):viewNotes(g);
   document.querySelectorAll("nav.tabs button[data-tab]").forEach(b=>{if(b.dataset.tab===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   foldView();
   for(const id in keep){const el=document.getElementById(id); if(!el||(id==="mn-in"&&(!el.form||el.form.dataset.mate!==km)))continue; el.value=keep[id];}
