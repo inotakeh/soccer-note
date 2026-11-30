@@ -3055,7 +3055,8 @@ const OTFACTN=4, OTFACTS=["コツメカワウソの「コツメ」は、「小�
   "カワウソの なかまは、世界に 13しゅるい いるよ。",
   "昔は 日本の 川にも「ニホンカワウソ」が いたけれど、今は もう 見られないんだ。 川を きれいに する ことが 大事だね。"];
 // the clothes: [id, name, stage it opens at]
-const OTDRESS=[["","なし",0],["scarf","スカーフ",1],["uni","ユニフォーム",2],["band","ヘアバンド",3]];
+const OTUNI=0; // v26.5.1 the shirt is gone
+const OTDRESS=[["","なし",0],["scarf","スカーフ",1],["uni","ユニフォーム",2],["band","ヘアバンド",3]].filter(d=>OTUNI||d[0]!=="uni");
 const OTCHEER=["こぼれ球は いっしょに 追いかけよう!","パスを もらえる 場所へ 動こう!","ミスしても だいじょうぶ! チャレンジが 大事!","まわりを 見て、すぐ 動こう!"];
 const OTOPEN={otBook:false,otDressBox:false,otTips:false,otWhy:false};
 const otColor=()=>{const c=profile&&typeof profile.color==="string"&&/^#[0-9a-f]{6}$/i.test(profile.color)?profile.color:TEAMCOLORS[0]; return c;};
