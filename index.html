@@ -807,6 +807,7 @@ button.pt{min-width:48px;min-height:48px;justify-content:center;cursor:pointer;z
 /* v14.1 👪 (p_v14_1p.py): the comment reward's banner in --msn, as the mission banners; the lines break at spaces only */
 .chalban{display:flex;flex-direction:column;gap:2px;border-radius:14px;padding:8px 12px;background:rgba(240,140,0,.13);border:2px solid #e8590c;word-break:keep-all;overflow-wrap:anywhere;line-break:strict} .chalban b{color:#d9480f}
 #glvBox .seg[data-seg="glv"] button[data-v="hard"][aria-pressed="true"]{border-color:#e8590c;background:#e8590c}
+#mhSteps .rec{font-size:.75em;font-weight:700;color:#e8590c;margin-left:.2em} #mhSteps button[aria-pressed="true"] .rec{color:inherit} .wztry b{margin-right:.4em}
 #glvBox .ghint{margin:6px 0 0;font-size:.88rem;word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
 .cstamp{display:inline-block;margin-left:4px;padding:0 8px;border-radius:999px;background:rgba(240,140,0,.15);color:#d9480f;font-weight:700;font-size:.85em;white-space:nowrap}
 .parban{display:flex;flex-direction:column;gap:2px;border-radius:14px;padding:8px 12px;background:var(--msn-soft);border:2px solid var(--msn)} .parban b{color:var(--msn)}
@@ -1404,6 +1405,31 @@ const HOMEMENU=[["touch","ボールタッチ","ボールの 上を なでる よ
   ["pass","おうちの人と パス","相手の 足元を ねらおう。 止めてから けって OK!"],
   ["free","自由に 遊ぶ","すきな ように ボールで 遊ぼう。 楽しいのが 一番!"]];
 const HOMEMINS=[[5,"5分"],[10,"10分"],[15,"もっと 長く"]];
+// v26.21 しあいふう ステップ (A): how the ボールタッチ / ドリブル of a 🏠 was played, from alone to with someone against. [id, name, tip]
+const TOUCH2=1;
+const HOMESTEPS=[["solo","一人で","ボールを よく 見て、 自分の リズムで さわろう。"],
+  ["look","顔を 上げて","おうちの人が 指を 出すよ。 見えたら 数を 言おう! さわる → 見る → さわる。"],
+  ["sign","合図で 向きを かえる","「右!」「左!」の 合図で、 足の うらで 止めて 向きを かえよう。"],
+  ["duel","おうちの人が 相手","くつ 2つで 小さな ゴール。 おうちの人は ゆっくり 取りに 来るよ。 ゴールまで 運ぼう!"]];
+const stepTouch=m=>homeMenu(m).some(id=>id==="touch"||id==="drib");
+const homeStep=m=>TOUCH2&&m&&stepTouch(m)&&HOMESTEPS.some(c=>c[0]===m.step)?m.step:"";
+const stepName=v=>(HOMESTEPS.find(c=>c[0]===v)||[])[1]||"";
+// the step to offer: the one after the last saved (the last stays the last); none saved yet: 顔を 上げて
+function stepNext(){const l=missions.filter(m=>m.kind==="home"&&homeStep(m)).sort((a,b)=>String(a.createdAt||"").localeCompare(String(b.createdAt||""))).pop();
+  if(!l)return {last:"",next:"look"}; const i=HOMESTEPS.findIndex(c=>c[0]===l.step); return {last:l.step,next:HOMESTEPS[Math.min(i+1,HOMESTEPS.length-1)][0]};}
+// v26.21 ためせた? (B): what was practised in the TRYDAYS days up to a match day, newest first: わざ of notes and 🏠, and "touch"
+const TRYDAYS=14, TRYMAX=3;
+const tryName=id=>id==="touch"?"ボールタッチ":WZ[id]?WZ[id][2]:"";
+const tryOk=id=>typeof id==="string"&&(id==="touch"||WZ[id]!==undefined);
+const tryOf=x=>{const v=(x&&Array.isArray(x.tryW)?x.tryW:[]); if(v.length===1&&v[0]==="-")return ["-"]; return v.filter((id,i,a)=>tryOk(id)&&a.indexOf(id)===i).slice(0,TRYMAX+1);};
+function tryList(d){if(!TOUCH2||!d||!isDay(d.date))return []; const a=dayAdd(d.date,-TRYDAYS), inR=x=>isDay(x)&&x>=a&&x<=d.date, rec=[];
+  entries.filter(e=>e.id!==d.id&&inR(e.date)).forEach(e=>rec.push([e.date+String(e.createdAt||""),wazaOf(e)]));
+  missions.filter(m=>m.kind==="home"&&inR(mday(m))).forEach(m=>rec.push([mday(m)+String(m.createdAt||""),(stepTouch(m)?["touch"]:[]).concat(wazaOf(m))]));
+  const out=[]; rec.sort((x,y)=>y[0].localeCompare(x[0])).forEach(r=>r[1].forEach(id=>{if(!out.includes(id))out.push(id);}));
+  const mine=d.kind==="match"?tryOf(d).filter(id=>id!=="-"):[]; return [...new Set([...mine,...out])].slice(0,Math.max(TRYMAX,mine.length));}
+const TRYSAY={yes:"ためしたね! 次の しあいでも 1回 ためして みよう。",no:"だいじょうぶ! 次の しあいで 1つ ためして みよう。"};
+// how many match notes tried each thing (わざ ずかん)
+function tryCounts(){const c=Object.create(null); if(!TOUCH2)return c; entries.filter(e=>e.kind==="match").forEach(e=>tryOf(e).forEach(id=>{if(id!=="-")c[id]=(c[id]||0)+1;})); return c;}
 const homeMenu=m=>(m&&Array.isArray(m.menu)?m.menu:[]).filter((id,i,a)=>typeof id==="string"&&HOMEMENU.some(c=>c[0]===id)&&a.indexOf(id)===i);
 const homeMins=v=>HOMEMINS.some(c=>c[0]===v)?v:0;
 // v14.1 れんぞく: a writing day is a day with a note (its writing day, wday) or a finished mission record (mday). Writing days at most
@@ -2521,6 +2547,7 @@ function noteExtras(x){
     hard:s(x.hard,200),coach:s(x.coach,200),stamps:stampsOf(x),stampAt:isoOr(x.stampAt,""),parentAt:isoOr(x.parentAt,""),jug:cleanJug(x.jug)}, wz=wazaOf(x);
   const shn=isoOr(x.shownAt,""); if(shn)o.shownAt=shn; // v25.5: only when the family has looked at the note
   if(wz.length)o.waza=wz; // v16: only when he tapped one, so a note without techniques keeps its v15 shape
+  if(x.kind==="match"){const tw=tryOf(x); if(tw.length)o.tryW=tw;} // v26.21 ためせた?, only when set
   if(PLAN){["wobs","wthen","pobs","pthen"].forEach(k=>{const v=s(x[k],40); if(v.trim())o[k]=v;}); if(PLANRS.some(r=>r[0]===x.planR))o.planR=x.planR;} // v26.19 📋 only when set
   Object.assign(o,feelFields(Object.assign({},x,{goal:s(kjOld(x.goal),40)}))); // v24.5, only when set (the goal as the note keeps it)
   const gl=glvOf({goal:s(x.goal,40),glv:x.glv}); if(gl)o.glv=gl; // v24.8, only with a goal
@@ -2546,7 +2573,7 @@ function cleanMission(x){
   if(x.kind==="video"){m.good=s(x.good,300);m.fix=s(x.fix,200);m.fun=[1,2,3,4,5].includes(x.fun)?x.fun:0;
     m.vdate=isDay(x.vdate)&&x.vdate<=x.date?x.vdate:"";m.vtext=m.vdate?"":s(x.vtext,20);}
   else if(x.kind==="pro"){m.how=PROHOW.some(c=>c[0]===x.how)?x.how:"";m.match=s(x.match,30);m.look=s(x.look,40);m.wow=s(x.wow,300);}
-  else if(x.kind==="home"){m.menu=homeMenu(x);m.mins=homeMins(x.mins);m.memo=s(x.memo,60);const wz=wazaOf(x);if(wz.length)m.waza=wz;} // v15 🏠, v16 わざ
+  else if(x.kind==="home"){m.menu=homeMenu(x);m.mins=homeMins(x.mins);m.memo=s(x.memo,60);const wz=wazaOf(x);if(wz.length)m.waza=wz;const st=homeStep(Object.assign({},x,{menu:m.menu}));if(st)m.step=st;} // v15 🏠, v16 わざ, v26.21 step
   else if(x.kind==="run"){m.menu=runMenu(x);m.memo=s(x.memo,60);} // v23.3 🏃
   else if(x.kind==="mini"){m.shape=miniShape(x.shape);m.get=miniCount(x.get);m.loose=miniCount(x.loose);m.memo=s(x.memo,60);} // v25.8 ⚽
   else if(x.kind==="teach"){m.tw=teachOk(x.tw)?x.tw:"";m.memo=s(x.memo,60);} // v26.19 🤝
@@ -2875,6 +2902,7 @@ function noteOf(d,at){const e=Object.assign({},d,{createdAt:at,chips:d.chips.sli
   ["wobs","wthen","pobs","pthen","planR","wgo"].forEach(k=>{delete e[k];}); // v26.19 📋: a plan with both parts and a next goal; the answer with the plan it was about
   const pn=planOf(d); if(pn&&e.next){e.wobs=pn.o.slice(0,40); e.wthen=pn.t.slice(0,40);}
   const pp=planFor(e.goal,d.id); if(pp&&PLANRS.some(r=>r[0]===d.planR)){e.planR=d.planR; e.pobs=pp.o.slice(0,40); e.pthen=pp.t.slice(0,40);}
+  delete e.tryW; const tw=tryOf(d); if(TOUCH2&&d.kind==="match"&&tw.length)e.tryW=tw; // v26.21 ためせた?, a match note only
   const wz=wazaOf(d); if(wz.length)e.waza=wz; else delete e.waza; return e;} // v16
 // v14: reads a count box. ０-９ become 0-9, and 回, 回 or spaces at the ends are taken off. Then 0-4 digits are a count ("" = none),
 // 5 digits or more are "big" (the box is emptied, so 10000 never turns into 1000), and anything else is "nan" (v:null: the last count is put back).
@@ -2973,11 +3001,11 @@ function skillsPanel(g){
 
 // v16 わざ ずかん: every technique with how it is done, a tip and the days left. An opened one stays open over a redraw (wzOpen).
 let wzOpen={};
-function wazaPanel(g){const wl=wazaList(g), got=wl.filter(x=>x.lv>0).length;
+function wazaPanel(g){const wl=wazaList(g), got=wl.filter(x=>x.lv>0).length, tc=tryCounts();
   return `<section class="panel" id="wazaBook" aria-labelledby="wzH"><h2 id="wzH">わざ ずかん <span class="muted">${got} / ${wl.length}</span></h2>
   <p class="muted">本当に 練習した わざを、ノートか 🏠 ボール遊びで えらぼう。 ${WAZATH[0]}日で おぼえて、ゲームの しあいで 使えるよ。 ${WAZATH[1]}日で ★ゴールド! 1日に 数えるのは ${WAZAMAX}つまで。</p>
   ${WAZAGROUPS.map(([k,t])=>`<h3>${t}</h3><div class="wzlist">${wl.filter(x=>x.grp===k).map(x=>`<details class="wz${x.lv===2?" gold":x.lv===1?" on":""}" id="wzb-${x.id}"${wzOpen["wzb-"+x.id]?" open":""}><summary><b>${x.lv===2?"★ ":x.lv===1?"✓ ":""}${x.n}</b><span class="muted">${x.lv===2?"ゴールド! しあいで 使える":x.lv===1?`しあいで 使える! ★まで あと ${x.next-x.count}日`:`あと ${x.next-x.count}日 練習すると おぼえる`}</span></summary>
-    <p><b>やり方</b>${x.how}</p><p><b>コツ</b>${x.tip}</p></details>`).join("")}</div>`).join("")}</section>`;}
+    <p><b>やり方</b>${x.how}</p><p><b>コツ</b>${x.tip}</p>${tc[x.id]?`<p class="wztry"><b>しあいで ためした</b>${tc[x.id]}回</p>`:""}</details>`).join("")}</div>`).join("")}</section>`;}
 // Every look the player grows into, so the next eye colour is something to aim for.
 function looksPanel(g){
   return `<section class="panel" id="lookBook"><h2>すがたの へんか</h2><p class="muted">レベルが 上がると、目の 色や スーツが かわるよ。</p>
@@ -3734,7 +3762,7 @@ const proTitle=pos=>{const r=(pos==="MF"||pos==="DF")&&roleOf(pos,profile.side,T
 function newMission(kind){const base={id:uid(),kind,createdAt:"",next:""};
   if(kind==="learn")return Object.assign(base,{src:[],topic:"",learn:""});
   if(kind==="pro")return Object.assign(base,{how:"",match:"",look:"",wow:""});
-  if(kind==="home")return Object.assign(base,{menu:[],mins:0,memo:""}); // v15 🏠
+  if(kind==="home")return Object.assign(base,{menu:[],mins:0,memo:""},TOUCH2?{step:""}:{}); // v15 🏠, v26.21 step
   if(kind==="run")return Object.assign(base,{menu:[],memo:""}); // v23.3 🏃
   if(kind==="mini")return Object.assign(base,{shape:"",get:"",loose:"",memo:""}); // v25.8 ⚽
   if(kind==="teach")return Object.assign(base,{tw:"",memo:""}); // v26.19 🤝
@@ -3757,7 +3785,7 @@ function keptMissions(){const out={video:null,learn:null,pro:null,home:null,run:
       m.next=s(kjOld(d.next),40);
       if(kind==="video"){m.vdate=isDay(d.vdate)&&d.vdate<=today()?d.vdate:""; m.vother=d.vother===true; m.vtext=s(d.vtext,20); m.good=s(d.good,300); m.fix=s(d.fix,200); m.fun=[1,2,3,4,5].includes(d.fun)?d.fun:0;}
       else if(kind==="pro"){m.how=PROHOW.some(c=>c[0]===d.how)?d.how:""; m.match=s(d.match,30); m.look=s(kjOld(d.look),40); m.wow=s(d.wow,300);}
-      else if(kind==="home"){m.menu=homeMenu(d); m.mins=homeMins(d.mins); m.memo=s(d.memo,60); const wz=wazaOf(d); if(wz.length)m.waza=wz;}
+      else if(kind==="home"){m.menu=homeMenu(d); m.mins=homeMins(d.mins); m.memo=s(d.memo,60); const wz=wazaOf(d); if(wz.length)m.waza=wz; const st=homeStep(d); if(st)m.step=st;}
       else if(kind==="run"){m.menu=runMenu(d); m.memo=s(d.memo,60);}
       else if(kind==="mini"){m.shape=miniShape(d.shape); m.get=miniCount(d.get); m.loose=miniCount(d.loose); m.memo=s(d.memo,60);} // v25.8 ⚽
       else if(kind==="teach"){m.tw=teachOk(d.tw)?d.tw:""; m.memo=s(d.memo,60);} // v26.19 🤝
@@ -3771,7 +3799,7 @@ function missionOf(d,at){const day=localDay(Date.parse(at)), s=(v,n)=>String(v==
   const m={id:d.id,kind:d.kind,date:day,createdAt:at,next:s(d.next,40),parent:"",parentAt:"",stamps:[],stampAt:""};
   if(d.kind==="video"){m.good=s(d.good,300);m.fix=s(d.fix,200);m.fun=[1,2,3,4,5].includes(d.fun)?d.fun:0;m.vdate=isDay(d.vdate)&&d.vdate<=day?d.vdate:"";m.vtext=!m.vdate&&d.vother?s(d.vtext,20):"";}
   else if(d.kind==="pro"){m.how=PROHOW.some(c=>c[0]===d.how)?d.how:"";m.match=s(d.match,30);m.look=s(d.look,40);m.wow=s(d.wow,300);}
-  else if(d.kind==="home"){m.menu=homeMenu(d);m.mins=homeMins(d.mins);m.memo=s(d.memo,60);const wz=wazaOf(d);if(wz.length)m.waza=wz;}
+  else if(d.kind==="home"){m.menu=homeMenu(d);m.mins=homeMins(d.mins);m.memo=s(d.memo,60);const wz=wazaOf(d);if(wz.length)m.waza=wz;const st=homeStep(d);if(st)m.step=st;}
   else if(d.kind==="run"){m.menu=runMenu(d);m.memo=s(d.memo,60);}
   else if(d.kind==="mini"){m.shape=miniShape(d.shape);m.get=miniCount(d.get);m.loose=miniCount(d.loose);m.memo=s(d.memo,60);} // v25.8 ⚽
   else if(d.kind==="teach"){m.tw=teachOk(d.tw)?d.tw:"";m.memo=s(d.memo,60);} // v26.19 🤝
@@ -4017,6 +4045,15 @@ const HOMERULE="ボールを 使って いい 場所は、 おうちの人に �
 function homeTipHTML(d,id){const pick=id||homeMenu(d).slice(-1)[0], c=HOMEMENU.find(x=>x[0]===pick);
   return c?`<b>${c[1]}の コツ</b>${c[2]}`:`<b>コツ</b>遊びを えらぶと、 ここに コツが 出るよ。`;}
 function homeTip(d,id){const el=$("#mhTip"); if(!el)return; el.innerHTML=homeTipHTML(d,id); const c=id&&HOMEMENU.find(x=>x[0]===id); if(c)say(c[1]+"の コツ。 "+c[2]);}
+// v26.21 しあいふう ステップ: shown while ボールタッチ or ドリブル is picked; the offered step carries おすすめ
+function stepLine(){const n=stepNext(); return n.last==="duel"?"「おうちの人が 相手」まで やったね! 次の しあいで 1回 ためして みよう。"
+  :n.last?`前は 「${stepName(n.last)}」⁠だったね。 次は 「${stepName(n.next)}」⁠に ちょうせん しよう!`:"ボールタッチを しあいで 使える ように、 「顔を 上げて」⁠から やって みよう!";}
+function stepTipHTML(v){const c=HOMESTEPS.find(x=>x[0]===v); return c?`<b>${c[1]}</b>${c[2]}`:"";}
+function stepField(d){if(!TOUCH2)return ""; const nx=stepNext().next, cur=HOMESTEPS.some(c=>c[0]===d.step)?d.step:"";
+  return `<div class="field" id="mhStep"${stepTouch(d)?"":" hidden"}><span class="q">しあいふう ステップ <small>1つ。 えらばなくても OK</small></span>
+    <p class="muted" id="mhStepLine">${stepLine()}</p>
+    <div class="chips" id="mhSteps">${HOMESTEPS.map(([id,t])=>`<button type="button" id="mhs-${id}" data-mstep="${id}" aria-pressed="${cur===id}">${t}${id===nx?' <small class="rec">おすすめ</small>':""}</button>`).join("")}</div>
+    <div class="sidetip" id="mhStepTip">${stepTipHTML(cur||nx)}</div></div>`;}
 function homeForm(d){const mn=homeMenu(d);
   return `<p class="muted">おうちで 5分〜10分、 ボールで 遊ぼう。 「まだ やりたい」\u2060で 終わるのが ちょうど いいよ。</p>
   <div class="sidetip" id="mhRule"><b><span aria-hidden="true">👪 </span>遊ぶ ときの やくそく</b>${HOMERULE}</div>
@@ -4024,6 +4061,7 @@ function homeForm(d){const mn=homeMenu(d);
   <div class="field"><span class="q">今日 やった 遊び <small>すきな ものを いくつでも</small></span>
     <div class="chips" id="mhMenu">${HOMEMENU.map(([id,t])=>`<button type="button" id="mh-${id}" data-mmenu="${id}" aria-pressed="${mn.includes(id)}">${t}</button>`).join("")}</div>
     <div class="sidetip" id="mhTip">${homeTipHTML(d)}</div></div>
+  ${stepField(d)}
   <div class="field"><span class="q">どのくらい? <small>えらばなくても OK</small></span>
     <div class="chips" id="mhMins">${HOMEMINS.map(([n,t])=>`<button type="button" data-mmins="${n}" aria-pressed="${d.mins===n}">${t}</button>`).join("")}</div></div>
   <div class="field" id="mhWaza"><span class="q">練習した わざ <small>えらばなくても OK。 ${WAZAMAX}つまで(<span id="mhWazaN">${wazaOf(d).length}</span>/${WAZAMAX})</small></span>${wazaChips(wazaOf(d),"mwaza","mhw")}${wazaMsg("mhWazaN")}</div>
@@ -4354,6 +4392,10 @@ const CUEW=["もらったら すぐ!","もらう 前に キョロ!","ここだ�
 const CUEX=[[/シュートを ?止め|セーブ|キャッチ|かまえ/,"よく 見て キャッチ!"],[/カット/,"パスの 道に 入る!"],[/近づ|ちかづ/,"すばやく 近づく!"],
   [/追い出/,"外へ 追い出す!"],[/けり出/,"大きく けり出す!"],[/守りに ?もど|もどる|もどり/,"すぐ もどる!"],[/ゴールの 間/,"相手と ゴールの 間!"]];
 if(NEXTGO)CUEX.unshift([/取りかえ|とりかえ/,"すぐ 取りかえせ!"]); // v25.8
+if(TOUCH2){CUEX.unshift([/ボールタッチ/,"さわって 顔を 上げる!"],[/前に 運|前へ 運/,"ボールは 前に 出す!"]); // v26.21
+  STEPS.push([/しあいで [1-8]回ためす|ボールタッチ/,["顔を 上げて ボールを 前に 運ぶを 1回","ためした 後、パスか シュートまで 1回やる","相手が いる 時に 1回ためす"]],
+    [/前に 運|前へ 運/,["顔を 上げて ボールを 前に 運ぶを 1回","運んだ 後、パスか シュートまで 1回やる","相手が 来たら 向きを かえるを 1回"]]);
+  CUEW.push("さわって 顔を 上げる!","ボールは 前に 出す!");}
 function cueOf(g){g=String(g||"").trim(); if(!KOTOBA||!g)return ""; const x=CUEX.find(c=>c[0].test(g)); if(x)return x[1];
   const i=STEPS.findIndex(c=>c[0].test(g)); return i>=0&&i<CUEW.length?CUEW[i]:"";}
 const CUERS=[["yes","思い出せた!"],["some","少し"],["no","わすれてた"]];
@@ -4386,6 +4428,12 @@ function planBox(d){if(!PLAN)return ""; const p=planOf(d), card=p&&d.wgo;
   <label class="q2" for="f-wthen">もし そう なったら…</label><div class="voice"><input type="text" id="f-wthen" maxlength="40" value="${esc(d.wthen||"")}" placeholder="れい:まず 顔を 上げて、 空いている なかまを 見る">${micBtn("f-wthen")}</div>
   <div class="chips" id="wthenChips">${presetBtns(PLANTHEN,"wt",d.wthen||"")}</div>
   <button class="primary plango" id="planGo" type="button">この さくせんで いく!</button>`}</div>`;}
+// v26.21 ためせた?: the things practised lately, any of them tapped as tried, or まだ (which clears them)
+function tryBox(d){if(!TOUCH2||d.kind!=="match")return ""; const L=tryList(d), cur=tryOf(d); if(!L.length)return "";
+  const said=cur.length?(cur[0]==="-"?TRYSAY.no:TRYSAY.yes):"";
+  return `<div class="field" id="tryBox"><span class="q">練習した ものを しあいで ためせた?<small>ためした ものを えらんでね。 えらばなくても OK</small></span>
+    <div class="chips" id="tryChips">${L.map(id=>`<button type="button" id="tw-${id}" data-tryw="${id}" aria-pressed="${cur.includes(id)}">${esc(tryName(id))}</button>`).join("")}<button type="button" id="tw-none" data-tryw="-" aria-pressed="${cur[0]==="-"}">まだ</button></div>
+    <p class="muted" id="tryMsg"${said?"":" hidden"}>${said}</p></div>`;}
 function planRBox(d){if(!PLAN)return ""; const p=planFor(d.goal,d.id);
   return `<div class="field" id="planRBox"${p?"":" hidden"}><span class="q"><span aria-hidden="true">📋 </span>さくせんを 使えた?<small>えらばなくても OK</small></span><p class="pl" id="planRWas">${p?planLine(p):""}</p>${seg("planR",PLANRS,d.planR||"")}</div>`;}
 const refreshPlan=()=>{if(!PLAN||!draft)return; const b=$("#planBox"), r=$("#planRBox"), w=$("#planRWas"), p=planFor(draft.goal,draft.id);
@@ -4393,7 +4441,9 @@ const refreshPlan=()=>{if(!PLAN||!draft)return; const b=$("#planBox"), r=$("#pla
   if(r)r.hidden=!p; if(w)w.innerHTML=p?planLine(p):"";};
 const nextStepOn=d=>d.goalResult==="done"&&stepUps(d.goal).length>0;
 // For the next goal: today's goal again unless it was done (then the steps after it), then the position's goals (or the general ones).
-function nextPresets(d){const g=d.goal.trim(), again=g&&d.goalResult!=="done"?[g]:[], up=d.goalResult==="done"?stepUps(g):[], r=sideGoals(d.npos,d.nside,d.nshape);return [...new Set([...again,...up,...r,...(POS[d.npos]?POS[d.npos].goals:GOALS)])].slice(0,4);}
+function nextPresets(d){const g=d.goal.trim(), again=g&&d.goalResult!=="done"?[g]:[], up=d.goalResult==="done"?stepUps(g):[], r=sideGoals(d.npos,d.nside,d.nshape);const L=[...new Set([...again,...up,...r,...(POS[d.npos]?POS[d.npos].goals:GOALS)])].slice(0,4);
+  const tg=tryGoal(d); if(tg&&!L.includes(tg))L[Math.min(L.length,3)]=tg; return L;} // v26.21 one thing practised, tried in a match
+function tryGoal(d){if(!TOUCH2)return ""; const id=tryList(d).filter(x=>x!=="-")[0]; return id?`練習した ${tryName(id)}を しあいで 1回ためす`.slice(0,40):"";}
 function recentPlaces(){const out=[];sortEntries(entries).reverse().forEach(e=>{const p=typeof e.place==="string"?e.place.trim():"";if(p&&!out.includes(p)&&out.length<4)out.push(p);});return out;}
 const presetBtns=(list,attr,val)=>list.map(x=>`<button type="button" data-${attr}="${esc(x)}" aria-pressed="${val===x}">${esc(x)}</button>`).join("");
 // Practice days list what was practised (the kinds that suit the position get a star); match days list the matches.
@@ -4502,6 +4552,7 @@ function viewWrite(){
   <div class="field"><label class="q" for="f-good">うまくいったこと</label><p class="muted hint" id="askHint"${ask?"":" hidden"}>${ask?"考えて みよう:"+esc(ask):""}</p><div class="voice"><textarea id="f-good" maxlength="300" placeholder="れい:〇〇くんに パスが通った">${esc(d.good)}</textarea>${micBtn("f-good")}</div></div>
   <div class="field"><label class="q" for="f-hard">むずかしかったこと<small>書けたら +5 XP</small></label><div class="voice"><textarea id="f-hard" maxlength="200" placeholder="れい:トラップが はねた。次は よく 見て 止める">${esc(d.hard)}</textarea>${micBtn("f-hard")}</div></div>
   <div class="field"><label class="q" for="f-coach">コーチに 言われたこと・ほめられたこと<small>書けたら +5 XP</small></label><div class="voice"><textarea id="f-coach" maxlength="200" placeholder="れい:前を 向いて もらえたね!">${esc(d.coach)}</textarea>${micBtn("f-coach")}</div></div>
+  ${tryBox(d)}
   ${KOTOBA&&d.kind==="match"?`<div class="field" id="nerveBox"><span class="q">しあいの 前、 ドキドキした?<small>えらばなくても OK</small></span>${seg("nerve",NERVES,d.nerve)}</div>`:""}
   <div class="field"><span class="q">楽しかった?</span><div class="faces" id="faces">${FACES.map((f,i)=>`<button type="button" data-f="${i+1}" aria-pressed="${d.fun===i+1}" aria-label="${i+1}">${f}</button>`).join("")}</div>
     ${KOTOBA?`<div class="sidef" id="whyBox"${d.fun&&d.fun<=2?"":" hidden"}><span class="q2">どうして?<small>えらばなくても OK</small></span>${seg("funWhy",WHYS,d.funWhy)}</div>`:""}</div>
@@ -4784,6 +4835,7 @@ function viewNotes(g){
     ${e.coach?`<p><span class="k">コーチ</span>${esc(e.coach)}</p>`:""}
     ${((f)=>`${e.fun?`<p><span class="k">楽しさ</span>${FACES[e.fun-1]}${f.funWhy?` (${esc(optName(WHYS,f.funWhy))})`:""}</p>`:""}
     ${f.nerve?`<p><span class="k">ドキドキ</span>${esc(optName(NERVES,f.nerve))}</p>`:""}
+    ${TOUCH2&&e.kind==="match"&&tryOf(e).length?`<p><span class="k">ためした</span>${tryOf(e)[0]==="-"?"まだ":tryOf(e).map(id=>esc(tryName(id))).join("、")}</p>`:""}
     ${f.cueR?`<p><span class="k">合いことば</span>「${esc(cueOf(e.goal))}」 ${esc(optName(CUERS,f.cueR))}</p>`:""}`)(feelFields(e))}
     ${e.next?`<p><span class="k">次</span>${esc(e.next)}</p>`:""}
     ${e.next&&planOf(e)?`<p class="kw pl"><span class="k">次の さくせん</span>${planLine(planOf(e))}</p>`:""}
@@ -4829,7 +4881,7 @@ function recordItem(g,m){
   else if(m.kind==="teach")rows=line("教えた わざ",esc(teachName(m.tw)))+line("一言",esc(mstr(m.memo))); // v26.19 🤝
   else if(m.kind==="mini")rows=line("遊んだ 形",miniName(m.shape))+line("ボールを もらった",miniCountName(m.get))+line("こぼれ球に 走った",miniCountName(m.loose))+line("一言",esc(mstr(m.memo))); // v25.8 ⚽
   else if(h){const mins=(HOMEMINS.find(c=>c[0]===m.mins)||[])[1]||""; // v15 🏠
-    rows=line("やった 遊び",homeMenu(m).map(x=>HOMEMENU.find(c=>c[0]===x)[1]).join("、 "))+line("わざ",wazaNames(m).join("、"))+line("時間",mins)+line("一言",esc(mstr(m.memo)));}
+    rows=line("やった 遊び",homeMenu(m).map(x=>HOMEMENU.find(c=>c[0]===x)[1]).join("、 "))+line("しあいふう",stepName(homeStep(m)))+line("わざ",wazaNames(m).join("、"))+line("時間",mins)+line("一言",esc(mstr(m.memo)));}
   else{const src=(Array.isArray(m.src)?m.src:[]).filter((x,i,a)=>a.indexOf(x)===i).map(x=>(LEARNSRC.find(c=>c[0]===x)||[])[1]).filter(Boolean);
     rows=line("調べた",src.map(esc).join("、 "))+line("テーマ",esc(mstr(m.topic)))+line("学んだ",esc(mstr(m.learn)))+line("やってみたい",esc(mstr(m.next)));}
   const pb=editingParent===m.id
@@ -4903,7 +4955,8 @@ function weekData(g,off){
     win:log.filter(l=>l.win).length,lose:log.filter(l=>!l.win).length,said:recs.filter(r=>String(r.parent||"").trim()).length,recs:recs.length,
     meal:{days:Object.keys(cm).filter(inW).length,pt:mpt(d=>d<=z)-mpt(d=>d<a)},
     bike:{days:BIKE?Object.keys(cleanBike(profile.bike)).filter(inW).length:0,pt:bikeGain(bikeRides(profile.bike,d=>d<=z)).st-bikeGain(bikeRides(profile.bike,d=>d<a)).st,sp:bikeGain(bikeRides(profile.bike,d=>d<=z)).sp-bikeGain(bikeRides(profile.bike,d=>d<a)).sp},
-    prep:BODYCARE?prepWeek(profile.prep,a,z):[0,0],otter:OTX?otWeek(a,z):null,feel:feelWeek(es),canPrev:off>-WEEKMAX&&a>weekStart(first)};
+    prep:BODYCARE?prepWeek(profile.prep,a,z):[0,0],t2:{step:ms.filter(m=>m.kind==="home"&&["look","sign","duel"].includes(homeStep(m))).length,
+      tried:es.filter(e=>e.kind==="match"&&tryOf(e).some(id=>id!=="-")).length},otter:OTX?otWeek(a,z):null,feel:feelWeek(es),canPrev:off>-WEEKMAX&&a>weekStart(first)};
 }
 // v24.5: the week's faces (in the order of the days), the reasons of the low ones, the nervous matches and the cues remembered.
 function feelWeek(es){const f=sortEntries(es).filter(e=>[1,2,3,4,5].includes(e.fun)), why={}, ff=es.map(e=>feelFields(e));
@@ -4931,6 +4984,8 @@ function weekPanel(g){
   if(W.bike.days)up.push(`<p id="wk-bike"><span aria-hidden="true">🚲 </span>自転車で 練習に 行った 日: <b>${W.bike.days}日</b>${W.bike.pt>0||W.bike.sp>0?` (${[W.bike.pt>0?`スタミナ +${W.bike.pt}`:"",W.bike.sp>0?`スピード +${W.bike.sp}`:""].filter(Boolean).join("・")})`:""}</p>`);
   if(W.prep[0])up.push(`<p id="wk-prep"><span aria-hidden="true">🛡️ </span>じゅんび運動: <b>${W.prep[0]}回</b>${W.prep[0]>=PREPWEEK[0]?" クリア!":` (めあて ${PREPWEEK[0]}回)`}</p>`);
   if(W.prep[1])up.push(`<p id="wk-off"><span aria-hidden="true">🦶 </span>ぎゃく足デー: <b>${W.prep[1]}回</b></p>`);
+  if(W.t2.step)up.push(`<p id="wk-step"><span aria-hidden="true">🏠 </span>しあいふうの 練習: <b>${W.t2.step}回</b></p>`); // v26.21
+  if(W.t2.tried)up.push(`<p id="wk-tried"><span aria-hidden="true">⚽ </span>練習した ものを しあいで ためした: <b>${W.t2.tried}回</b></p>`);
   if(W.mates.length)up.push(`<p>なかまが ふえたよ: <b>${W.mates.map(esc).join("、")}</b></p>`);
   const two=(xs,a,z)=>{const l=xs.filter(x=>x[1]<2).map(x=>esc(x[0])), gd=xs.filter(x=>x[1]>=2).map(x=>"★"+esc(x[0])); // learned, and turned gold
     if(l.length)up.push(`<p>${a}: <b>${l.join("、")}</b></p>`); if(gd.length)up.push(`<p>${z}: <b>${gd.join("、")}</b></p>`);};
@@ -5829,7 +5884,9 @@ $("#view").addEventListener("click",async e=>{
     if(b.dataset.msrc){const i=d.src.indexOf(b.dataset.msrc);if(i<0)d.src.push(b.dataset.msrc);else d.src.splice(i,1);b.setAttribute("aria-pressed",String(i<0));missionChanged();return;}
     if(b.dataset.mlook!==undefined){d.look=d.look===b.dataset.mlook?"":b.dataset.mlook;document.querySelectorAll("#mpLook button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.mlook===d.look)));missionChanged();return;}
     if(b.dataset.mhow){d.how=d.how===b.dataset.mhow?"":b.dataset.mhow;document.querySelectorAll("#mpHow button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.mhow===d.how)));missionChanged();return;}
-    if(b.dataset.mmenu&&d.kind==="home"){const id=b.dataset.mmenu, mn=homeMenu(d), i=mn.indexOf(id); if(i<0)mn.push(id);else mn.splice(i,1); d.menu=mn;b.setAttribute("aria-pressed",String(i<0));missionChanged();homeTip(d,i<0?id:"");return;} // v15 🏠 (the tip after the box: say() keeps the last words)
+    if(b.dataset.mmenu&&d.kind==="home"){const id=b.dataset.mmenu, mn=homeMenu(d), i=mn.indexOf(id); if(i<0)mn.push(id);else mn.splice(i,1); d.menu=mn;b.setAttribute("aria-pressed",String(i<0));const sf=$("#mhStep"); if(sf)sf.hidden=!stepTouch(d);missionChanged();homeTip(d,i<0?id:"");return;}
+    if(b.dataset.mstep&&d.kind==="home"){const v=b.dataset.mstep; d.step=d.step===v?"":v; document.querySelectorAll("#mhSteps button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.mstep===d.step)));
+      const t=$("#mhStepTip"); if(t)t.innerHTML=stepTipHTML(d.step||stepNext().next); if(d.step){const c=HOMESTEPS.find(x=>x[0]===d.step); say(c[1]+"。 "+c[2]);} missionChanged(); return;} // v26.21 // v15 🏠 (the tip after the box: say() keeps the last words)
     if(b.dataset.rmenu&&d.kind==="run"){const id=b.dataset.rmenu, mn=runMenu(d), i=mn.indexOf(id); if(i<0)mn.push(id);else mn.splice(i,1); d.menu=mn;b.setAttribute("aria-pressed",String(i<0));missionChanged();
       const el=$("#mrTip"); if(el)el.innerHTML=runTipHTML(d,i<0?id:""); const c=i<0&&RUNMENU.find(x=>x[0]===id); if(c)say(c[1]+"の コツ。 "+c[2]); return;} // v23.3 🏃
     if(d.kind==="mini"&&(b.dataset.mgs!==undefined||b.dataset.mgg!==undefined||b.dataset.mgl!==undefined)){ // v25.8 ⚽ one pick in each row; a second tap takes it back
@@ -5863,6 +5920,10 @@ $("#view").addEventListener("click",async e=>{
       draft.wgo=true; draftChanged(); renderView(); say(`さくせん けってい! もし ${p.o}、 ${p.t}。`); const c=$("#planEdit"); if(c)c.focus(); return;}
     if(b.id==="planEdit"){draft.wgo=false; draftChanged(); renderView(); const f=$("#f-wobs"); if(f)f.focus(); return;}
     if(b.dataset.waza){if(wazaTap(draft,b,b.dataset.waza,"wazaN"))draftChanged(); return;} // v16
+    if(b.dataset.tryw){const v=b.dataset.tryw, cur=tryOf(draft).filter(id=>id!=="-"); // v26.21 ためせた?
+      if(v==="-")draft.tryW=tryOf(draft)[0]==="-"?[]:["-"]; else {const i=cur.indexOf(v); if(i<0)cur.push(v); else cur.splice(i,1); draft.tryW=cur;}
+      const now=tryOf(draft); document.querySelectorAll("#tryChips button").forEach(x=>x.setAttribute("aria-pressed",String(now.includes(x.dataset.tryw))));
+      const m=$("#tryMsg"), t=now.length?(now[0]==="-"?TRYSAY.no:TRYSAY.yes):""; if(m){m.textContent=t; m.hidden=!t;} if(t)say(t); refreshNext(); draftChanged(); return;}
     if(b.dataset.menu){const i=draft.menu.indexOf(b.dataset.menu); if(i<0)draft.menu.push(b.dataset.menu); else draft.menu.splice(i,1); b.setAttribute("aria-pressed",String(i<0)); draftChanged(); return;}
     if(b.dataset.focus){const i=draft.focus.indexOf(b.dataset.focus); if(i<0)draft.focus.push(b.dataset.focus); else draft.focus.splice(i,1); b.setAttribute("aria-pressed",String(i<0)); draftChanged(); return;}
     if(b.id==="addGame"){if(draft.games.length<MAXGAMES){draft.games.push({opp:"",gf:null,ga:null});draftChanged();renderView();const el=$("#g-opp-"+(draft.games.length-1));if(el)el.focus();}return;}
