@@ -3059,6 +3059,41 @@ function otDecoSVG(k){if(!OTART)return otDecoSVG0(k); if(!own(OTPX.d,k))return "
   return `<svg class="otdsvg" viewBox="0 0 ${d.w} ${d.h}" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${otDecoC[k]}</svg>`;}
 const OTPET=["キュッ! なでて くれて ありがとう!","今日も ボールに さわった?","ノートを 書くと 魚が もらえるんだって!","パスを もらえる 場所に 動こうね!","こぼれ球、いっしょに 追いかけよう!",
   "サッカー している ところ、見たいな!","がんばった ことを ノートに 書いてね!","キュイキュイ! いっしょに 大きく なろうね!"];
+const OTTALK=1; // v26.16 more lines (asked 2026-12-02): the everyday ones after the first 8, then lines for the moment
+const OTPET2=["サッカーボールって、 丸くて すてきだね!","ぼく、 川で およぐのが とくいなんだ!","しっぽで バランスを 取って いるんだよ。","ねえねえ、 今日 一番 楽しかった ことは なに?",
+  "ボールを けった 音、 大すき!","練習 した ぶんだけ、 うまく なるよ!","しっぱいは、 うまく なる ための 一歩だよ!","キュル キュル〜♪ ごきげんだよ!","水を 飲むのを わすれないでね!",
+  "早く ねると、 体が 大きく なるんだって!","ぼくも ドリブル できる ように なりたいな!","左足でも ボールを けった?","大きな 声で「ちょうだい!」って 言えた?","シュートに チャレンジ したら、 いっしょに ダンス しようね!",
+  "チームの みんなと、 どんな 話を した?","あいさつが できる せんしゅって、 かっこいいね!","ころんでも、 すぐ 立てば だいじょうぶ!","なかまに「ナイス!」って 言うと、 みんな 元気に なるよ!",
+  "ぼくの 毛は 水を はじくんだよ。 すごいでしょ!","ボールと なかよく なる ひみつは、 毎日 さわる ことだよ!","キーパーって かっこいいよね!","まわりを 見て、 キョロキョロ!","がんばってる すがた、 ちゃんと 見てるよ!",
+  "ストレッチ、 わすれずに やろうね!","今日は どんな めあてに する?","ぼくも いつか しあいに 出て みたいな!","おなかを 上に して、 ぷかぷか うかぶのが すきなんだ!","なでなで、 気持ちいい〜!",
+  "いっしょに いると、 心が ぽかぽか するよ!","また 会えるのを 楽しみに してるね!","石で 遊ぶのも とくいなんだよ。 見て みて!","パスは、 なかまへの プレゼント なんだって!",
+  "負けた 日も、 がんばった ことは ちゃんと のこるよ!","うまく いかない 日は、 ぼくを なでに 来てね!","コーチの 話で、 なるほど! って 思った ことは ある?","すきな せんしゅは だれ?"];
+const OTHUNG=["なでて くれて うれしい! でも おなかが すいたな…","おなかが グーって 鳴ってるよ… 魚、 あるかな?","キュ〜… 魚の ゆめを 見ちゃった!"];
+const OTEAT=["モグモグ… おいしい! ありがとう!","モグモグ… おいしい! しっぽまで 全部 食べちゃった!","モグモグ… おいしい! 力が わいて きたよ!","パクッ! モグモグ… おいしい〜!","モグモグ… おいしい! この 魚、 ピチピチだね!"];
+const OTFRSAY=["いつも いっしょ!","いっしょに パス 練習 しよう!","川で かけっこ しよう!","ノート、 ぼくも 読んでるよ!","なかまが いるって、 うれしいね!","サッカー、 楽しいね!"];
+let otTalkI=0, otFrI=0, otEatI=0;
+// the lines for the moment: the time of day, the day of the week, the season, today's note, 元気, the stage, the family, the days together, his name
+function otSitu(o){const L=[], d=new Date(), h=d.getHours(), w=d.getDay(), m=+today().slice(5,7), A=a=>a.forEach(x=>L.push(x));
+  A(h>=5&&h<11?["おはよう! 朝ごはん、 なに 食べた?","朝の 空気は 気持ちいいね!","おはよう! 今日も いい 一日に しようね!"]
+    :h<16?["こんにちは! お昼ごはん、 なに 食べた?","お昼だね! 午後も がんばろう!"]
+    :h<19?["おかえり! 今日は どんな 一日 だった?",...(m>=4&&m<=9?["ゆうやけ、 きれいだね!"]:["今日の 練習は どう だった?"])]
+    :h<22?["こんばんは! 今日も おつかれさま!","ねる 前に ストレッチ すると いいよ!","今日の こと、 ノートに 書いた?"]
+    :["ふわぁ… ぼく もう ねむいよ…","夜 おそいね。 早く ねて、 また 明日 会おうね!"]);
+  A(w===0||w===6?["今日は お休みの 日だね! ボールで 遊ぶ?","お休みの 日は、 サッカーの 日?"]:w===1?["新しい 一週間の はじまりだね!"]:w===5?["明日は お休み? 楽しみだね!"]:[]);
+  A(m===12||m<=2?["さむいね! てぶくろ して いこうね!","さむい 日は じゅんび運動を しっかりね!"]:m<=5?["あたたかく なって きたね! 外で いっぱい 走ろう!","お花が さいて きれいだね!"]
+    :m<=8?["あついね! 水を たくさん 飲もうね!","ぼくは 水遊びが 大すき!"]:["すずしくて、 サッカー びよりだね!","おちばを ふんで 走ると 楽しいね!"]);
+  const t=today(), e=lastG&&(lastG.es||[]).filter(x=>x&&x.date===t).pop();
+  if(e)A(e.kind==="match"?["しあい おつかれさま! がんばった こと、 聞かせてね!","しあいで チャレンジ できた? チャレンジが 大事だよ!"]
+    :e.kind==="self"?["自分で 練習 したんだね! すごい!"]:["練習 おつかれさま! ノート、 読んだよ!","今日の 練習で できた こと、 すごいね!"]);
+  const gk=OTGENKI?otGenki(o).s:"ok"; if(gk==="full")L.push("今日は 元気 いっぱい! ダンス したく なっちゃう!"); if(gk==="lonely")L.push("来て くれて うれしい! また サッカーの 話を 聞かせてね!");
+  A([["キュ… キュッ! (うれしい!)","ぼく、 まだ 小さいけど がんばるよ!"],["ぼく、 少し 大きく なったよ!"],["体が 強く なって きたよ!"],["ボールを もつと、 落ち着くんだ!"],["名人に なれたのは、 きみの おかげだよ!"]][Math.max(0,Math.min(4,o.st|0))]);
+  if(OTFAM&&otFamCount(o)){L.push("家族が いると、 にぎやかで 楽しいね!"); L.push(`${otFamName(o,0)}と 川で 遊んだよ!`); if(otFamCount(o)>2)L.push("赤ちゃんたちが 大きく なるのが 楽しみ!");}
+  const born=otDay(o.born), n=born?otDays(born,t)+1:0; if(n>=2)L.push(`いっしょに くらして ${n}日目だよ!`);
+  const nm=profile&&typeof profile.name==="string"?profile.name.trim():""; if(nm)L.push(`${nm}、 いつも ありがとう!`);
+  return L;}
+function otTalk(o){const c=otTalkI++; if(!c)return OTPET[0]; const sd=otDayN(today()), P=OTPET.concat(OTPET2);
+  if(c%2){const S=otSitu(o); if(S.length)return S[(((c-1)>>1)+sd)%S.length];}
+  return P[1+((c>>1)+sd*7)%(P.length-1)];}
 let otBusy=false, otEdit=false, otSay="", otHop=false, otPetI=0, otEat=false;
 const otDays=(a,b)=>Math.round((Date.parse(b+"T00:00:00Z")-Date.parse(a+"T00:00:00Z"))/864e5);
 function otterMood(o){const t=today(); if(o.o.fed[t])return "full"; const last=o.last||wday({createdAt:o.born,date:t}); return otDays(last,t)>=OTHUNGRY?"hungry":"ok";}
@@ -3096,7 +3131,7 @@ if(OTFACT2)OTFACTS.push("カワウソの なかまの 中で、コツメカワ�
 // the clothes: [id, name, stage it opens at]
 const OTUNI=0; // v26.5.1 the shirt is gone
 const OTDRESS=[["","なし",0],["scarf","スカーフ",1],["uni","ユニフォーム",2],["band","ヘアバンド",3]].filter(d=>OTUNI||d[0]!=="uni");
-const OTCHEER=["こぼれ球は いっしょに 追いかけよう!","パスを もらえる 場所へ 動こう!","ミスしても だいじょうぶ! チャレンジが 大事!","まわりを 見て、すぐ 動こう!"];
+const OTCHEER=["こぼれ球は いっしょに 追いかけよう!","パスを もらえる 場所へ 動こう!","ミスしても だいじょうぶ! チャレンジが 大事!","まわりを 見て、すぐ 動こう!"].concat(OTTALK?["大きな 声で よびかけよう!","ボールを 持ったら、 まず 前を 見よう!","さいごまで 走り切ろう!","楽しんで いこう! 楽しむのが 一番!","しあいの 前は、 しんこきゅう!","ボールを 取られたら、 すぐ 取りかえそう!"]:[]);
 const OTOPEN={otBook:false,otDressBox:false,otTips:false,otWhy:false,otHowTo:false};
 const otColor=()=>{const c=profile&&typeof profile.color==="string"&&/^#[0-9a-f]{6}$/i.test(profile.color)?profile.color:TEAMCOLORS[0]; return c;};
 const otFacts=o=>Math.min(OTFACTS.length,1+Math.floor(o.fed/OTFACTN));
@@ -3161,7 +3196,7 @@ async function otterFeed(){if(otBusy||!OTTER||!loaded()||!profReady||!lastG)retu
   const pr=OTGROW&&(o.o.fed[d]||0)<=(OTASA&&(o.o.am||[]).includes(d)?1:0)?otPraise(lastG):""; // v26.3
   if(!(await otSave({fed})))return;
   const n=otterPass(profile,lastG.es,lastG.ms), up=n&&n.st>o.st, nf=n&&otFacts(n)>otFacts(o), nd=n&&OTDECO.find(x=>o.fed<x[2]&&n.fed>=x[2]);
-  otSay=up?`🎉 ${o.name}が 大きく なった! 「${OTSTAGES[n.st][1]}」に なったよ!${n.st>=4?" 友だちも 来たよ!":""}`:nd?`${OTICO?"🎉":"🎁"} 「${nd[1]}」が へやに 来たよ!`:nf?(OTICO?"📓":"📖")+" まめちしきが ふえたよ! 読んでね。":pr?"モグモグ… "+pr:OTBEG&&OTASK&&OTGROW&&!otTaughtToday(o)?"モグモグ… おいしい! ねえ、 サッカーの こと 動画で 調べて 教えて くれる?":"モグモグ… おいしい! ありがとう!";
+  otSay=up?`🎉 ${o.name}が 大きく なった! 「${OTSTAGES[n.st][1]}」に なったよ!${n.st>=4?" 友だちも 来たよ!":""}`:nd?`${OTICO?"🎉":"🎁"} 「${nd[1]}」が へやに 来たよ!`:nf?(OTICO?"📓":"📖")+" まめちしきが ふえたよ! 読んでね。":pr?"モグモグ… "+pr:OTBEG&&OTASK&&OTGROW&&!otTaughtToday(o)?"モグモグ… おいしい! ねえ、 サッカーの こと 動画で 調べて 教えて くれる?":OTTALK?OTEAT[otEatI++%OTEAT.length]:"モグモグ… おいしい! ありがとう!";
   otEat=!up&&!nd; otHop=up||!!nd; otPlay=""; {const fmn=OTFAM?otFamNew(o,n):""; if(fmn){otSay=up?otSay+" "+fmn:fmn; otHop=true; otEat=false;}} render(); say(otSay); otAfter();
   const f=$("#otFeed"); if(f&&!f.disabled)f.focus(); else{const p=$("#otPet"); if(p)p.focus();}}
 // v26.14 breakfast: one more fish of today, given at once
@@ -3176,6 +3211,8 @@ async function otterAsa(){if(otBusy||!OTASA||!OTTER||!loaded()||!profReady||!las
 // v26.15 the family: a row in the room, the line under the bar, a pat, the news when one comes
 let otFamJoy=-1, otFamI=0;
 const OTFAMSAY=[["いっしょに いると 楽しいね!","サッカーの 話、 わたしにも 聞かせてね!","来て くれて うれしいな!"],["キュッ キュッ!","だっこ して〜!","魚、 大すき!","ボール、 コロコロ〜!"]];
+if(OTTALK){OTFAMSAY[0].push("わたしも ボール けって みたいな!","川の 水、 つめたくて 気持ちいいよ!","今日も がんばったね! 見てたよ!","リボン、 にあう? えへへ!","みんなで 川遊び したいな!","おいしい 魚の 見つけ方、 知ってる?","ノートを 書く 子って、 すてきね!");
+  OTFAMSAY[1].push("キュイ? (なに してるの?)","ねむねむ… むにゃ…","遊ぼ! 遊ぼ!","ぼくも サッカー やりたい!","コロコロ〜 ころんじゃった! でも なかないよ!","キュッ! (だいすき!)","おなか いっぱい… ぷぅ〜");}
 function otRibbon(svg,st){if(!OTART)return svg; const A=(OTPX.a[OTSTG[st]+"_idle"]|0)+1, r=(x,y,w,c)=>`<rect x="${x}" y="${A+y}" width="${w}" height="1" fill="${c}"/>`;
   return svg.replace("</svg>",r(29,-1,3,"#ff6fa5")+r(35,-1,3,"#ff6fa5")+r(29,0,9,"#ff6fa5")+r(29,1,9,"#ff6fa5")+r(32,0,3,"#d6447f")+r(32,1,3,"#d6447f")+r(29,2,3,"#ff6fa5")+r(35,2,3,"#ff6fa5")+"</svg>");}
 function otFamRow(o){const n=otFamCount(o); if(!n)return ""; const st=Math.max(0,Math.min(4,o.st|0));
@@ -3184,11 +3221,11 @@ function otFamRow(o){const n=otFamCount(o); if(!n)return ""; const st=Math.max(0
 function otFamNext(o){const c=otCare(o), n=otFamCount(o), nx=OTFAMD[n];
   return `<p class="muted" id="otFamNext">お世話した 日: <b>${c}</b>日 ・ ${nx?`あと ${nx-c}日で ${n?"家族が ふえるよ":"家族が 来るよ"}(${otFamKind(n)})`:"家族が みんな そろったよ!"}</p>`;}
 function otFamPet(i){const o=lastG&&otterPass(profile,lastG.es,lastG.ms); if(!o||i<0||i>=otFamCount(o))return; const L=OTFAMSAY[i?1:0];
-  otSay=`${otFamName(o,i)}: ${L[otFamI++%L.length]}`; otFamJoy=i; otHop=false; otFrJoy=false; otEat=false; otPlay=""; otShow=""; render(); say(otSay); otAfter(); const f=document.querySelector(`[data-otfam="${i}"]`); if(f)f.focus();}
+  otSay=`${otFamName(o,i)}: ${L[(otFamI++ +(OTTALK?i*3:0))%L.length]}`; otFamJoy=i; otHop=false; otFrJoy=false; otEat=false; otPlay=""; otShow=""; render(); say(otSay); otAfter(); const f=document.querySelector(`[data-otfam="${i}"]`); if(f)f.focus();}
 function otFamNew(o,n){if(!OTFAM||!n)return ""; const a=otFamCount(o), b=otFamCount(n); if(b<=a)return ""; return `🎉 家族が ふえたよ! ${otFamKind(b-1)}の「${otFamName(n,b-1)}」が やって 来た!`;}
 function otterPet(friend){const o=lastG&&otterPass(profile,lastG.es,lastG.ms); if(!o)return; const fn=o.o.fname||"コツメ";
-  otSay=friend?`${fn}だよ! ${o.name}と いつも いっしょ!`
-    :otterMood(o)==="hungry"&&o.left?"なでて くれて うれしい! でも おなかが すいたな…":otPetLine(o);
+  otSay=friend?(OTTALK?`${fn}だよ! ${otFrI%OTFRSAY.length?"":o.name+"と "}${OTFRSAY[otFrI++%OTFRSAY.length]}`:`${fn}だよ! ${o.name}と いつも いっしょ!`)
+    :otterMood(o)==="hungry"&&o.left?(OTTALK?OTHUNG[otTalkI++%OTHUNG.length]:"なでて くれて うれしい! でも おなかが すいたな…"):otPetLine(o);
   otHop=!friend; otFrJoy=!!friend; otEat=false; otPlay=""; otShow=""; render(); say(otSay); otAfter(); const f=$(friend?"#otFriend":"#otPet"); if(f)f.focus();}
 function otterPlay(k){const o=lastG&&otterPass(profile,lastG.es,lastG.ms), d=OTDECO.find(x=>x[0]===k); if(!o||!d||o.fed<d[2])return;
   const miss=OTGROW&&(d[0]==="ball"||d[0]==="goal")&&++otMissI%3===0; // v26.3
@@ -3254,6 +3291,7 @@ function otParent(){return `<details class="otd" id="otWhy"${OTOPEN.otWhy?" open
   ${OTMORE?`<li>おぼえてる? と 言い直し: 読み返す より、 自分で 思い出す 方が よく おぼえられる ことが 研究で しめされて います(Roediger & Karpicke 2006)。 日を あけて 思い出すのも 役に 立ちます(Cepeda ほか 2006)。 カワウソが わざと ちがう ことを 言うのは、 教える 立場で 直すと 学びが 深まる ためです。 しつもんは、 ノートに 書いた めあてや ポジションに 合わせて 出します。</li>`:""}
   ${OTGENKI?`<li>元気: 3日 ノートも 教えるのも ないと さみしそうに なりますが、 ノート 1さつか 1つ 教えるだけで すぐ 元気に もどります。 小さく なったり、 物が なくなったり、 せめる 言葉を 言ったり は しません。 強い ばつは 自分から やる 気持ちを 下げやすい ためです。 書いた 日・教えた 日は 元気 いっぱいで、 ダンスを 見せます。</li>`:""}
   ${OTFAM?`<li>家族: 魚を あげた 日の 合計が ${OTFAMD.join("・")}日に なると、 家族の カワウソが 来ます。 れんぞくでは 数えないので、 休んだ 日が あっても へりません。</li>`:""}
+  ${OTTALK?`<li>一言: なでると、 時間・曜日・きせつ・今日の ノート(しあい・練習)・元気・育ち方${OTFAM?"・家族":""}に 合わせた 言葉も 言います。 言葉が ふえても、 ごほうびは 同じです。</li>`:""}
   <li>魚(ごほうび)は ふやして いません。 やくそくした ごほうびは、自分から やる 気持ちを 下げる ことが ある ためです(Deci ほか 1999)。</li></ul></details>`;}
 // 3 process praise for the first fish of a day: what today's newest note says he tried
 function otPraise(g){const t=today(), es=g.es.filter(e=>wday(e)===t).sort((a,b)=>isoOr(a.createdAt,"").localeCompare(isoOr(b.createdAt,""))), e=es[es.length-1]; if(!e)return "";
@@ -3275,7 +3313,7 @@ async function otTeach(v){if(otBusy||!lastG)return; const t=otTipText(v); if(!t)
   const tips=(o.o.tips||[]).concat([otTipNew(t,o)]).slice(-OTTIPN);
   const wasLone=otGenki(o).s==="lonely"; if(!(await otSave({tips})))return; otSay=otTipSay(t); otSrc=""; otQi=-1; const nw=OTWAZA&&otWazaNew((o.o.tips||[]).length,tips.length); if(nw){otSay=`やった! 教えて くれた おかげで「${nw[1]}」を おぼえたよ! ${nw[3]}`;otShow=nw[0];} /* v26.7 */ if(wasLone)otSay="待ってたよ! 元気が 出て きたよ! "+otSay; otHop=true; render(); say(otSay); otAfter(); const f=$("#ot-tip"); if(f){f.value="";f.focus();}}
 // 2 what he taught: now and then the otter says it did it (every 3rd pat)
-function otPetLine(o){const t=OTGROW?(o.o.tips||[]):[], i=otPetI++; if(OTBEG&&OTASK&&OTGROW&&i%3===1)return otTaughtToday(o)?"今日 教えて くれた こと、 わすれないよ! また 動画で 調べて 教えてね!":otBegLine(o,i/3); if(t.length&&i%3===2){const x=t[Math.floor(i/3)%t.length]; return `教えて くれた「${x.t}」、やって みたよ! 少し できる ように なって きた!`;} return OTPET[i%OTPET.length];}
+function otPetLine(o){const t=OTGROW?(o.o.tips||[]):[], i=otPetI++; if(OTBEG&&OTASK&&OTGROW&&i%3===1)return otTaughtToday(o)?"今日 教えて くれた こと、 わすれないよ! また 動画で 調べて 教えてね!":otBegLine(o,i/3); if(t.length&&i%3===2){const x=t[Math.floor(i/3)%t.length]; return `教えて くれた「${x.t}」、やって みたよ! 少し できる ように なって きた!`;} return OTTALK?otTalk(o):OTPET[i%OTPET.length];}
 // v26.6 しらべて 教える: the otter loves soccer and asks him one question at a time; he looks it up himself (a video, a book, the coach,
 // someone at home, or by trying it) and teaches it in his own words (learning by teaching, Fiorella & Mayer 2013; curiosity, Gruber et al. 2014).
 // A tip now keeps the question (q: "q0".."q19") and where he found it (s). No new rewards: the otter is glad and keeps what he taught.
