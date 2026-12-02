@@ -600,6 +600,7 @@ details.wz p{margin:0 0 8px;line-height:1.6} details.wz p b{display:block;font-s
 .otfood .otpick button{padding:4px 8px}.otfood .otpick .otdsvg.ico{width:28px;height:22px;margin-right:4px}.otfood>p.muted:empty{display:none}
 .otfoods{list-style:none;padding:0;margin:6px 0}.otfoods li{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.otfoods li.lock{color:#888}.otfoods .otdsvg.ico.big{width:44px;height:34px;flex:none}
 .otfeed .otdsvg.ico{width:30px;height:24px}
+.otset{margin:6px 0;font-weight:700;line-height:2}.otset .ghost.mini{margin-left:6px}.otset .otdsvg.ico{width:26px;height:20px}
 .otter .otpick button[aria-pressed="true"]{border-color:#2f9e44;background:rgba(47,158,68,.14)}
 .otter .otpick button:disabled{opacity:.5}
 .otter .otpick .otdsvg.sm{width:22px;height:22px;display:inline-block;vertical-align:middle;margin-right:4px}
@@ -1016,6 +1017,35 @@ function otFoodBox(o){if(!OTFOOD)return ""; const L=otFoods(o), pk=otPickOk(o), 
 function otFoodBook(o){if(!OTFOOD)return ""; const L=otFoods(o);
   return `<details class="otd" id="otFoodBook"${OTOPEN.otFoodBook?" open":""}><summary>${otFoodSVG("fish")} エサ ずかん (${L.length} / ${OTFOODS.length})</summary>
   <ul class="otfoods">${OTFOODS.map(f=>o.fed>=f[2]?`<li>${otFoodSVG(f[0],"big")}<span><b>${f[1]}</b> <small>(食べた 数: ${otFoodN(o,f[0])})</small><br>${OTFOODFACT[f[0]]}</span></li>`:`<li class="lock"><span>??? (エサを ${f[2]}ひき 食べると あげられる)</span></li>`).join("")}</ul></details>`;}
+const OTSET=1, OTSETH=17, OTSETCARD=19; // the home card from 19:00 (the button in the room from 17:00); v26.18 breakfast set the night before: from 17:00 to 4:59
+// the morning a set made now is for: after 17:00 tomorrow, before 5:00 today; "" in the day (5:00 to 16:59)
+function otSetDay(){const n=new Date(), h=n.getHours(); if(h>=OTSETH){const t=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1); return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");} return h<OTASAH[0]?today():"";}
+// it can be set: night, nothing set yet for that morning, that morning not eaten
+function otSetCan(o){if(!OTSET||!OTASA||!o)return false; const d=otSetDay(); return !!d&&!(o.o.set&&o.o.set.d===d)&&!(o.o.am||[]).includes(d);}
+const otSetDue=o=>!!(OTSET&&o&&o.o.set&&(o.o.set.d<today()||o.o.set.d===today()&&new Date().getHours()>=OTASAH[0])); // that morning has come (from 5:00)
+let otSetGo=false;
+// the morning came: he has eaten it (once; the first draw on that day or later)
+async function otSetEat(){if(otSetGo||otBusy||!OTTER||!loaded()||!profReady||!lastG)return; const o=otterPass(profile,lastG.es,lastG.ms); if(!otSetDue(o))return; otSetGo=true;
+  try{const st=o.o.set, d=st.d, ch={set:null}; let n=0; (lastG.es||[]).concat(lastG.ms||[]).forEach(r=>{if(r&&isoOr(r.createdAt,"")>=o.born&&wday(r)===d)n++;});
+    if(!(o.o.am||[]).includes(d)&&n<OTDAY){ // a day whose fish are all given already: the set goes, nothing is eaten (as v26.14)
+      const fed=Object.assign({},o.o.fed), am=(o.o.am||[]).concat([d]).sort().slice(-3000); fed[d]=Math.min(99,(fed[d]||0)+1); ch.fed=fed; ch.am=am;
+      if(OTFOOD&&st.k!=="fish"&&otFoods(o).some(f=>f[0]===st.k)){const food=Object.assign({},o.o.food); food[st.k]=(food[st.k]||0)+1; ch.food=food;}}
+    const was=cleanOtter(profile.otter); if(!was)return; const nx=Object.assign({},was,ch); delete nx.set;
+    try{await store.setProfile({otter:nx});}catch(e){return;}
+    if(ch.am){const m=otterPass(profile,lastG.es,lastG.ms), up=m&&m.st>o.st, nf=m&&otFacts(m)>otFacts(o), nd=m&&OTDECO.find(x=>o.fed<x[2]&&m.fed>=x[2]), nfd=OTFOOD&&m&&OTFOODS.find(x=>o.fed<x[2]&&m.fed>=x[2]);
+      otSay=up?`🎉 ${o.name}が 大きく なった! 「${OTSTAGES[m.st][1]}」に なったよ!${m.st>=4?" 友だちも 来たよ!":""}`:nd?`${OTICO?"🎉":"🎁"} 「${nd[1]}」が へやに 来たよ!`:nf?(OTICO?"📓":"📖")+" まめちしきが ふえたよ! 読んでね。"
+        :`モグモグ… セット して くれた 朝ごはん${OTFOOD?`(${otFoodName(st.k)})`:""}、 おいしかったよ! ありがとう!${d===today()&&new Date().getHours()<11?" 今日も 元気に いってらっしゃい!":""}`;
+      if(nfd)otSay+=` 🎉 新しい エサ「${nfd[1]}」も あげられる ように なったよ!`; otEat=!up&&!nd; otHop=up||!!nd; {const fmn=OTFAM?otFamNew(o,m):""; if(fmn){otSay=up?otSay+" "+fmn:fmn; otHop=true; otEat=false;}}}
+    render(); if(ch.am&&tab==="otter")say(otSay); otAfter();}
+  finally{otSetGo=false;}}
+async function otterSet2(on){if(otBusy||!OTSET||!OTTER||!loaded()||!profReady||!lastG)return; const o=otterPass(profile,lastG.es,lastG.ms); if(!o)return;
+  if(on&&!otSetCan(o)){render(); flash(otSetDay()?"その 朝ごはんは もう セット したよ。":"朝ごはんの セットは 夕方 5時から だよ。"); return;}
+  const k=otPickOk(o); if(!(await otSave({set:on?{d:otSetDay(),k,at:new Date().toISOString()}:null})))return;
+  otSay=on?`わあ! ${otSetDay()===today()?"次の":"明日の"} 朝ごはん${OTFOOD?`(${otFoodName(k)})`:""}、 楽しみ! 朝に アプリを 開かなくても ちゃんと 食べるよ。 お休みなさい!`:"朝ごはんの セットを やめたよ。"; otHop=on; render(); say(otSay); otAfter();
+  const f=$(on?"#otSetOff":"#otSet"); if(f)f.focus();}
+function otSetBox(o){if(!OTSET||!OTASA)return ""; const st=o.o.set, can=otSetCan(o);
+  if(st&&!otSetDue(o))return `<p class="otset" id="otSetDone">🌙 ✓ ${st.d===today()?"次の 朝":"明日の 朝"}ごはん${OTFOOD?`(${otFoodSVG(st.k)}${otFoodName(st.k)})`:""}は セット したよ。 <button type="button" class="ghost mini" id="otSetOff"${otBusy?" disabled":""}>やめる</button></p>`;
+  return can?`<button type="button" class="primary otfeed otasa" id="otSet"${otBusy?" disabled":""}>🌙 ${new Date().getHours()<OTASAH[0]?"次の":"明日の"} 朝ごはんを セット <small>(${OTFOOD?otFoodName(otPickOk(o)):"魚"})</small></button>`:"";}
 const otAsaHour=()=>{const h=new Date().getHours(); return h>=OTASAH[0]&&h<OTASAH[1];};
 function cleanOtter(x){if(!x||typeof x!=="object"||Array.isArray(x))return null; const name=otName(x.name), born=isoOr(x.born,""); if(!name||!born)return null;
   const fed={}, f=x.fed; if(f&&typeof f==="object"&&!Array.isArray(f))Object.keys(f).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isInteger(f[d])&&f[d]>0&&f[d]<=99).sort().slice(-3000).forEach(d=>fed[d]=f[d]);
@@ -1029,6 +1059,7 @@ function cleanOtter(x){if(!x||typeof x!=="object"||Array.isArray(x))return null;
   if(OTMORE&&typeof x.mk==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.mk))o.mk=x.mk; // v26.11
   if(OTASA&&Array.isArray(x.am)){const a=x.am.filter((d,i,b)=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&b.indexOf(d)===i).sort().slice(-3000); if(a.length)o.am=a;} // v26.14
   if(OTFAM&&x.fam&&typeof x.fam==="object"&&!Array.isArray(x.fam)){const fm={}; OTFAMN.forEach((d,i)=>{const v=otName(x.fam["m"+i]); if(v)fm["m"+i]=v;}); if(Object.keys(fm).length)o.fam=fm;} // v26.15
+  if(OTSET&&x.set&&typeof x.set==="object"&&typeof x.set.d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.set.d)&&typeof x.set.k==="string"&&OTFOODS.some(f=>f[0]===x.set.k))o.set={d:x.set.d,k:x.set.k,at:isoOr(x.set.at,"")}; // v26.18
   if(OTFOOD&&x.food&&typeof x.food==="object"&&!Array.isArray(x.food)){const fd={}; OTFOODS.slice(1).forEach(f=>{const v=x.food[f[0]]; if(Number.isInteger(v)&&v>0&&v<=300000)fd[f[0]]=v;}); if(Object.keys(fd).length)o.food=fd;} // v26.17
   return o;}
 function otterEarn(es,ms,born,am){const per={}; (es||[]).concat(ms||[]).forEach(r=>{if(!r)return; const at=isoOr(r.createdAt,""); if(!at||at<born)return; const d=wday(r); per[d]=(per[d]||0)+1;});
@@ -1039,7 +1070,7 @@ function otterPass(p,es,ms){const o=OTTER&&p?cleanOtter(p.otter):null; if(!o)ret
   let st=0; OTSTAGES.forEach((x,i)=>{if(fed>=x[0])st=i;}); const nx=OTSTAGES[st+1], days=Object.keys(o.fed).sort();
   return {name:o.name,born:o.born,fed,got,left:Math.max(0,got-fed),st,next:nx?nx[0]-fed:0,last:days.length?days[days.length-1]:"",o};}
 // v26.14 breakfast can be given: morning, not given today, and today's notes and records have not filled the day's fish
-function otAsaCan(o,es,ms){if(!OTASA||!o||!otAsaHour())return false; const t=today(); if((o.o.am||[]).includes(t))return false;
+function otAsaCan(o,es,ms){if(!OTASA||OTSET||!o||!otAsaHour())return false; const t=today(); if((o.o.am||[]).includes(t))return false;
   let n=0; (es||[]).concat(ms||[]).forEach(r=>{if(r&&isoOr(r.createdAt,"")>=o.born&&wday(r)===t)n++;}); return n<OTDAY;}
 function mealPass(m){const c=cleanMeal(m); let pt=0, days=0; Object.keys(c).forEach(d=>{pt+=MEALPT[c[d]]; days++;}); return {pt:Math.min(MEALCAP,pt),raw:pt,days};}
 const WZ=Object.create(null); WAZA.forEach(w=>{WZ[w[0]]=w;});
@@ -2558,7 +2589,7 @@ function bkPlan(d){
   const bo=cleanOtter(d.profile&&d.profile.otter), po=cleanOtter(profile.otter); let otter=po, addOtter=false; // v26
   if(bo&&!po){otter=bo; addOtter=true;}
   else if(bo&&po){const f=Object.assign({},po.fed); Object.keys(bo.fed).forEach(k=>{if((f[k]||0)<bo.fed[k]){f[k]=bo.fed[k]; addOtter=true;}});
-    const born=bo.born<po.born?bo.born:po.born; if(born!==po.born)addOtter=true; otter={name:po.name,born,fed:f}; if(OTASA){const am=(po.am||[]).slice(); (bo.am||[]).forEach(d=>{if(!am.includes(d)){am.push(d); addOtter=true;}}); if(am.length)otter.am=am.sort().slice(-3000);} if(OTFAM){const fm=Object.assign({},bo.fam,po.fam); if(Object.keys(fm).length){otter.fam=fm; if(Object.keys(fm).length>Object.keys(po.fam||{}).length)addOtter=true;}} if(OTFOOD){const fd=Object.assign({},bo.food); Object.keys(po.food||{}).forEach(k=>{fd[k]=Math.max(fd[k]||0,po.food[k]);}); if(Object.keys(fd).length){otter.food=fd; if(Object.keys(fd).some(k=>fd[k]>((po.food||{})[k]||0)))addOtter=true;}} if(po.mk)otter.mk=po.mk; if(po.hide)otter.hide=po.hide; if(po.dress)otter.dress=po.dress; if(po.fname)otter.fname=po.fname; else if(bo.fname){otter.fname=bo.fname; addOtter=true;}
+    const born=bo.born<po.born?bo.born:po.born; if(born!==po.born)addOtter=true; otter={name:po.name,born,fed:f}; if(OTASA){const am=(po.am||[]).slice(); (bo.am||[]).forEach(d=>{if(!am.includes(d)){am.push(d); addOtter=true;}}); if(am.length)otter.am=am.sort().slice(-3000);} if(OTFAM){const fm=Object.assign({},bo.fam,po.fam); if(Object.keys(fm).length){otter.fam=fm; if(Object.keys(fm).length>Object.keys(po.fam||{}).length)addOtter=true;}} if(OTSET){if(po.set)otter.set=po.set; else if(bo.set&&!(otter.am||[]).includes(bo.set.d)){otter.set=bo.set; addOtter=true;}} if(OTFOOD){const fd=Object.assign({},bo.food); Object.keys(po.food||{}).forEach(k=>{fd[k]=Math.max(fd[k]||0,po.food[k]);}); if(Object.keys(fd).length){otter.food=fd; if(Object.keys(fd).some(k=>fd[k]>((po.food||{})[k]||0)))addOtter=true;}} if(po.mk)otter.mk=po.mk; if(po.hide)otter.hide=po.hide; if(po.dress)otter.dress=po.dress; if(po.fname)otter.fname=po.fname; else if(bo.fname){otter.fname=bo.fname; addOtter=true;}
     if(po.plan){otter.plan=po.plan; const pc=Object.assign({},bo.plan&&bo.plan.at===po.plan.at?bo.pchk:{},po.pchk); if(Object.keys(pc).length){otter.pchk=pc; if(Object.keys(pc).length>Object.keys(po.pchk||{}).length)addOtter=true;}} // v26.3
     else if(bo.plan){otter.plan=bo.plan; if(bo.pchk)otter.pchk=bo.pchk; addOtter=true;}
     const tp=(po.tips||[]).slice(); (bo.tips||[]).forEach(t=>{if(!tp.some(x=>x.t===t.t))tp.push(t);}); if(tp.length){otter.tips=tp.sort((a,b)=>a.at.localeCompare(b.at)).slice(-30); if(otter.tips.some(t=>!(po.tips||[]).some(x=>x.t===t.t)))addOtter=true;}}
@@ -2888,7 +2919,7 @@ function renderCard(g){
   document.querySelector(".card").style.setProperty("--team",kitColor(L.color||TEAMCOLORS[0]));
   const nx=UNLOCKS.find(u=>u[0]>g.level); $("#unlock").innerHTML=nx?`Lv.${nx[0]} で <b>${esc(nx[1])}</b>`:`全部 かいほう ずみ!${g.stars?" ★×"+g.stars:""}`;
   const tk=gameReady?tickets(g):0, dot=$("#tkdot"); dot.hidden=!tk; dot.textContent=tk;
-  const otb=$("#otTab"), otd=$("#otdot"); if(otb){otb.hidden=!(OTTER&&OTTAB); const op=OTTER&&OTTAB&&profReady&&loaded()?otterPass(profile,g.es,g.ms):null; const otn=op?op.left+(OTASA&&otAsaCan(op,g.es,g.ms)?1:0):0; otd.hidden=!otn; otd.textContent=otn?otn:"";} // v26.1
+  const otb=$("#otTab"), otd=$("#otdot"); if(otb){otb.hidden=!(OTTER&&OTTAB); const op=OTTER&&OTTAB&&profReady&&loaded()?otterPass(profile,g.es,g.ms):null; const otn=op?op.left+(OTASA&&(otAsaCan(op,g.es,g.ms)||(OTSET&&otSetCan(op)))?1:0):0; otd.hidden=!otn; otd.textContent=otn?otn:"";} // v26.1
   fitCard();
 }
 // On wide screens the card stays pinned beside the page. The styles need the height of its text block to keep the whole card above the tab bar.
@@ -3185,7 +3216,7 @@ function otterCard(g){if(!OTTER||!loaded()||!profReady||(!profile.name&&!g.es.le
   const gk=otGenki(o), lone=gk.s==="lonely", petIn=otPetIn(o), asa=OTASA&&otAsaCan(o,g.es,g.ms); /* before the class below: otPetIn ends a dance that an action cut short */
   const mood=otterMood(o), stn=OTSTAGES[o.st][1], nx=OTSTAGES[o.st+1], hide=o.o.hide||[], fname=o.o.fname||"コツメ";
   const line=otSay||(lone?OTLONELY:gk.back?OTBACK+(mood==="hungry"&&o.left?" おなかも すいたなあ。 魚を ちょうだい!":""):asa?"おはよう! おなか すいたなあ。 朝ごはん ちょうだい!":mood==="hungry"?(o.left?"おなか すいたなあ… 魚を ちょうだい!":"おなか すいたなあ… ノートを 書いて 魚を もって来てね!")
-    :o.left?"魚の においが する! ちょうだい!":OTMORE&&otQuizPick(o)?(otQuizPick(o).k==="rec"?"この前 教えて くれた こと、 思い出したいな… 下の カードを 見てね!":"ねえ、 たしかめたい ことが あるんだ。 下の カードを 見てね!"):OTBEG&&OTASK&&OTGROW&&!otTaughtToday(o)?otBegLine(o,+today().slice(8)):mood==="full"?"おなか いっぱい! 今日も サッカー がんばってね!":"ノートを 書いたら 魚を もって来てね!");
+    :o.left?"魚の においが する! ちょうだい!":OTMORE&&otQuizPick(o)?(otQuizPick(o).k==="rec"?"この前 教えて くれた こと、 思い出したいな… 下の カードを 見てね!":"ねえ、 たしかめたい ことが あるんだ。 下の カードを 見てね!"):OTBEG&&OTASK&&OTGROW&&!otTaughtToday(o)?otBegLine(o,+today().slice(8)):OTSET&&otSetCan(o)&&!o.left?`${otSetDay()===today()?"次の":"明日の"} 朝ごはん、 セット して くれる? 朝に 開かなくても 食べられるよ!`:mood==="full"?"おなか いっぱい! 今日も サッカー がんばってね!":"ノートを 書いたら 魚を もって来てね!");
   const pct=nx?Math.round((o.fed-OTSTAGES[o.st][0])/(nx[0]-OTSTAGES[o.st][0])*100):100;
   const open=OTDECO.filter(d=>o.fed>=d[2]), shown=open.filter(d=>!hide.includes(d[0])), nf=otFacts(o);
   const decos=shown.filter(d=>d[0]!=="river").map(d=>`<button type="button" class="otdeco" data-otdeco="${d[0]}" aria-label="${d[1]}で 遊ぶ">${otDecoSVG(d[0])}</button>`).join("");
@@ -3200,9 +3231,9 @@ function otterCard(g){if(!OTTER||!loaded()||!profReady||(!profile.name&&!g.es.le
   ${OTFAM?otFamNext(o):""}
   ${OTMORE?otQuizBox(o):""}${OTWAZA&&OTGROW?otWazaBox(o):""}
   ${asa?`<button type="button" class="primary otfeed otasa" id="otAsa"${otBusy?" disabled":""}>☀️ 朝ごはんを あげる <small>(朝だけ)</small></button>`:""}
-  ${otFoodBox(o)}${asa&&OTFOOD&&otPickOk(o)!=="fish"?`<p class="muted">朝ごはんも ${otFoodName(otPickOk(o))}を あげるよ。</p>`:""}
+  ${otFoodBox(o)}${otSetBox(o)}${asa&&OTFOOD&&otPickOk(o)!=="fish"?`<p class="muted">朝ごはんも ${otFoodName(otPickOk(o))}を あげるよ。</p>`:""}
   <button type="button" class="primary otfeed" id="otFeed"${o.left&&!otBusy?"":" disabled"}>${OTFOOD&&otPickOk(o)!=="fish"?`${otFoodSVG(otPickOk(o))} ${otFoodName(otPickOk(o))}を あげる <small>(のこり ${o.left})</small>`:`${OTART?otIco("fish"):"🐟"} 魚を あげる <small>(のこり ${o.left}ひき)</small>`}</button>
-  <p class="muted" id="otHow">${OTICO&&OTART?otIco("fish"):"🐟"} ノートを 書くと 1ぴき、ミッションを すると 1ぴき もらえるよ(${OTASA?"朝ごはんも 入れて ":""}1日 ${OTDAY}びき まで)。${OTFOOD?" たくさん 食べると、 あげられる エサの しゅるいが ふえるよ。":""}${OTASA?" 朝 5時から 11時までは、朝ごはんを 1ぴき あげられるよ。":""}</p>
+  <p class="muted" id="otHow">${OTICO&&OTART?otIco("fish"):"🐟"} ノートを 書くと 1ぴき、ミッションを すると 1ぴき もらえるよ(${OTASA?"朝ごはんも 入れて ":""}1日 ${OTDAY}びき まで)。${OTFOOD?" たくさん 食べると、 あげられる エサの しゅるいが ふえるよ。":""}${OTASA?(OTSET?" 夕方 5時から 夜までに、明日の 朝ごはんを セット できるよ(次の 日に アプリを 開くと 食べた ことに なるよ)。":" 朝 5時から 11時までは、朝ごはんを 1ぴき あげられるよ。"):""}</p>
   ${OTGROW?otPlanBox(o,g)+(OTASK?otAskBox(o):otTeachBox(o)):""}
   <details class="otd" id="otBook"${OTOPEN.otBook?" open":""}><summary>${OTICO2&&OTICO?otImg("book"):OTICO?"📓":"📖"} カワウソ まめちしき (${nf} / ${OTFACTS.length})</summary>
   <ol class="otfacts">${OTFACTS.map((f,i)=>i<nf?`<li>${f}</li>`:`<li class="lock">??? (魚 ${i*OTFACTN}ひきで 読める)</li>`).join("")}</ol>${nextF>0?`<p class="muted">次の まめちしきまで あと ${nextF}ひき</p>`:""}</details>
@@ -3331,6 +3362,7 @@ function otParent(){return `<details class="otd" id="otWhy"${OTOPEN.otWhy?" open
   ${OTGENKI?`<li>元気: 3日 ノートも 教えるのも ないと さみしそうに なりますが、 ノート 1さつか 1つ 教えるだけで すぐ 元気に もどります。 小さく なったり、 物が なくなったり、 せめる 言葉を 言ったり は しません。 強い ばつは 自分から やる 気持ちを 下げやすい ためです。 書いた 日・教えた 日は 元気 いっぱいで、 ダンスを 見せます。</li>`:""}
   ${OTFAM?`<li>家族: 魚を あげた 日の 合計が ${OTFAMD.join("・")}日に なると、 家族の カワウソが 来ます。 れんぞくでは 数えないので、 休んだ 日が あっても へりません。</li>`:""}
   ${OTTALK?`<li>一言: なでると、 時間・曜日・きせつ・今日の ノート(しあい・練習)・元気・育ち方${OTFAM?"・家族":""}に 合わせた 言葉も 言います。 言葉が ふえても、 ごほうびは 同じです。</li>`:""}
+  ${OTSET?`<li>朝ごはん: 夕方 5時から 夜までに「明日の 朝ごはんを セット」すると、 次の 日に アプリを 開いた ときに 食べた ことに なります(1日 3びきの 中)。 朝に 開く 時間が なくても 安心です。</li>`:""}
   ${OTFOOD?`<li>エサ: 食べた 数が ふえると、 エビ・カニ・貝・ザリガニ・ドジョウ・アユも えらべます(本物の カワウソが 食べる もの だけ)。 どれを あげても 1ぴきと 数えるので、 1日の 数と 育ち方は 同じです。</li>`:""}
   <li>魚(ごほうび)は ふやして いません。 やくそくした ごほうびは、自分から やる 気持ちを 下げる ことが ある ためです(Deci ほか 1999)。</li></ul></details>`;}
 // 3 process praise for the first fish of a day: what today's newest note says he tried
@@ -3552,7 +3584,10 @@ const otDay=iso=>{const d=new Date(iso); return isNaN(d)?"":d.getFullYear()+"-"+
 const otTaughtToday=o=>(o.o.tips||[]).some(x=>otDay(x.at)===today());
 const OTBEGW=["ねえねえ、","おねがい! ","知りたいな! "];
 const otBegLine=(o,i)=>`${OTBEGW[(i|0)%OTBEGW.length]}「${OTQ[otQNow(o)][0]}」 動画で 調べて 教えて!`;
-function otAsaCard(g){if(!(OTASA&&OTTER&&OTTAB)||!loaded()||!profReady)return ""; const o=otterPass(profile,g.es,g.ms); if(!o||!otAsaCan(o,g.es,g.ms))return "";
+function otAsaCard(g){if(!(OTASA&&OTTER&&OTTAB)||!loaded()||!profReady)return ""; const o=otterPass(profile,g.es,g.ms);
+  if(OTSET){if(!o||!otSetCan(o)||new Date().getHours()<OTSETCARD)return ""; return `<section class="panel otbeg" id="otSetHome"><p class="otbeg-t">${OTICO&&OTART?otHead()+" ":"🦦 "}<b>${esc(o.name)}</b>: 明日の 朝ごはん、 セット して くれる?</p>
+  <div class="row"><button type="button" class="primary" id="otGoSet">🌙 朝ごはんを セットしに 行く</button></div></section>`;} // v26.18
+  if(!o||!otAsaCan(o,g.es,g.ms))return "";
   return `<section class="panel otbeg" id="otAsaHome"><p class="otbeg-t">${OTICO&&OTART?otHead()+" ":"🦦 "}<b>${esc(o.name)}</b>: おはよう! おなか すいたなあ。 朝ごはん ちょうだい!</p>
   <div class="row"><button type="button" class="primary" id="otGoAsa">☀️ 朝ごはんを あげに 行く</button></div></section>`;} // v26.14
 function otBegCard(g){if(!(OTBEG&&OTASK&&OTGROW&&OTTER&&OTTAB)||!loaded()||!profReady)return ""; const o=otterPass(profile,g.es,g.ms); if(!o||otTaughtToday(o))return "";
@@ -4919,7 +4954,7 @@ function foldHome(){if(missionOpen&&mdraft[missionOpen])return;
   const meal=document.getElementById("mealCard"), ate=meal&&meal.querySelector('[data-meal][aria-pressed="true"]');
   const prc=document.getElementById("prepCard"), did=prc&&prc.querySelector('[data-prep][aria-pressed="true"]'); // v24.7
   const bkc=document.getElementById("bikeCard"), rode=bkc&&bkc.querySelector('[data-bike][aria-pressed="true"]'); // v24.9
-  const otf=document.getElementById("otFeed"), otz=!!otf&&otf.disabled&&!otBusy&&!otSay&&!document.getElementById("otAsa"); // v26 nothing to give and nothing just said
+  const otf=document.getElementById("otFeed"), otz=!!otf&&otf.disabled&&!otBusy&&!otSay&&!document.getElementById("otAsa")&&!document.getElementById("otSet"); // v26 nothing to give and nothing just said
   ["posPanel","tipBook","spBook","skillBook","wazaBook","lookBook"].concat(ate?["mealCard"]:[]).concat(rode?["bikeCard"]:[]).concat(did?["prepCard"]:[]).concat(otz?["otterCard"]:[]).forEach(id=>{const p=document.getElementById(id), h=p&&p.children[0]; if(!h||h.tagName!=="H2")return;
     const d=foldBox(id,"",id==="mealCard"?"✓ 食べたよ":id==="prepCard"?"✓ やったよ":id==="bikeCard"?"✓ 行ったよ":id==="otterCard"?"🐟 0ひき":"",[...p.children].slice(1)); if(!d)return; d.classList.add("pf"); const sm=d.querySelector("summary"); sm.insertBefore(h,sm.firstChild); sm.querySelector(".fold-t").remove();});}
 // The newest notes only; もっと 見る shows ten more. A note that is being worked on (a comment, stamps, the question before deleting) is never hidden.
@@ -4968,6 +5003,7 @@ function render(){
   if(tab!=="match"||live){shopSheet=null;shopTry=null;gearMenu=null;} // the workshop is not on screen, so neither are its sheet and try-on
   checkKept(); checkKeptM(); proTapsGo(); drawnDay=today();
   const g=compute(entries,missions); lastG=g; renderCard(g); showStatus(); renderView(g);
+  if(OTSET&&!otSetGo&&!otBusy&&OTTER&&profReady&&loaded()&&profile.otter&&profile.otter.set&&profile.otter.set.d<=today()&&(profile.otter.set.d<today()||new Date().getHours()>=OTASAH[0]))setTimeout(otSetEat,0); // v26.18
 }
 // v14: an app left open draws home again when it is back on a new day, so a card cleared yesterday opens with no message. Only on home
 // with nothing open (a form, the settings, the goal picker, a match, the reward), so nothing he is typing or reading is drawn again.
@@ -5621,6 +5657,9 @@ $("#view").addEventListener("click",async e=>{
   if(b.dataset.bike){await setBike(+b.dataset.bike);return;} // v24.9
   if(b.id==="otFeed"){await otterFeed();return;} // v26
   if(b.id==="otAsa"){await otterAsa();return;} // v26.14
+  if(b.id==="otSet"){await otterSet2(true);return;} // v26.18
+  if(b.id==="otSetOff"){await otterSet2(false);return;}
+  if(b.id==="otGoSet"){go("otter"); const f=$("#otSet"); if(f){f.scrollIntoView({block:"center"}); f.focus();} return;}
   if(b.id==="otGoAsa"){go("otter"); const f=$("#otAsa"); if(f){f.scrollIntoView({block:"center"}); f.focus();} return;} // v26.14
   if(b.dataset.otps||b.dataset.otpa){const k=b.dataset.otps?"s":"a", v=b.dataset.otps||b.dataset.otpa; otPlanD=Object.assign({},otPlanD,{[k]:v}); render(); const f=document.querySelector(`[data-otp${k}="${v}"]`); if(f)f.focus(); return;} // v26.3
   if(b.id==="otPlanSave"){await otPlanSave();return;}
