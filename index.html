@@ -589,6 +589,7 @@ details.wz p{margin:0 0 8px;line-height:1.6} details.wz p b{display:block;font-s
 .otter .otdecos{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-start;min-height:0}
 .otter .otdeco{width:44px;height:44px;padding:2px;border:0;border-radius:10px;background:rgba(255,255,255,.35)}.otter .otdsvg{width:100%;height:100%;display:block}
 .otter .otpic.otfr .otsvg{width:70px;height:70px}
+.otter .otfams{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 6px}.otter .otpic.otfm{width:auto;height:auto;min-width:56px;min-height:44px;flex-direction:column;align-items:center;justify-content:flex-end}.otter .otfm-n{font-size:.72rem;font-weight:800;line-height:1.2;background:rgba(255,255,255,.6);border-radius:6px;padding:0 4px}
 .otter .otsvg .otblink{opacity:0}
 @media (prefers-reduced-motion:no-preference){.otter .otpic:not(.hop) .otsvg{animation:otbreath 2.4s steps(2,jump-none) infinite}.otter .otpic.otfr .otsvg{animation-delay:-1.1s}
   .otter .otsvg .otblink{animation:otblink 4.2s steps(1,end) infinite}.otter .otpic.otfr .otblink{animation-delay:-2s}
@@ -619,7 +620,7 @@ details.wz p{margin:0 0 8px;line-height:1.6} details.wz p b{display:block;font-s
 .otter .otpic .otsvg{display:block;image-rendering:pixelated}
 .otter .otpic.st0 .otsvg{width:64px;height:64px}.otter .otpic.st1 .otsvg{width:76px;height:76px}.otter .otpic.st2 .otsvg{width:88px;height:88px}
 .otter .otpic.st3 .otsvg,.otter .otpic.st4 .otsvg{width:104px;height:104px}
-.otter.art .otpic.st0 .otsvg,.otter.art .otpic.st1 .otsvg,.otter.art .otpic.st2 .otsvg{width:104px;height:104px}.otter.art .otpic.otfr .otsvg{width:88px;height:88px}
+.otter.art .otpic.st0 .otsvg,.otter.art .otpic.st1 .otsvg,.otter.art .otpic.st2 .otsvg{width:104px;height:104px}.otter.art .otpic.otfr .otsvg{width:88px;height:88px}.otter .otpic.otfm .otsvg,.otter.art .otpic.otfm .otsvg{width:76px;height:76px}.otter .otpic.otfm.otbaby .otsvg,.otter.art .otpic.otfm.otbaby .otsvg{width:56px;height:56px}
 .otdsvg.ico{width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:2px}.otsvg.otmove{overflow:visible}.otter .otpic.otpic .otsvg.otmove{animation:none}.otsvg .otan{opacity:0}.otsvg .otan.k0{opacity:1}.otter.art .otdeco{width:52px;height:52px}
 @media (prefers-reduced-motion:no-preference){.otter .otpic.otfr .otfsvg{animation:none}.otsvg .otan4{animation:otf4 1.2s step-end infinite}.otsvg .otan12{animation:otf12 3.6s step-end infinite}
   @keyframes otf4{0%{opacity:1}25%,100%{opacity:0}}@keyframes otf12{0%{opacity:1}8.34%,100%{opacity:0}}}
@@ -977,6 +978,10 @@ const otName=v=>typeof v==="string"?Array.from(v.replace(/[\u0000-\u001f\u007f-\
 const otTipText=v=>typeof v==="string"?Array.from(v.replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200c\u200e\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g,"").replace(/\s+/g," ").trim()).slice(0,30).join("").trim():""; // v26.3
 const OTMORE=1;
 const OTASA=1, OTASAH=[5,11]; // v26.14 朝ごはん: 5:00 to 10:59
+const OTFAM=1, OTFAMD=[7,20,40,60], OTFAMN=["ハナ","チビ","マメ","コロ"]; // v26.15 家族: the days of care each one comes at, the first names
+const otFamKind=i=>i?"赤ちゃんの カワウソ":"女の子の カワウソ";
+const otCare=o=>Object.keys(o.o.fed).length, otFamCount=o=>OTFAM?OTFAMD.filter(d=>otCare(o)>=d).length:0;
+const otFamName=(o,i)=>(o.o.fam&&o.o.fam["m"+i])||OTFAMN[i];
 const otAsaHour=()=>{const h=new Date().getHours(); return h>=OTASAH[0]&&h<OTASAH[1];};
 function cleanOtter(x){if(!x||typeof x!=="object"||Array.isArray(x))return null; const name=otName(x.name), born=isoOr(x.born,""); if(!name||!born)return null;
   const fed={}, f=x.fed; if(f&&typeof f==="object"&&!Array.isArray(f))Object.keys(f).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isInteger(f[d])&&f[d]>0&&f[d]<=99).sort().slice(-3000).forEach(d=>fed[d]=f[d]);
@@ -989,6 +994,7 @@ function cleanOtter(x){if(!x||typeof x!=="object"||Array.isArray(x))return null;
   if(Array.isArray(x.tips)){const t=[]; x.tips.forEach(y=>{const v=y&&otTipText(y.t), at=y&&isoOr(y.at,""); if(v&&at&&!t.some(z=>z.t===v)){const n={t:v,at}; if(typeof y.q==="string"&&(OTMORE?/^q([0-9]|[12][0-9]|3[0-5])$/:/^q([0-9]|1[0-9])$/).test(y.q))n.q=y.q; if(OTMORE){if(typeof y.rv==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(y.rv))n.rv=y.rv; if(Number.isInteger(y.rn)&&y.rn>0&&y.rn<=9)n.rn=y.rn;} if(typeof y.s==="string"&&/^(video|book|coach|home|try)$/.test(y.s))n.s=y.s; t.push(n);}}); if(t.length)o.tips=t.slice(-30);}
   if(OTMORE&&typeof x.mk==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.mk))o.mk=x.mk; // v26.11
   if(OTASA&&Array.isArray(x.am)){const a=x.am.filter((d,i,b)=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&b.indexOf(d)===i).sort().slice(-3000); if(a.length)o.am=a;} // v26.14
+  if(OTFAM&&x.fam&&typeof x.fam==="object"&&!Array.isArray(x.fam)){const fm={}; OTFAMN.forEach((d,i)=>{const v=otName(x.fam["m"+i]); if(v)fm["m"+i]=v;}); if(Object.keys(fm).length)o.fam=fm;} // v26.15
   return o;}
 function otterEarn(es,ms,born,am){const per={}; (es||[]).concat(ms||[]).forEach(r=>{if(!r)return; const at=isoOr(r.createdAt,""); if(!at||at<born)return; const d=wday(r); per[d]=(per[d]||0)+1;});
   if(OTASA)(am||[]).forEach(d=>{per[d]=(per[d]||0)+1;}); // v26.14
@@ -2517,7 +2523,7 @@ function bkPlan(d){
   const bo=cleanOtter(d.profile&&d.profile.otter), po=cleanOtter(profile.otter); let otter=po, addOtter=false; // v26
   if(bo&&!po){otter=bo; addOtter=true;}
   else if(bo&&po){const f=Object.assign({},po.fed); Object.keys(bo.fed).forEach(k=>{if((f[k]||0)<bo.fed[k]){f[k]=bo.fed[k]; addOtter=true;}});
-    const born=bo.born<po.born?bo.born:po.born; if(born!==po.born)addOtter=true; otter={name:po.name,born,fed:f}; if(OTASA){const am=(po.am||[]).slice(); (bo.am||[]).forEach(d=>{if(!am.includes(d)){am.push(d); addOtter=true;}}); if(am.length)otter.am=am.sort().slice(-3000);} if(po.mk)otter.mk=po.mk; if(po.hide)otter.hide=po.hide; if(po.dress)otter.dress=po.dress; if(po.fname)otter.fname=po.fname; else if(bo.fname){otter.fname=bo.fname; addOtter=true;}
+    const born=bo.born<po.born?bo.born:po.born; if(born!==po.born)addOtter=true; otter={name:po.name,born,fed:f}; if(OTASA){const am=(po.am||[]).slice(); (bo.am||[]).forEach(d=>{if(!am.includes(d)){am.push(d); addOtter=true;}}); if(am.length)otter.am=am.sort().slice(-3000);} if(OTFAM){const fm=Object.assign({},bo.fam,po.fam); if(Object.keys(fm).length){otter.fam=fm; if(Object.keys(fm).length>Object.keys(po.fam||{}).length)addOtter=true;}} if(po.mk)otter.mk=po.mk; if(po.hide)otter.hide=po.hide; if(po.dress)otter.dress=po.dress; if(po.fname)otter.fname=po.fname; else if(bo.fname){otter.fname=bo.fname; addOtter=true;}
     if(po.plan){otter.plan=po.plan; const pc=Object.assign({},bo.plan&&bo.plan.at===po.plan.at?bo.pchk:{},po.pchk); if(Object.keys(pc).length){otter.pchk=pc; if(Object.keys(pc).length>Object.keys(po.pchk||{}).length)addOtter=true;}} // v26.3
     else if(bo.plan){otter.plan=bo.plan; if(bo.pchk)otter.pchk=bo.pchk; addOtter=true;}
     const tp=(po.tips||[]).slice(); (bo.tips||[]).forEach(t=>{if(!tp.some(x=>x.t===t.t))tp.push(t);}); if(tp.length){otter.tips=tp.sort((a,b)=>a.at.localeCompare(b.at)).slice(-30); if(otter.tips.some(t=>!(po.tips||[]).some(x=>x.t===t.t)))addOtter=true;}}
@@ -3098,12 +3104,12 @@ function otLook(o,friend){return {st:o.st,dress:friend?"":(o.o.dress&&OTDRESS.so
 function otFrame(o,mood){return otEat?"eat":otPlay?otPlay:otHop?"happy":mood==="hungry"?"sleepy":o.st>=3?"ball":mood==="full"?"happy":"idle";}
 let otPlay="", otFrJoy=false; // v26.4 otFrJoy: the friend jumps for joy after a pat
 function otterCard(g){if(!OTTER||!loaded()||!profReady||(!profile.name&&!g.es.length))return "";
-  const o=otterPass(profile,g.es,g.ms), fr=otEdit==="f";
+  const o=otterPass(profile,g.es,g.ms), fr=otEdit==="f", fm=OTFAM&&typeof otEdit==="string"&&otEdit[0]==="m"?+otEdit[1]:-1;
   if(!o||otEdit)return `<section class="panel otter${OTART?" art":""}" id="otterCard"><h2>${otH2()}カワウソの へや</h2>
   <div class="otroom"><div class="otpic st0">${otterSVG(o?"happy":"sleepy","",o?(OTART?otLook(o,fr):fr?otLook(o,true):null):null)}</div></div>
-  <p>${fr?`友だちの カワウソに 名前を つけてね。`:o?`${esc(o.name)}の 新しい 名前を つけてね。`:"カワウソの あかちゃんが やって 来たよ! 名前を つけて あげよう。"}</p>
+  <p>${fm>=0&&o?`${otFamKind(fm)}に 名前を つけてね。`:fr?`友だちの カワウソに 名前を つけてね。`:o?`${esc(o.name)}の 新しい 名前を つけてね。`:"カワウソの あかちゃんが やって 来たよ! 名前を つけて あげよう。"}</p>
   <form class="mname" id="otForm" autocomplete="off"><label for="ot-in">名前 <span class="muted">(${OTNAME}文字 まで)</span></label>
-  <input id="ot-in" type="text" maxlength="${OTNAME*2}" value="${fr?esc(o.o.fname||""):o?esc(o.name):""}" enterkeyhint="done" spellcheck="false">
+  <input id="ot-in" type="text" maxlength="${OTNAME*2}" value="${fm>=0&&o?esc(otFamName(o,fm)):fr?esc(o.o.fname||""):o?esc(o.name):""}" enterkeyhint="done" spellcheck="false">
   <div class="row"><button class="primary" type="submit"${otBusy?" disabled":""}>${o?"OK":"この 名前に する"}</button>${o?`<button class="ghost" type="button" id="otCancel">やめる</button>`:""}</div></form>
   <p class="muted">ノートや ミッションで もらえる 🐟 魚を あげると、大きく 育つよ。</p></section>`;
   const gk=otGenki(o), lone=gk.s==="lonely", petIn=otPetIn(o), asa=OTASA&&otAsaCan(o,g.es,g.ms); /* before the class below: otPetIn ends a dance that an action cut short */
@@ -3117,10 +3123,11 @@ function otterCard(g){if(!OTTER||!loaded()||!profReady||(!profile.name&&!g.es.le
   return `<section class="panel otter${OTART?" art":""}" id="otterCard"><h2>${otH2()}${esc(o.name)}の へや</h2>
   <div class="otroom${shown.some(d=>d[0]==="river")?" river":""}"><button type="button" class="otpic st${o.st}${otHop?" hop":""}${OTGENKI&&otDance?" dance":""}" id="otPet" aria-label="${esc(o.name)}を なでる">${petIn}${OTWAZA&&otShow?`<span class="otshow otshow-${otShow}" aria-hidden="true">${otDecoSVG("ball")}</span>`:""}</button>
   ${o.st>=4?`<button type="button" class="otpic otfr" id="otFriend" aria-label="友だちの ${esc(fname)}を なでる">${otterSVG(otFrJoy?"happy":otEat?"eat":mood==="hungry"?"sleepy":"idle","",otLook(o,true))}</button>`:""}
-  <p class="otbub" id="otBub">${esc(line)}</p>${decos?`<div class="otdecos">${decos}</div>`:""}</div>
+  <p class="otbub" id="otBub">${esc(line)}</p>${decos?`<div class="otdecos">${decos}</div>`:""}${OTFAM?otFamRow(o):""}</div>
   ${otGenkiBox(o,gk)}<p class="otstat"><b>${esc(o.name)}</b> (${o.st>=4?otIco("medal"):""}${stn}) ・ 食べた 魚: <b>${o.fed}</b>ひき${o.st>=4?` ・ 友だち: <b>${esc(fname)}</b>`:""}</p>
   <div class="otbar" aria-hidden="true"><i style="width:${pct}%"></i></div>
   <p class="muted" id="otNext">${nx?`次の すがた(${nx[1]})まで あと ${o.next}ひき`:"一番 大きく なったよ! これからも 魚を あげてね。"}${nextD?` ・ 次の もようがえ(${nextD[1]})まで あと ${nextD[2]-o.fed}ひき`:""}</p>
+  ${OTFAM?otFamNext(o):""}
   ${OTMORE?otQuizBox(o):""}${OTWAZA&&OTGROW?otWazaBox(o):""}
   ${asa?`<button type="button" class="primary otfeed otasa" id="otAsa"${otBusy?" disabled":""}>☀️ 朝ごはんを あげる <small>(朝だけ)</small></button>`:""}
   <button type="button" class="primary otfeed" id="otFeed"${o.left&&!otBusy?"":" disabled"}>${OTART?otIco("fish"):"🐟"} 魚を あげる <small>(のこり ${o.left}ひき)</small></button>
@@ -3135,13 +3142,14 @@ function otterCard(g){if(!OTTER||!loaded()||!profReady||(!profile.name&&!g.es.le
     return `<button type="button" class="ghost" data-otshow="${d[0]}" aria-pressed="${on}"${ok&&!otBusy?"":" disabled"}>${ok?otDecoSVG(d[0]).replace('class="otdsvg"','class="otdsvg sm"'):""}${d[1]}${ok?"":` <small>(魚 ${d[2]}ひきで)</small>`}</button>`;}).join("")}</div>
   <p class="muted">タップで 出したり しまったり できるよ。へやの 石や ボールを タップすると 遊ぶよ!</p></details>
   ${OTGROW?otParent():""}
-  <div class="row"><button type="button" class="ghost mini" id="otRename"${otBusy?" disabled":""}>名前を かえる</button>${o.st>=4?`<button type="button" class="ghost mini" id="otFName"${otBusy?" disabled":""}>友だちの 名前</button>`:""}</div></section>`;}
+  <div class="row"><button type="button" class="ghost mini" id="otRename"${otBusy?" disabled":""}>名前を かえる</button>${o.st>=4?`<button type="button" class="ghost mini" id="otFName"${otBusy?" disabled":""}>友だちの 名前</button>`:""}${OTFAM?OTFAMD.slice(0,otFamCount(o)).map((d,i)=>`<button type="button" class="ghost mini" data-otfname="${i}"${otBusy?" disabled":""}>${esc(otFamName(o,i))}の 名前</button>`).join(""):""}</div></section>`;}
 // saves the otter with these changes (keeps everything else it has)
 async function otSave(ch){const was=cleanOtter(profile.otter); if(!was)return false; otBusy=true; render();
   try{await store.setProfile({otter:Object.assign({},was,ch)});}catch(e){otBusy=false;flash("ほぞんできませんでした。");render();return false;}
   otBusy=false; return true;}
 async function otterName(v){if(otBusy||!OTTER||!loaded()||!profReady)return; const n=otName(v); if(!n){flash("名前を 入れてね。");const f=$("#ot-in");if(f)f.focus();return;}
   const was=cleanOtter(profile.otter);
+  if(OTFAM&&typeof otEdit==="string"&&otEdit[0]==="m"&&was){const fam=Object.assign({},was.fam||{}); fam[otEdit]=n; if(!(await otSave({fam})))return; const fi=+otEdit[1]; otEdit=false; otSay=`${n}だよ! よろしくね!`; otFamJoy=fi; render(); say(otSay); otAfter(); const f=document.querySelector(`[data-otfam="${fi}"]`); if(f)f.focus(); return;} // v26.15
   if(otEdit==="f"&&was){if(!(await otSave({fname:n})))return; otEdit=false; otSay=`友だちの ${n}だよ! なかよく してね!`; otHop=true; render(); say(otSay); otAfter(); const f=$("#otFriend"); if(f)f.focus(); return;}
   const o=was?Object.assign({},was,{name:n}):{name:n,born:new Date().toISOString(),fed:{}};
   otBusy=true; render();
@@ -3154,7 +3162,7 @@ async function otterFeed(){if(otBusy||!OTTER||!loaded()||!profReady||!lastG)retu
   if(!(await otSave({fed})))return;
   const n=otterPass(profile,lastG.es,lastG.ms), up=n&&n.st>o.st, nf=n&&otFacts(n)>otFacts(o), nd=n&&OTDECO.find(x=>o.fed<x[2]&&n.fed>=x[2]);
   otSay=up?`🎉 ${o.name}が 大きく なった! 「${OTSTAGES[n.st][1]}」に なったよ!${n.st>=4?" 友だちも 来たよ!":""}`:nd?`${OTICO?"🎉":"🎁"} 「${nd[1]}」が へやに 来たよ!`:nf?(OTICO?"📓":"📖")+" まめちしきが ふえたよ! 読んでね。":pr?"モグモグ… "+pr:OTBEG&&OTASK&&OTGROW&&!otTaughtToday(o)?"モグモグ… おいしい! ねえ、 サッカーの こと 動画で 調べて 教えて くれる?":"モグモグ… おいしい! ありがとう!";
-  otEat=!up&&!nd; otHop=up||!!nd; otPlay=""; render(); say(otSay); otAfter();
+  otEat=!up&&!nd; otHop=up||!!nd; otPlay=""; {const fmn=OTFAM?otFamNew(o,n):""; if(fmn){otSay=up?otSay+" "+fmn:fmn; otHop=true; otEat=false;}} render(); say(otSay); otAfter();
   const f=$("#otFeed"); if(f&&!f.disabled)f.focus(); else{const p=$("#otPet"); if(p)p.focus();}}
 // v26.14 breakfast: one more fish of today, given at once
 async function otterAsa(){if(otBusy||!OTASA||!OTTER||!loaded()||!profReady||!lastG)return; otShow=""; const o=otterPass(profile,lastG.es,lastG.ms); if(!o)return;
@@ -3163,8 +3171,21 @@ async function otterAsa(){if(otBusy||!OTASA||!OTTER||!loaded()||!profReady||!las
   if(!(await otSave({fed,am})))return;
   const n=otterPass(profile,lastG.es,lastG.ms), up=n&&n.st>o.st, nf=n&&otFacts(n)>otFacts(o), nd=n&&OTDECO.find(x=>o.fed<x[2]&&n.fed>=x[2]);
   otSay=up?`🎉 ${o.name}が 大きく なった! 「${OTSTAGES[n.st][1]}」に なったよ!${n.st>=4?" 友だちも 来たよ!":""}`:nd?`${OTICO?"🎉":"🎁"} 「${nd[1]}」が へやに 来たよ!`:nf?(OTICO?"📓":"📖")+" まめちしきが ふえたよ! 読んでね。":"モグモグ… 朝ごはん おいしい! ありがとう! 今日も 元気に いってらっしゃい!";
-  otEat=!up&&!nd; otHop=up||!!nd; otPlay=""; render(); say(otSay); otAfter();
+  otEat=!up&&!nd; otHop=up||!!nd; otPlay=""; {const fmn=OTFAM?otFamNew(o,n):""; if(fmn){otSay=up?otSay+" "+fmn:fmn; otHop=true; otEat=false;}} render(); say(otSay); otAfter();
   const f=$("#otFeed"); if(f&&!f.disabled)f.focus(); else{const p=$("#otPet"); if(p)p.focus();}}
+// v26.15 the family: a row in the room, the line under the bar, a pat, the news when one comes
+let otFamJoy=-1, otFamI=0;
+const OTFAMSAY=[["いっしょに いると 楽しいね!","サッカーの 話、 わたしにも 聞かせてね!","来て くれて うれしいな!"],["キュッ キュッ!","だっこ して〜!","魚、 大すき!","ボール、 コロコロ〜!"]];
+function otRibbon(svg,st){if(!OTART)return svg; const A=(OTPX.a[OTSTG[st]+"_idle"]|0)+1, r=(x,y,w,c)=>`<rect x="${x}" y="${A+y}" width="${w}" height="1" fill="${c}"/>`;
+  return svg.replace("</svg>",r(29,-1,3,"#ff6fa5")+r(35,-1,3,"#ff6fa5")+r(29,0,9,"#ff6fa5")+r(29,1,9,"#ff6fa5")+r(32,0,3,"#d6447f")+r(32,1,3,"#d6447f")+r(29,2,3,"#ff6fa5")+r(35,2,3,"#ff6fa5")+"</svg>");}
+function otFamRow(o){const n=otFamCount(o); if(!n)return ""; const st=Math.max(0,Math.min(4,o.st|0));
+  return `<div class="otfams" id="otFams">${OTFAMD.slice(0,n).map((d,i)=>{const nm=otFamName(o,i), sv=otterSVG("idle","",{st:i?0:st,blink:true,color:otColor()});
+    return `<button type="button" class="otpic otfm ${i?"otbaby":"otgirl"}${otFamJoy===i?" hop":""}" data-otfam="${i}" aria-label="${esc(nm)}を なでる">${i?sv:otRibbon(sv,st)}<span class="otfm-n">${esc(nm)}</span></button>`;}).join("")}</div>`;}
+function otFamNext(o){const c=otCare(o), n=otFamCount(o), nx=OTFAMD[n];
+  return `<p class="muted" id="otFamNext">お世話した 日: <b>${c}</b>日 ・ ${nx?`あと ${nx-c}日で ${n?"家族が ふえるよ":"家族が 来るよ"}(${otFamKind(n)})`:"家族が みんな そろったよ!"}</p>`;}
+function otFamPet(i){const o=lastG&&otterPass(profile,lastG.es,lastG.ms); if(!o||i<0||i>=otFamCount(o))return; const L=OTFAMSAY[i?1:0];
+  otSay=`${otFamName(o,i)}: ${L[otFamI++%L.length]}`; otFamJoy=i; otHop=false; otFrJoy=false; otEat=false; otPlay=""; otShow=""; render(); say(otSay); otAfter(); const f=document.querySelector(`[data-otfam="${i}"]`); if(f)f.focus();}
+function otFamNew(o,n){if(!OTFAM||!n)return ""; const a=otFamCount(o), b=otFamCount(n); if(b<=a)return ""; return `🎉 家族が ふえたよ! ${otFamKind(b-1)}の「${otFamName(n,b-1)}」が やって 来た!`;}
 function otterPet(friend){const o=lastG&&otterPass(profile,lastG.es,lastG.ms); if(!o)return; const fn=o.o.fname||"コツメ";
   otSay=friend?`${fn}だよ! ${o.name}と いつも いっしょ!`
     :otterMood(o)==="hungry"&&o.left?"なでて くれて うれしい! でも おなかが すいたな…":otPetLine(o);
@@ -3179,7 +3200,7 @@ async function otterSet(c){if(otBusy||!lastG)return; otShow=""; const o=otterPas
   const key=c.show?`[data-otshow="${c.show}"]`:`[data-otdress="${c.dress}"]`;
   if(!(await otSave(ch)))return;
   otSay=msg; otHop=true; otPlay=""; render(); say(msg); otAfter(); const f=document.querySelector(key); if(f)f.focus();}
-let otT=0; function otAfter(){clearTimeout(otT); otT=setTimeout(()=>{const fj=otFrJoy||otEat; if(OTWAZA&&otShow){otShow=""; const sw=document.querySelector(".otroom .otshow"); if(sw)sw.remove();} otHop=false; otEat=false; otPlay=""; otFrJoy=false; if(fj){const q=$("#otFriend"), o=lastG&&otterPass(profile,lastG.es,lastG.ms); if(q&&o)q.innerHTML=otterSVG(otterMood(o)==="hungry"?"sleepy":"idle","",otLook(o,true));} const p=$("#otPet"); if(p&&tab===(OTTAB?"otter":"home")){p.classList.remove("hop"); const o=lastG&&otterPass(profile,lastG.es,lastG.ms);
+let otT=0; function otAfter(){clearTimeout(otT); otT=setTimeout(()=>{const fj=otFrJoy||otEat; if(OTWAZA&&otShow){otShow=""; const sw=document.querySelector(".otroom .otshow"); if(sw)sw.remove();} otHop=false; otEat=false; otPlay=""; otFrJoy=false; if(OTFAM&&otFamJoy>=0){otFamJoy=-1; document.querySelectorAll("#otFams .hop").forEach(e=>e.classList.remove("hop"));} if(fj){const q=$("#otFriend"), o=lastG&&otterPass(profile,lastG.es,lastG.ms); if(q&&o)q.innerHTML=otterSVG(otterMood(o)==="hungry"?"sleepy":"idle","",otLook(o,true));} const p=$("#otPet"); if(p&&tab===(OTTAB?"otter":"home")){p.classList.remove("hop"); const o=lastG&&otterPass(profile,lastG.es,lastG.ms);
   if(o)p.innerHTML=otPetIn(o);}
   otT=setTimeout(()=>{otSay="";},3600);},1400);} // what it said stays until the room is drawn again after 5 s
 // 3 the cheer before a match (on the match tab)
@@ -3232,6 +3253,7 @@ function otParent(){return `<details class="otd" id="otWhy"${OTOPEN.otWhy?" open
   ${OTASK?`<li>調べて 教える: 自分で 調べた ことを 自分の 言葉で だれかに 教えると、 よく おぼえられる ことが 研究で しめされて います(Fiorella & Mayer 2013)。 「知りたい」と 思う ときに 学んだ ことは のこりやすい ことも わかって います(Gruber ほか 2014)。 調べ方(動画・本・コーチ・おうちの人・ためす)も いっしょに のこします。${OTWAZA?" 教えた 数で カワウソが サッカーの わざを おぼえて 見せて くれます(魚や XP は ふえません。 教えた ことで 育った ようすが 見える ように して います)。":""}</li>`:""}
   ${OTMORE?`<li>おぼえてる? と 言い直し: 読み返す より、 自分で 思い出す 方が よく おぼえられる ことが 研究で しめされて います(Roediger & Karpicke 2006)。 日を あけて 思い出すのも 役に 立ちます(Cepeda ほか 2006)。 カワウソが わざと ちがう ことを 言うのは、 教える 立場で 直すと 学びが 深まる ためです。 しつもんは、 ノートに 書いた めあてや ポジションに 合わせて 出します。</li>`:""}
   ${OTGENKI?`<li>元気: 3日 ノートも 教えるのも ないと さみしそうに なりますが、 ノート 1さつか 1つ 教えるだけで すぐ 元気に もどります。 小さく なったり、 物が なくなったり、 せめる 言葉を 言ったり は しません。 強い ばつは 自分から やる 気持ちを 下げやすい ためです。 書いた 日・教えた 日は 元気 いっぱいで、 ダンスを 見せます。</li>`:""}
+  ${OTFAM?`<li>家族: 魚を あげた 日の 合計が ${OTFAMD.join("・")}日に なると、 家族の カワウソが 来ます。 れんぞくでは 数えないので、 休んだ 日が あっても へりません。</li>`:""}
   <li>魚(ごほうび)は ふやして いません。 やくそくした ごほうびは、自分から やる 気持ちを 下げる ことが ある ためです(Deci ほか 1999)。</li></ul></details>`;}
 // 3 process praise for the first fish of a day: what today's newest note says he tried
 function otPraise(g){const t=today(), es=g.es.filter(e=>wday(e)===t).sort((a,b)=>isoOr(a.createdAt,"").localeCompare(isoOr(b.createdAt,""))), e=es[es.length-1]; if(!e)return "";
@@ -5537,6 +5559,8 @@ $("#view").addEventListener("click",async e=>{
   if(b.dataset.otshow){await otterSet({show:b.dataset.otshow});return;}
   if(b.dataset.otdress!==undefined){await otterSet({dress:b.dataset.otdress});return;}
   if(b.id==="otFriend"){otterPet(true);return;}
+  if(b.dataset.otfam!==undefined){otFamPet(+b.dataset.otfam);return;} // v26.15
+  if(b.dataset.otfname!==undefined){otEdit="m"+(+b.dataset.otfname);otSay="";render();const f=$("#ot-in");if(f){f.focus();try{f.select();}catch(err){}}return;}
   if(b.id==="otCancel"&&otEdit==="f"){otEdit=false;render();const f=$("#otFName");if(f)f.focus();return;}
   if(b.id==="otFName"){otEdit="f";otSay="";render();const f=$("#ot-in");if(f){f.focus();try{f.select();}catch(err){}}return;}
   if(b.id==="otPet"){otterPet(false);return;}
