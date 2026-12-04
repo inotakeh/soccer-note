@@ -807,7 +807,7 @@ button.pt{min-width:48px;min-height:48px;justify-content:center;cursor:pointer;z
 /* v14.1 👪 (p_v14_1p.py): the comment reward's banner in --msn, as the mission banners; the lines break at spaces only */
 .chalban{display:flex;flex-direction:column;gap:2px;border-radius:14px;padding:8px 12px;background:rgba(240,140,0,.13);border:2px solid #e8590c;word-break:keep-all;overflow-wrap:anywhere;line-break:strict} .chalban b{color:#d9480f}
 #glvBox .seg[data-seg="glv"] button[data-v="hard"][aria-pressed="true"]{border-color:#e8590c;background:#e8590c}
-#mhSteps .rec{font-size:.75em;font-weight:700;color:#e8590c;margin-left:.2em} #mhSteps button[aria-pressed="true"] .rec{color:inherit} .wztry b{margin-right:.4em}
+#mhSteps .rec,#mhDuelL .rec,#mhBros .rec{font-size:.75em;font-weight:700;color:#e8590c;margin-left:.2em} #mhSteps button[aria-pressed="true"] .rec,#mhDuelL button[aria-pressed="true"] .rec,#mhBros button[aria-pressed="true"] .rec{color:inherit} #mhDuel>.q,#mhBro>.q{display:block;margin-top:10px} .wztry b{margin-right:.4em}
 #glvBox .ghint{margin:6px 0 0;font-size:.88rem;word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
 .cstamp{display:inline-block;margin-left:4px;padding:0 8px;border-radius:999px;background:rgba(240,140,0,.15);color:#d9480f;font-weight:700;font-size:.85em;white-space:nowrap}
 .parban{display:flex;flex-direction:column;gap:2px;border-radius:14px;padding:8px 12px;background:var(--msn-soft);border:2px solid var(--msn)} .parban b{color:var(--msn)}
@@ -1393,6 +1393,7 @@ function miniLine(d){const sh=miniShape(d.shape), g=miniCount(d.get), l=miniCoun
   if(g==="3"||l==="3")return (g==="3"&&l==="3"?"ボールに たくさん さわれたね!":g==="3"?"ボールを たくさん もらえたね!":"こぼれ球に たくさん 走れたね!")+(nx?` 次は ${miniName(nx)}に ちょうせん する?`:" すごい!");
   if(g==="0"&&l==="0")return "次も 同じ 形で やってみよう。 ボールが ない ときに、 空いて いる 所へ 動くと もらえるよ。";
   return nx?`いいね! この 形に なれたら、 次は ${miniName(nx)}に ちょうせん しよう。`:"いいね! この 形で、 もっと たくさん さわろう。";}
+const DUEL=1; // v26.23 たいけつカード and 弟と パス・2対1 (0: v26.22 on screen; the id bro stays known so saved records keep it)
 // v15 🏠 the plays of a ball-play record: [id, name, tip]. Every tip is about the ball or the target, not about the body. Ids are
 // never reused; names and tips may change. homeMenu reads the known ids of a record or draft, each once.
 const HOMEMENU=[["touch","ボールタッチ","ボールの 上を なでる ように、 やさしく 転がそう。"],
@@ -1403,8 +1404,42 @@ const HOMEMENU=[["touch","ボールタッチ","ボールの 上を なでる よ
   ["lift","リフティング","ボールの 真ん中を まっすぐ 上に 上げよう。 数えたら ノートに 書いてね。"],
   ["duel","おうちの人と 取りっこ","ボールを 相手から 遠い 方に おこう。 取られたら、 すぐ 取り返しに 行こう!"],
   ["pass","おうちの人と パス","相手の 足元を ねらおう。 止めてから けって OK!"],
+  ["bro","弟と パス・2対1","弟の 足元に やさしい パス。 弟が 楽しいのが 一番!"],
   ["free","自由に 遊ぶ","すきな ように ボールで 遊ぼう。 楽しいのが 一番!"]];
 const HOMEMINS=[[5,"5分"],[10,"10分"],[15,"もっと 長く"]];
+// v26.23 たいけつカード: the rules of 「おうちの人と 取りっこ」. Points for going for the ball and calling for it, not only goals. [id, name, rule]
+const DUELCARDS=[["steal","ボールうばい","おうちの人が ドリブル するよ。 取りに 行ったら 1点、 取れたら 3点!"],
+  ["back","5秒で 取りかえせ","取られたら、 5つ 数える 間に 取りかえしに 行こう。 行けたら 1点!"],
+  ["loose","こぼれ球 よーいドン","おうちの人が ボールを 転がすよ。 先に さわったら 1点!"],
+  ["call","「パス!」と よぶ","おうちの人は 「パス!」と 言われた 時だけ パスを 出すよ。 もらえたら 1点!"]];
+// the parent's strength: [lv, what the parent does]. Lv1 has no body contact.
+const DUELLV=[[1,"おうちの人は 歩くだけ。 足は 出さないよ。 体も ぶつけない。"],[2,"おうちの人は 歩いて、 足を 出すよ。"],
+  [3,"おうちの人は 小走りで 来るよ。"],[4,"おうちの人は 走るよ。 でも いつもと 反対の 足だけ。"],[5,"おうちの人も 本気! 体は やさしくね。"]];
+const DUELWIN=[["many","たくさん 勝てた"],["half","半分くらい"],["few","あまり 勝てなかった"]];
+const DUELRULE="点は 「取りに 行った」「よんだ」 ことにも 入るよ。 ゴールだけじゃ ないよ!";
+const DUELPARENT="10回 やって 7回くらい お子さんが 勝てる 強さが ちょうど いいです。 勝ちすぎ・負けすぎなら Lvを 上げ下げ してください。";
+const duelOn=m=>DUEL&&!!m&&homeMenu(m).includes("duel");
+const duelCard=v=>DUELCARDS.find(c=>c[0]===v), duelLv=v=>DUELLV.some(c=>c[0]===v)?v:0, duelWin=v=>DUELWIN.some(c=>c[0]===v)?v:"";
+// the card's fields of a 🏠 record or draft: only with 取りっこ picked, each only when known
+function duelOf(m){const o={}; if(!duelOn(m))return o; if(duelCard(m.dc))o.dc=m.dc; if(duelLv(m.dl))o.dl=m.dl; if(duelWin(m.dw))o.dw=m.dw; return o;}
+const byMade=(a,b)=>String(a.createdAt||"").localeCompare(String(b.createdAt||""));
+// the strength to offer: after the last saved one, up when he won a lot, down when he seldom won, else the same; Lv1 at first
+function duelNext(){const l=missions.filter(m=>m.kind==="home"&&duelLv(duelOf(m).dl)).sort(byMade).pop(); if(!l)return {last:0,next:1,win:""};
+  const w=duelWin(l.dw); return {last:l.dl,win:w,next:Math.max(1,Math.min(5,l.dl+(w==="many"?1:w==="few"?-1:0)))};}
+function duelLine(d){const w=duelWin(d.dw), lv=duelLv(d.dl)||duelNext().next, up=Math.min(5,lv+1), dn=Math.max(1,lv-1);
+  if(w==="many")return lv>=5?"本気の おうちの人に 勝てたね! すごい!":`すごい! 次は Lv${up}に ちょうせん しよう。`;
+  if(w==="half")return `ちょうど いい 強さ! 次も Lv${lv}で やろう。`;
+  if(w==="few")return lv<=1?"だいじょうぶ! 取りに 行けたら、 それだけで 1点だよ。":`だいじょうぶ! 次は Lv${dn}で、 勝てる 回数を ふやそう。`;
+  return "";}
+// v26.23 弟と パス・2対1: three easy levels. [id, name, tip]
+const BROSTEPS=[["pass","パスごっこ","弟の 足元に、 転がる パスを 出そう。 弟は 手で 止めても OK! 止めたら 足で 返して もらおう。"],
+  ["21","2対1","弟と 2人で せめるよ。 おうちの人が 守る。 おうちの人が 来たら 弟に パス、 来なかったら ドリブル!"],
+  ["move","弟も 動く","弟が 空いて いる 所へ 動いたら パス。 「ここ!」と 言って もらおう。"]];
+const BRORULE="強い パスは なし。 弟が 楽しいのが 一番!";
+const broOn=m=>DUEL&&!!m&&homeMenu(m).includes("bro");
+const broOf=m=>broOn(m)&&BROSTEPS.some(c=>c[0]===m.bro)?m.bro:"", broName=v=>(BROSTEPS.find(c=>c[0]===v)||[])[1]||"";
+function broNext(){const l=missions.filter(m=>m.kind==="home"&&broOf(m)).sort(byMade).pop(); if(!l)return {last:"",next:"pass"};
+  const i=BROSTEPS.findIndex(c=>c[0]===l.bro); return {last:l.bro,next:BROSTEPS[Math.min(i+1,BROSTEPS.length-1)][0]};}
 // v26.21 しあいふう ステップ (A): how the ボールタッチ / ドリブル of a 🏠 was played, from alone to with someone against. [id, name, tip]
 const TOUCH2=1;
 const HOMESTEPS=[["solo","一人で","ボールを よく 見て、 自分の リズムで さわろう。"],
@@ -2600,7 +2635,7 @@ function cleanMission(x){
   if(x.kind==="video"){m.good=s(x.good,300);m.fix=s(x.fix,200);m.fun=[1,2,3,4,5].includes(x.fun)?x.fun:0;
     m.vdate=isDay(x.vdate)&&x.vdate<=x.date?x.vdate:"";m.vtext=m.vdate?"":s(x.vtext,20);}
   else if(x.kind==="pro"){m.how=PROHOW.some(c=>c[0]===x.how)?x.how:"";m.match=s(x.match,30);m.look=s(x.look,40);m.wow=s(x.wow,300);}
-  else if(x.kind==="home"){m.menu=homeMenu(x);m.mins=homeMins(x.mins);m.memo=s(x.memo,60);const wz=wazaOf(x);if(wz.length)m.waza=wz;const st=homeStep(Object.assign({},x,{menu:m.menu}));if(st)m.step=st;} // v15 🏠, v16 わざ, v26.21 step
+  else if(x.kind==="home"){m.menu=homeMenu(x);m.mins=homeMins(x.mins);m.memo=s(x.memo,60);const wz=wazaOf(x);if(wz.length)m.waza=wz;const st=homeStep(Object.assign({},x,{menu:m.menu}));if(st)m.step=st;Object.assign(m,duelOf(Object.assign({},x,{menu:m.menu})));const br=broOf(Object.assign({},x,{menu:m.menu}));if(br)m.bro=br;} // v15 🏠, v16 わざ, v26.21 step, v26.23
   else if(x.kind==="run"){m.menu=runMenu(x);m.memo=s(x.memo,60);} // v23.3 🏃
   else if(x.kind==="mini"){m.shape=miniShape(x.shape);m.get=miniCount(x.get);m.loose=miniCount(x.loose);m.memo=s(x.memo,60);} // v25.8 ⚽
   else if(x.kind==="teach"){m.tw=teachOk(x.tw)?x.tw:"";m.memo=s(x.memo,60);} // v26.19 🤝
@@ -3801,7 +3836,7 @@ const proTitle=pos=>{const r=(pos==="MF"||pos==="DF")&&roleOf(pos,profile.side,T
 function newMission(kind){const base={id:uid(),kind,createdAt:"",next:""};
   if(kind==="learn")return Object.assign(base,{src:[],topic:"",learn:""});
   if(kind==="pro")return Object.assign(base,{how:"",match:"",look:"",wow:""});
-  if(kind==="home")return Object.assign(base,{menu:[],mins:0,memo:""},TOUCH2?{step:""}:{}); // v15 🏠, v26.21 step
+  if(kind==="home")return Object.assign(base,{menu:[],mins:0,memo:""},TOUCH2?{step:""}:{},DUEL?{dc:"",dl:0,dw:"",bro:""}:{}); // v15 🏠, v26.21 step, v26.23
   if(kind==="run")return Object.assign(base,{menu:[],memo:""}); // v23.3 🏃
   if(kind==="mini")return Object.assign(base,{shape:"",get:"",loose:"",memo:""}); // v25.8 ⚽
   if(kind==="teach")return Object.assign(base,{tw:"",memo:""}); // v26.19 🤝
@@ -3824,7 +3859,7 @@ function keptMissions(){const out={video:null,learn:null,pro:null,home:null,run:
       m.next=s(kjOld(d.next),40);
       if(kind==="video"){m.vdate=isDay(d.vdate)&&d.vdate<=today()?d.vdate:""; m.vother=d.vother===true; m.vtext=s(d.vtext,20); m.good=s(d.good,300); m.fix=s(d.fix,200); m.fun=[1,2,3,4,5].includes(d.fun)?d.fun:0;}
       else if(kind==="pro"){m.how=PROHOW.some(c=>c[0]===d.how)?d.how:""; m.match=s(d.match,30); m.look=s(kjOld(d.look),40); m.wow=s(d.wow,300);}
-      else if(kind==="home"){m.menu=homeMenu(d); m.mins=homeMins(d.mins); m.memo=s(d.memo,60); const wz=wazaOf(d); if(wz.length)m.waza=wz; const st=homeStep(d); if(st)m.step=st;}
+      else if(kind==="home"){m.menu=homeMenu(d); m.mins=homeMins(d.mins); m.memo=s(d.memo,60); const wz=wazaOf(d); if(wz.length)m.waza=wz; const st=homeStep(d); if(st)m.step=st; Object.assign(m,duelOf(d)); const br=broOf(d); if(br)m.bro=br;}
       else if(kind==="run"){m.menu=runMenu(d); m.memo=s(d.memo,60);}
       else if(kind==="mini"){m.shape=miniShape(d.shape); m.get=miniCount(d.get); m.loose=miniCount(d.loose); m.memo=s(d.memo,60);} // v25.8 ⚽
       else if(kind==="teach"){m.tw=teachOk(d.tw)?d.tw:""; m.memo=s(d.memo,60);} // v26.19 🤝
@@ -3838,7 +3873,7 @@ function missionOf(d,at){const day=localDay(Date.parse(at)), s=(v,n)=>String(v==
   const m={id:d.id,kind:d.kind,date:day,createdAt:at,next:s(d.next,40),parent:"",parentAt:"",stamps:[],stampAt:""};
   if(d.kind==="video"){m.good=s(d.good,300);m.fix=s(d.fix,200);m.fun=[1,2,3,4,5].includes(d.fun)?d.fun:0;m.vdate=isDay(d.vdate)&&d.vdate<=day?d.vdate:"";m.vtext=!m.vdate&&d.vother?s(d.vtext,20):"";}
   else if(d.kind==="pro"){m.how=PROHOW.some(c=>c[0]===d.how)?d.how:"";m.match=s(d.match,30);m.look=s(d.look,40);m.wow=s(d.wow,300);}
-  else if(d.kind==="home"){m.menu=homeMenu(d);m.mins=homeMins(d.mins);m.memo=s(d.memo,60);const wz=wazaOf(d);if(wz.length)m.waza=wz;const st=homeStep(d);if(st)m.step=st;}
+  else if(d.kind==="home"){m.menu=homeMenu(d);m.mins=homeMins(d.mins);m.memo=s(d.memo,60);const wz=wazaOf(d);if(wz.length)m.waza=wz;const st=homeStep(d);if(st)m.step=st;Object.assign(m,duelOf(d));const br=broOf(d);if(br)m.bro=br;}
   else if(d.kind==="run"){m.menu=runMenu(d);m.memo=s(d.memo,60);}
   else if(d.kind==="mini"){m.shape=miniShape(d.shape);m.get=miniCount(d.get);m.loose=miniCount(d.loose);m.memo=s(d.memo,60);} // v25.8 ⚽
   else if(d.kind==="teach"){m.tw=teachOk(d.tw)?d.tw:"";m.memo=s(d.memo,60);} // v26.19 🤝
@@ -3996,7 +4031,7 @@ function missionPanel(g){
 const MDONE={video:"今日は できたね! 次の しあいの 動画で また やろう。",learn:"今日は できたね! 学んだ ことを ためして みよう。",pro:"今日は できたね! 見た プレーを まねして みよう。",home:"今日は できたね! 「まだ やりたい」\u2060で 終わるのが ちょうど いいよ。",run:"今日は できたね! コツを 思い出して また 走ろう。",mini:"今日は できたね! 少ない 人数で また 遊ぼう。",teach:"今日は 弟に 教えたね! 弟が できた ところを また 見て あげよう。"};
 const runPick=d=>{const n=dayNo(d), L=RUNMENU.length; return RUNMENU[((n%L)+L)%L];}; // v23.3 🏃 by date
 // v15 🏠 the play the home card suggests, by date (never random)
-const homePick=d=>{const n=dayNo(d), L=HOMEMENU.length; return HOMEMENU[((n%L)+L)%L];};
+const homePick=d=>{const H=HOMEMENU.filter(c=>c[0]!=="bro"), n=dayNo(d), L=H.length; return H[((n%L)+L)%L];}; // v26.23 bro is never the pick
 const MSPROG=1; // v24.1: the progress line above the missions
 const msdOpen={}; // v24.1: the rows he opened (くわしく) stay open across re-renders
 function mCard(g,kind){
@@ -4081,6 +4116,9 @@ function videoForm(g,d){
 // v15 🏠 the ball-play form: taps are enough (what he played, how long), a word if he likes. The tip under the plays is the tapped
 // play's (homeTip), read out once through #say.
 const HOMERULE="ボールを 使って いい 場所は、 おうちの人に 聞いてね。 いたい ところが ある 日は、 お休み しよう。";
+// v26.23 the card of a 🏠 record in one line: 「ボールうばい(Lv2・たくさん 勝てた)」
+function duelSum(m){const o=duelOf(m), c=duelCard(o.dc), x=[o.dl?"Lv"+o.dl:"",o.dw?(DUELWIN.find(w=>w[0]===o.dw)||[])[1]:""].filter(Boolean).join("・");
+  return c?c[1]+(x?`(${x})`:""):x;}
 function homeTipHTML(d,id){const pick=id||homeMenu(d).slice(-1)[0], c=HOMEMENU.find(x=>x[0]===pick);
   return c?`<b>${c[1]}の コツ</b>${c[2]}`:`<b>コツ</b>遊びを えらぶと、 ここに コツが 出るよ。`;}
 function homeTip(d,id){const el=$("#mhTip"); if(!el)return; el.innerHTML=homeTipHTML(d,id); const c=id&&HOMEMENU.find(x=>x[0]===id); if(c)say(c[1]+"の コツ。 "+c[2]);}
@@ -4093,14 +4131,41 @@ function stepField(d){if(!TOUCH2)return ""; const nx=stepNext().next, cur=HOMEST
     <p class="muted" id="mhStepLine">${stepLine()}</p>
     <div class="chips" id="mhSteps">${HOMESTEPS.map(([id,t])=>`<button type="button" id="mhs-${id}" data-mstep="${id}" aria-pressed="${cur===id}">${t}${id===nx?' <small class="rec">おすすめ</small>':""}</button>`).join("")}</div>
     <div class="sidetip" id="mhStepTip">${stepTipHTML(cur||nx)}</div></div>`;}
+// v26.23 たいけつカード: shown while 「おうちの人と 取りっこ」 is picked; the offered Lv carries おすすめ
+function duelCardTip(v){const c=duelCard(v); return c?`<b>${c[1]}</b>${c[2]}`:`<b>たいけつカード</b>カードを 1つ えらぶと、 ルールが 出るよ。`;}
+function duelLvTip(v){const c=DUELLV.find(x=>x[0]===v); return c?`<b>強さ Lv${c[0]}</b>${c[1]}`:"";}
+function duelField(d){if(!DUEL)return ""; const n=duelNext(), lv=duelLv(d.dl), w=duelWin(d.dw), ln=duelLine(d);
+  return `<div class="field" id="mhDuel"${duelOn(d)?"":" hidden"}><span class="q">たいけつカード <small>1つ。 えらばなくても OK</small></span>
+    <div class="chips" id="mhDuelC">${DUELCARDS.map(([id,t])=>`<button type="button" id="mhdc-${id}" data-mduelc="${id}" aria-pressed="${d.dc===id}">${t}</button>`).join("")}</div>
+    <div class="sidetip" id="mhDuelTip">${duelCardTip(d.dc)}</div>
+    <p class="muted" id="mhDuelRule">${DUELRULE}</p>
+    <span class="q">おうちの人の 強さ <small>${n.last?`前は Lv${n.last}`:"さいしょは Lv1"}</small></span>
+    <div class="chips" id="mhDuelL">${DUELLV.map(([v])=>`<button type="button" id="mhdl-${v}" data-mduell="${v}" aria-pressed="${lv===v}">Lv${v}${v===n.next?' <small class="rec">おすすめ</small>':""}</button>`).join("")}</div>
+    <div class="sidetip" id="mhDuelLTip">${duelLvTip(lv||n.next)}</div>
+    <span class="q">どのくらい 勝てた? <small>えらばなくても OK</small></span>
+    <div class="chips" id="mhDuelW">${DUELWIN.map(([id,t])=>`<button type="button" id="mhdw-${id}" data-mduelw="${id}" aria-pressed="${w===id}">${t}</button>`).join("")}</div>
+    <p class="muted" id="mhDuelMsg"${ln?"":" hidden"}>${ln}</p>
+    <p class="muted" id="mhDuelP"><span aria-hidden="true">👪 </span>おうちの人へ: ${DUELPARENT}</p></div>`;}
+// v26.23 弟と パス・2対1: shown while that play is picked
+function broTipHTML(v){const c=BROSTEPS.find(x=>x[0]===v); return c?`<b>${c[1]}</b>${c[2]}`:"";}
+function broLine(){const n=broNext(); return n.last==="move"?"「弟も 動く」まで できたね! 弟と いっしょに もっと 遊ぼう。"
+  :n.last?`前は 「${broName(n.last)}」⁠だったね。 弟が 楽しそうなら、 次は 「${broName(n.next)}」⁠に ちょうせん!`:"さいしょは 「パスごっこ」⁠から やって みよう!";}
+function broField(d){if(!DUEL)return ""; const nx=broNext().next, cur=BROSTEPS.some(c=>c[0]===d.bro)?d.bro:"";
+  return `<div class="field" id="mhBro"${broOn(d)?"":" hidden"}><span class="q">弟と どれを やった? <small>1つ。 えらばなくても OK</small></span>
+    <p class="muted" id="mhBroLine">${broLine()}</p>
+    <div class="chips" id="mhBros">${BROSTEPS.map(([id,t])=>`<button type="button" id="mhb-${id}" data-mbro="${id}" aria-pressed="${cur===id}">${t}${id===nx?' <small class="rec">おすすめ</small>':""}</button>`).join("")}</div>
+    <div class="sidetip" id="mhBroTip">${broTipHTML(cur||nx)}</div>
+    <p class="muted" id="mhBroRule"><span aria-hidden="true">👪 </span>${BRORULE}</p></div>`;}
 function homeForm(d){const mn=homeMenu(d);
   return `<p class="muted">おうちで 5分〜10分、 ボールで 遊ぼう。 「まだ やりたい」\u2060で 終わるのが ちょうど いいよ。</p>
   <div class="sidetip" id="mhRule"><b><span aria-hidden="true">👪 </span>遊ぶ ときの やくそく</b>${HOMERULE}</div>
   ${voiceHint()}
   <div class="field"><span class="q">今日 やった 遊び <small>すきな ものを いくつでも</small></span>
-    <div class="chips" id="mhMenu">${HOMEMENU.map(([id,t])=>`<button type="button" id="mh-${id}" data-mmenu="${id}" aria-pressed="${mn.includes(id)}">${t}</button>`).join("")}</div>
+    <div class="chips" id="mhMenu">${HOMEMENU.filter(c=>DUEL||c[0]!=="bro").map(([id,t])=>`<button type="button" id="mh-${id}" data-mmenu="${id}" aria-pressed="${mn.includes(id)}">${t}</button>`).join("")}</div>
     <div class="sidetip" id="mhTip">${homeTipHTML(d)}</div></div>
   ${stepField(d)}
+  ${duelField(d)}
+  ${broField(d)}
   <div class="field"><span class="q">どのくらい? <small>えらばなくても OK</small></span>
     <div class="chips" id="mhMins">${HOMEMINS.map(([n,t])=>`<button type="button" data-mmins="${n}" aria-pressed="${d.mins===n}">${t}</button>`).join("")}</div></div>
   <div class="field" id="mhWaza"><span class="q">練習した わざ <small>えらばなくても OK。 ${WAZAMAX}つまで(<span id="mhWazaN">${wazaOf(d).length}</span>/${WAZAMAX})</small></span>${wazaChips(wazaOf(d),"mwaza","mhw")}${wazaMsg("mhWazaN")}</div>
@@ -4961,7 +5026,7 @@ function recordItem(g,m){
   else if(m.kind==="teach")rows=line("教えた わざ",esc(teachName(m.tw)))+line("一言",esc(mstr(m.memo))); // v26.19 🤝
   else if(m.kind==="mini")rows=line("遊んだ 形",miniName(m.shape))+line("ボールを もらった",miniCountName(m.get))+line("こぼれ球に 走った",miniCountName(m.loose))+line("一言",esc(mstr(m.memo))); // v25.8 ⚽
   else if(h){const mins=(HOMEMINS.find(c=>c[0]===m.mins)||[])[1]||""; // v15 🏠
-    rows=line("やった 遊び",homeMenu(m).map(x=>HOMEMENU.find(c=>c[0]===x)[1]).join("、 "))+line("しあいふう",stepName(homeStep(m)))+line("わざ",wazaNames(m).join("、"))+line("時間",mins)+line("一言",esc(mstr(m.memo)));}
+    rows=line("やった 遊び",homeMenu(m).map(x=>HOMEMENU.find(c=>c[0]===x)[1]).join("、 "))+line("しあいふう",stepName(homeStep(m)))+line("たいけつ",duelSum(m))+line("弟と",broName(broOf(m)))+line("わざ",wazaNames(m).join("、"))+line("時間",mins)+line("一言",esc(mstr(m.memo)));}
   else{const src=(Array.isArray(m.src)?m.src:[]).filter((x,i,a)=>a.indexOf(x)===i).map(x=>(LEARNSRC.find(c=>c[0]===x)||[])[1]).filter(Boolean);
     rows=line("調べた",src.map(esc).join("、 "))+line("テーマ",esc(mstr(m.topic)))+line("学んだ",esc(mstr(m.learn)))+line("やってみたい",esc(mstr(m.next)));}
   const pb=editingParent===m.id
@@ -5036,7 +5101,7 @@ function weekData(g,off){
     meal:{days:Object.keys(cm).filter(inW).length,pt:mpt(d=>d<=z)-mpt(d=>d<a)},
     bike:{days:BIKE?Object.keys(cleanBike(profile.bike)).filter(inW).length:0,pt:bikeGain(bikeRides(profile.bike,d=>d<=z)).st-bikeGain(bikeRides(profile.bike,d=>d<a)).st,sp:bikeGain(bikeRides(profile.bike,d=>d<=z)).sp-bikeGain(bikeRides(profile.bike,d=>d<a)).sp},
     prep:BODYCARE?prepWeek(profile.prep,a,z):[0,0],t2:{step:ms.filter(m=>m.kind==="home"&&["look","sign","duel"].includes(homeStep(m))).length,
-      tried:es.filter(e=>e.kind==="match"&&tryOf(e).some(id=>id!=="-")).length},otter:OTX?otWeek(a,z):null,feel:feelWeek(es),canPrev:off>-WEEKMAX&&a>weekStart(first)};
+      tried:es.filter(e=>e.kind==="match"&&tryOf(e).some(id=>id!=="-")).length},du:{n:ms.filter(m=>m.kind==="home"&&duelOf(m).dc).length,b:ms.filter(m=>m.kind==="home"&&broOf(m)).length},otter:OTX?otWeek(a,z):null,feel:feelWeek(es),canPrev:off>-WEEKMAX&&a>weekStart(first)};
 }
 // v24.5: the week's faces (in the order of the days), the reasons of the low ones, the nervous matches and the cues remembered.
 function feelWeek(es){const f=sortEntries(es).filter(e=>[1,2,3,4,5].includes(e.fun)), why={}, ff=es.map(e=>feelFields(e));
@@ -5065,6 +5130,8 @@ function weekPanel(g){
   if(W.prep[0])up.push(`<p id="wk-prep"><span aria-hidden="true">🛡️ </span>じゅんび運動: <b>${W.prep[0]}回</b>${W.prep[0]>=PREPWEEK[0]?" クリア!":` (めあて ${PREPWEEK[0]}回)`}</p>`);
   if(W.prep[1])up.push(`<p id="wk-off"><span aria-hidden="true">🦶 </span>ぎゃく足デー: <b>${W.prep[1]}回</b></p>`);
   if(W.t2.step)up.push(`<p id="wk-step"><span aria-hidden="true">🏠 </span>しあいふうの 練習: <b>${W.t2.step}回</b></p>`); // v26.21
+  if(W.du.n)up.push(`<p id="wk-duel"><span aria-hidden="true">🏠 </span>たいけつカード: <b>${W.du.n}回</b></p>`); // v26.23
+  if(W.du.b)up.push(`<p id="wk-bro"><span aria-hidden="true">🏠 </span>弟と パス・2対1: <b>${W.du.b}回</b></p>`);
   if(W.t2.tried)up.push(`<p id="wk-tried"><span aria-hidden="true">⚽ </span>練習した ものを しあいで ためした: <b>${W.t2.tried}回</b></p>`);
   if(W.mates.length)up.push(`<p>なかまが ふえたよ: <b>${W.mates.map(esc).join("、")}</b></p>`);
   const two=(xs,a,z)=>{const l=xs.filter(x=>x[1]<2).map(x=>esc(x[0])), gd=xs.filter(x=>x[1]>=2).map(x=>"★"+esc(x[0])); // learned, and turned gold
@@ -6003,9 +6070,18 @@ $("#view").addEventListener("click",async e=>{
     if(b.dataset.msrc){const i=d.src.indexOf(b.dataset.msrc);if(i<0)d.src.push(b.dataset.msrc);else d.src.splice(i,1);b.setAttribute("aria-pressed",String(i<0));missionChanged();return;}
     if(b.dataset.mlook!==undefined){d.look=d.look===b.dataset.mlook?"":b.dataset.mlook;document.querySelectorAll("#mpLook button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.mlook===d.look)));missionChanged();return;}
     if(b.dataset.mhow){d.how=d.how===b.dataset.mhow?"":b.dataset.mhow;document.querySelectorAll("#mpHow button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.mhow===d.how)));missionChanged();return;}
-    if(b.dataset.mmenu&&d.kind==="home"){const id=b.dataset.mmenu, mn=homeMenu(d), i=mn.indexOf(id); if(i<0)mn.push(id);else mn.splice(i,1); d.menu=mn;b.setAttribute("aria-pressed",String(i<0));const sf=$("#mhStep"); if(sf)sf.hidden=!stepTouch(d);missionChanged();homeTip(d,i<0?id:"");return;}
+    if(b.dataset.mmenu&&d.kind==="home"){const id=b.dataset.mmenu, mn=homeMenu(d), i=mn.indexOf(id); if(i<0)mn.push(id);else mn.splice(i,1); d.menu=mn;b.setAttribute("aria-pressed",String(i<0));const sf=$("#mhStep"); if(sf)sf.hidden=!stepTouch(d);const df=$("#mhDuel"); if(df)df.hidden=!duelOn(d);const bf=$("#mhBro"); if(bf)bf.hidden=!broOn(d);missionChanged();homeTip(d,i<0?id:"");return;}
     if(b.dataset.mstep&&d.kind==="home"){const v=b.dataset.mstep; d.step=d.step===v?"":v; document.querySelectorAll("#mhSteps button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.mstep===d.step)));
-      const t=$("#mhStepTip"); if(t)t.innerHTML=stepTipHTML(d.step||stepNext().next); if(d.step){const c=HOMESTEPS.find(x=>x[0]===d.step); say(c[1]+"。 "+c[2]);} missionChanged(); return;} // v26.21 // v15 🏠 (the tip after the box: say() keeps the last words)
+      const t=$("#mhStepTip"); if(t)t.innerHTML=stepTipHTML(d.step||stepNext().next); if(d.step){const c=HOMESTEPS.find(x=>x[0]===d.step); say(c[1]+"。 "+c[2]);} missionChanged(); return;} // v26.21
+    if(b.dataset.mduelc&&d.kind==="home"){const v=b.dataset.mduelc; d.dc=d.dc===v?"":v; document.querySelectorAll("#mhDuelC button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.mduelc===d.dc))); // v26.23
+      const t=$("#mhDuelTip"); if(t)t.innerHTML=duelCardTip(d.dc); const c=duelCard(d.dc); if(c)say(c[1]+"。 "+c[2]); missionChanged(); return;}
+    if(b.dataset.mduell&&d.kind==="home"){const v=Number(b.dataset.mduell); d.dl=d.dl===v?0:duelLv(v); document.querySelectorAll("#mhDuelL button").forEach(x=>x.setAttribute("aria-pressed",String(Number(x.dataset.mduell)===d.dl)));
+      const t=$("#mhDuelLTip"); if(t)t.innerHTML=duelLvTip(d.dl||duelNext().next); const c=DUELLV.find(x=>x[0]===d.dl); if(c)say("強さ Lv"+c[0]+"。 "+c[1]);
+      const m=$("#mhDuelMsg"), ln=duelLine(d); if(m){m.textContent=ln; m.hidden=!ln;} missionChanged(); return;}
+    if(b.dataset.mduelw&&d.kind==="home"){const v=b.dataset.mduelw; d.dw=d.dw===v?"":duelWin(v); document.querySelectorAll("#mhDuelW button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.mduelw===d.dw)));
+      const m=$("#mhDuelMsg"), ln=duelLine(d); if(m){m.textContent=ln; m.hidden=!ln;} if(ln)say(ln); missionChanged(); return;}
+    if(b.dataset.mbro&&d.kind==="home"){const v=b.dataset.mbro; d.bro=d.bro===v?"":v; document.querySelectorAll("#mhBros button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.mbro===d.bro)));
+      const t=$("#mhBroTip"); if(t)t.innerHTML=broTipHTML(d.bro||broNext().next); if(d.bro){const c=BROSTEPS.find(x=>x[0]===d.bro); say(c[1]+"。 "+c[2]);} missionChanged(); return;} // v15 🏠 (the tip after the box: say() keeps the last words)
     if(b.dataset.rmenu&&d.kind==="run"){const id=b.dataset.rmenu, mn=runMenu(d), i=mn.indexOf(id); if(i<0)mn.push(id);else mn.splice(i,1); d.menu=mn;b.setAttribute("aria-pressed",String(i<0));missionChanged();
       const el=$("#mrTip"); if(el)el.innerHTML=runTipHTML(d,i<0?id:""); const c=i<0&&RUNMENU.find(x=>x[0]===id); if(c)say(c[1]+"の コツ。 "+c[2]); return;} // v23.3 🏃
     if(d.kind==="mini"&&(b.dataset.mgs!==undefined||b.dataset.mgg!==undefined||b.dataset.mgl!==undefined)){ // v25.8 ⚽ one pick in each row; a second tap takes it back
