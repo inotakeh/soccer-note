@@ -2474,6 +2474,31 @@ let entries=[], profile={name:"",number:"10",team:"",color:TEAMCOLORS[0],pos:"",
 // mode: "loading" | "slow" (store not answering yet) | "db" | "local" (this browser only) | "error" (store listener died)
 const loaded=()=>mode==="db"||mode==="local";
 const LS="soccer-note-v1";
+// v26.22 データを 守る (see p_v26_22.py). KEEP=0 gives v26.21.
+const KEEP=1;
+const BAK=LS+".bak", BAK2=LS+".bak2", UNDO=LS+".undo", BRK=".broken", KMSG="soccer-note-kmsg";
+let lsBroken=false, msBroken=false, lsFull=false, kbRaw={};
+const FULLMSG="iPhoneの 空き ようりょうが 少ないかも。おうちの人に 知らせてね";
+const BROKENMSG="ノートを 読みこめませんでした。データは べつの 場所に 取って あるよ。おうちの人に 知らせてね";
+const isQuota=e=>!!e&&(e.name==="QuotaExceededError"||e.name==="NS_ERROR_DOM_QUOTA_REACHED"||e.code===22||e.code===1014);
+// what a store holds: an object whose list (when there is one) is a list
+const okStore=(d,k)=>!!d&&typeof d==="object"&&!Array.isArray(d)&&(d[k]==null||Array.isArray(d[k]));
+// a write of a store: when there is no room, the automatic copies (.bak2, then .bak) make room and it tries again; when that is still
+// not enough they are put back. .undo (newer notes after a restore) is never dropped. A restore (noEvict) drops nothing.
+// (lsFull: the last write of a store was refused for lack of room; any store written since clears it)
+const fullKeys={};
+function lsPut(k,v,noEvict){const gone=[];
+  for(;;){try{localStorage.setItem(k,v);for(const x in fullKeys)delete fullKeys[x];lsFull=false;return true;}
+  catch(e){if(!KEEP||!isQuota(e))break; fullKeys[k]=1; lsFull=true; setTimeout(()=>{if(typeof showStatus==="function")showStatus();},0); if(noEvict)break;
+    let sp=null, sv=null; try{sp=[BAK2,BAK].find(x=>localStorage.getItem(x)!==null); if(sp)sv=localStorage.getItem(sp);}catch(e2){} if(!sp)break;
+    try{localStorage.removeItem(sp);gone.push([sp,sv]);}catch(e2){break;}}}
+  gone.reverse().forEach(([x,v])=>{try{localStorage.setItem(x,v);}catch(e){}}); return false;}
+let kReload=false; // the page is opening again after a restore: nothing in memory is saved over it
+// the text of a store that cannot be read, kept apart as it is (room is made from the automatic copies when needed)
+// (a different text kept before moves to .broken2; room is made only from .bak2, and only while .bak can be read)
+function keepBroken(k,raw){kbRaw[k]=raw; try{const was=localStorage.getItem(k+BRK); if(was!==null&&was!==raw)localStorage.setItem(k+BRK+"2",was);}catch(e){}
+  try{localStorage.setItem(k+BRK,raw);}catch(e){try{if(typeof bakRead==="function"&&bakRead(BAK)){localStorage.removeItem(BAK2);localStorage.setItem(k+BRK,raw);}}catch(e2){}}}
+const anyBroken=()=>KEEP&&(lsBroken||msBroken||kReload);
 // Saved looks are used as list positions and colours, so anything unexpected falls back to the first choice. The number is kept to two digits, the room it has on the suit.
 // v7 also saved a picture style (pixel or anime); there is one style now, so it is dropped.
 function cleanProfile(p){const pick=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0;
@@ -2498,20 +2523,22 @@ function cleanProfile(p){const pick=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0;
   const bk=cleanBike(p.bike); if(Object.keys(bk).length)p.bike=bk; else delete p.bike; // v24.9
   const ot=cleanOtter(p.otter); if(ot)p.otter=ot; else delete p.otter; // v26
   return p;}
-function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LS)||"{}");entries=d.entries||[];if(Array.isArray(entries))entries.forEach(kjNote);if(d.profile)profile=cleanProfile(Object.assign(profile,d.profile));if(d.game){game=Object.assign(newGame(),d.game);game.made=cleanMade(game.made);}}catch(e){}}
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify({entries,profile,game}));return true;}catch(e){return false;}}
+function lsLoad(){let raw=null; try{raw=localStorage.getItem(LS);}catch(e){return;}
+  try{const d=JSON.parse(raw||"{}");if(KEEP&&!okStore(d,"entries"))throw new Error("shape");entries=d.entries||[];if(Array.isArray(entries))entries.forEach(kjNote);if(d.profile)profile=cleanProfile(Object.assign(profile,d.profile));if(d.game){game=Object.assign(newGame(),d.game);game.made=cleanMade(game.made);}}catch(e){if(KEEP&&raw!==null){lsBroken=true;entries=[];keepBroken(LS,raw);}}}
+function lsSave(){if(anyBroken())return false; let t; try{t=JSON.stringify({entries,profile,game});}catch(e){return false;} return lsPut(LS,t);} // v26.22: nothing is saved over a store that could not be read
 // v14 mission records live apart from the notes (db collection "missions"; here, their own key), so an older page never counts them as notes and never
 // drops them when it saves (it writes LS with entries, profile and game only). Loaded as they are (only objects are kept, so every reader can look
 // inside one); read field by field only from a backup (cleanMission). msReady: the records are known; msErr: they cannot be read now.
 let missions=[], msReady=false, msErr=false; const MS="soccer-note-missions";
-function msLoad(){try{const d=JSON.parse(localStorage.getItem(MS)||"{}");missions=d&&Array.isArray(d.missions)?d.missions.filter(m=>m&&typeof m==="object"&&!Array.isArray(m)).map(kjNote):[];}catch(e){missions=[];}}
-function msSave(){try{localStorage.setItem(MS,JSON.stringify({missions}));return true;}catch(e){return false;}}
+function msLoad(){let raw=null; try{raw=localStorage.getItem(MS);}catch(e){missions=[];return;}
+  try{const d=JSON.parse(raw||"{}");if(KEEP&&!okStore(d,"missions"))throw new Error("shape");missions=d&&Array.isArray(d.missions)?d.missions.filter(m=>m&&typeof m==="object"&&!Array.isArray(m)).map(kjNote):[];}catch(e){missions=[];if(KEEP&&raw!==null){msBroken=true;keepBroken(MS,raw);}}}
+function msSave(){if(anyBroken())return false; let t; try{t=JSON.stringify({missions});}catch(e){return false;} return lsPut(MS,t);}
 // v14 the records' listener (db only). It never sets mode: when the collection cannot be read, the notes keep working and the cards say so. A listener
 // that never answers counts as failed after 10 s (like the entries one), and a late answer clears that.
 function msListen(){try{const mt=setTimeout(()=>{if(!msReady){msReady=true;msErr=true;render();}},10000);
     db.collection("missions").onSnapshot(snap=>{clearTimeout(mt);msReady=true;msErr=false;missions=snap.docs.map(x=>kjNote(Object.assign({},x.data(),{id:x.id})));render();},
       ()=>{clearTimeout(mt);msReady=true;msErr=true;render();});}catch(e){msReady=true;msErr=true;}}
-const lsOK=(()=>{try{localStorage.setItem(LS+"-t","1");localStorage.removeItem(LS+"-t");return true;}catch(e){return false;}})();
+const lsOK=(()=>{try{localStorage.setItem(LS+"-t","1");localStorage.removeItem(LS+"-t");return true;}catch(e){if(KEEP&&isQuota(e)){fullKeys[LS]=1;lsFull=true;}return false;}})(); // v26.22: no room is not the Cookie setting
 
 /* ---------- backup (for parents): the notes as a file or a code, and back ---------- */
 // The copy of this page that is published outside Claude carries this meta tag. There the notes live only in this browser,
@@ -2923,10 +2950,21 @@ const DRAFT="soccer-note-draft"; let keptPending=false;
 function keepDraft(){try{if(draft)localStorage.setItem(DRAFT,JSON.stringify({day:today(),d:draft},(k,v)=>k==="fromHome"?undefined:v));}catch(e){}} // v22.4: fromHome is of the open form only
 function dropKept(){try{localStorage.removeItem(DRAFT);}catch(e){}}
 // Reads the kept copy back as a clean draft: only known choices and texts of the lengths the form allows.
+// v26.22: the note being written is kept NDRAFTDAYS days (like the mission words) with its own date; on a later day it is asked about first.
+const NDRAFTDAYS=7;
+const keptAgeOf=k=>{if(!k||!isDay(k.day))return -1; const a=daysBetween(k.day,today()); return a>=0&&a<=NDRAFTDAYS?a:-1;};
+function keptOldRaw(){if(!KEEP)return null; try{const k=JSON.parse(localStorage.getItem(DRAFT)||"null"); if(!k||!k.d||typeof k.d!=="object"||typeof k.d.id!=="string"||!/^[a-z0-9]{1,24}$/.test(k.d.id))return null;
+  const a=keptAgeOf(k); return a>0?{age:a,id:k.d.id,date:isDay(k.d.date)?k.d.date:""}:null;}catch(e){return null;}}
+// a kept note of another day that is saved already is dropped (as checkKept does for today's)
+function checkKeptOld(){if(!KEEP||draft||!loaded())return; const k=keptOldRaw(); if(k&&entries.some(e=>e.id===k.id)){dropKept();flash("書きかけの ノートは、もう ほぞんできていたよ。「ノート」で 見られるよ。");}}
+function keptAsk(where){const k=!draft&&keptOldRaw(); if(!k)return "";
+  return `<section class="panel keptask" id="keptAsk"><h2>${k.age===1?"きのうの":k.age+"日前の"} 書きかけが あるよ</h2>${k.date?`<p class="muted">${esc(fmtDate(k.date))}の ノート</p>`:""}
+  <div class="row"><button class="primary" id="kd-go" type="button" style="flex:1">つづきを 書く</button><button class="ghost" id="kd-drop" type="button">すてる</button></div></section>`;}
+function keptGo(){draft=keptDraft();keptPending=!!draft;draftStale=!!draft;if(draft){touchedId=draft.id;keepDraft();}checkKept();go("write");}
 function keptDraft(){
   try{
     const k=JSON.parse(localStorage.getItem(DRAFT)||"null"), d=k&&k.d;
-    if(!d||typeof d!=="object"||typeof d.id!=="string"||!/^[a-z0-9]{1,24}$/.test(d.id)||k.day!==today()){dropKept();return null;}
+    if(!d||typeof d!=="object"||typeof d.id!=="string"||!/^[a-z0-9]{1,24}$/.test(d.id)||(KEEP?keptAgeOf(k)<0:k.day!==today())){dropKept();return null;}
     const s=(v,n)=>typeof v==="string"?v.slice(0,n):"", chips=[];
     (Array.isArray(d.chips)?d.chips:[]).forEach(id=>{if(CHIPS.some(c=>c.id===id)&&!chips.includes(id)&&!chipFull({chips},!!CHIP[id].team))chips.push(id);});
     return draftExtras({id:d.id,date:typeof d.date==="string"&&/^\d{4}-\d\d-\d\d$/.test(d.date)?d.date:today(),kind:KINDS.some(x=>x[0]===d.kind)?d.kind:"practice",goal:s(kjOld(d.goal),40),goalFrom:typeof d.goalFrom==="string"?s(kjOld(d.goalFrom),40):null,
@@ -3029,7 +3067,8 @@ function viewHome(g){
   const max=Math.max(10,...Object.values(g.stats));
   const list=STATS.map(([k,t])=>`<div><span>${t}</span><span class="b"><i style="width:${Math.round(g.stats[k]/max*100)}%"></i></span><em>${g.stats[k]}</em></div>`).join("");
   const pw=profile.pos?`<p class="muted">${POS[profile.pos].n}は ${Object.entries(POS[profile.pos].w).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k])=>STATS.find(s=>s[0]===k)[1]).join("と ")}が とくに 大事。</p>`:"";
-  return `${settingsOpen?viewSettings():""}${setup}${empty}${ez}${nz}${sn}${hb}${ng}${missionPanel(g)}${OTASA&&otAsaCard(g)||(OTBEG?otBegCard(g):"")}${streakPanel(g)}${OTTER&&!OTTAB?otterCard(g):""}${growthCard(g)}${mealCard(g)}${bikeCard(g)}${prepCard(g)}${tkb}${shopNews(g)}
+  if(KEEP&&ready)checkKeptOld();
+  return `${settingsOpen?viewSettings():""}${KEEP&&ready?keptAsk("home"):""}${setup}${empty}${ez}${nz}${sn}${hb}${ng}${missionPanel(g)}${OTASA&&otAsaCard(g)||(OTBEG?otBegCard(g):"")}${streakPanel(g)}${OTTER&&!OTTAB?otterCard(g):""}${growthCard(g)}${mealCard(g)}${bikeCard(g)}${prepCard(g)}${tkb}${shopNews(g)}
   <section class="panel" id="ability"><h2>のうりょく</h2><div class="stats">${radar(g.stats)}<div class="statlist">${list}</div></div>
   ${ptBox(g)}
   ${g.stats.speed?"":`<p class="muted" id="speedHint">🏃 スピード(足の 速さ)は 新しい のうりょく。 体ポイントで 上げられるよ!</p>`}
@@ -3865,7 +3904,7 @@ function msBox(d){const el=$("#msBox"), n=mCount(d), up=n>msBoxN; msBoxN=n; if(!
   if(up)say(d.kind==="mini"&&n<3?`あと ${3-n}つ!`:d.kind==="video"?(n>=2?"2つ 書けたよ! 「書けた!」を おすと ミッション クリア!":"あと 1つ!"):d.kind==="pro"&&n>=2?"2つとも 書けたね! 「書けた!」を おすと ミッション クリア!":"じゅんび OK! 「書けた!」を おすと ミッション クリア!");}
 // A form's message goes under its box, where he is looking, and is read out once (#say stays the only live region); with the form gone it
 // shows in the status line. focusId: the box to fix.
-function mformMsg(msg,focusId,why){msNote=msg; msWhy=!!(why&&msg); const el=$("#msMsg");
+function mformMsg(msg,focusId,why){msg=fullAdd(msg);msNote=msg; msWhy=!!(why&&msg); const el=$("#msMsg");
   if(el){el.textContent=msg; el.hidden=!msg; if(msg)say(msg);} else if(msg)flash(msg);
   const f=focusId&&document.getElementById(focusId); if(f)f.focus();}
 // While a save runs the button is disabled; a disabled button loses the focus, so when it was on the button it goes back there (it "stays").
@@ -4224,7 +4263,7 @@ function backupPanel(){
   <div class="row"><label class="ghost pick">ファイルから もどす<input type="file" id="bk-in" accept=".json,.txt,application/json,text/plain"></label><button class="ghost" id="bk-paste" type="button" aria-expanded="${bkPaste}">コードを はりつけて もどす</button></div>
   ${bkPaste?`<textarea id="bk-code" aria-label="バックアップの コード" placeholder="ここに コードを はりつけてください"></textarea><div class="row"><button class="ghost" id="bk-check" type="button">この コードで もどす</button></div>`:""}
   ${bkData?bkConfirm():""}
-  <p class="bkmsg" id="bkmsg" role="status"${bkMsg?"":" hidden"}>${esc(bkMsg)}</p></div></details></section>`;
+  <p class="bkmsg" id="bkmsg" role="status"${bkMsg?"":" hidden"}>${esc(bkMsg)}</p>${autoPanel()}</div></details></section>`;
 }
 function bkConfirm(){
   const d=bkData, p=bkPlan(d), dup=d.entries.length-p.add.length;
@@ -4244,7 +4283,47 @@ function bkConfirmM(d,p){const now=compute(entries,missions), after=bkAfter(p);
   return (p.fixJ.length?`<li>リフティングの きろく:${p.fixJ.length}さつの ノートに もどります</li>`:"")
     +(p.addM.length?`<li>ミッションの きろく:${p.addM.length}こ ふえます</li>`:msErr&&d.missions.length?"<li>ミッションの きろく:今は 読みこめないので、もどせません</li>":"")
     +(after.xp<now.xp?`<li>XP:${now.xp} → ${after.xp}${after.level<now.level?`、レベル:Lv.${now.level} → Lv.${after.level}`:""}(じこベストの +10は 1日 1回なので、もどすと へる ことが あります)</li>`:"");}
-function bkReset(){if(bkBusy)return;bkOpen=false;bkPaste=false;bkData=null;bkMsg="";bkShow="";}
+// v26.22 自動の ひかえ. A copy: {day, at, v1, ms} with the two stores' text as it was. Read only when both texts are stores.
+const mdDate=d=>{const x=new Date(d+"T00:00"); return `${x.getMonth()+1}月${x.getDate()}日`;};
+function bakRead(k){try{const b=JSON.parse(localStorage.getItem(k)||"null"); if(!b||typeof b!=="object"||!isDay(b.day)||typeof b.v1!=="string"||(b.ms!=null&&typeof b.ms!=="string"))return null;
+  if(!okStore(JSON.parse(b.v1),"entries")||(b.ms!=null&&!okStore(JSON.parse(b.ms),"missions")))return null; return b;}catch(e){return null;}}
+const bakList=()=>[BAK,BAK2].map(k=>[k,bakRead(k)]).filter(x=>x[1]).sort((x,y)=>String(y[1].at||y[1].day).localeCompare(String(x[1].at||x[1].day)));
+// once a day (the first open, or back on screen on a new day): both stores read, a note at least. A copy that does not fit is given up.
+let bakTried="";
+function autoBak(){if(!KEEP||mode!=="local"||anyBroken()||!entries.length)return; const t=today(); if(bakTried===t)return; bakTried=t;
+  let old=null, v1=null, ms=null; try{old=localStorage.getItem(BAK); v1=localStorage.getItem(LS); ms=localStorage.getItem(MS);}catch(e){return;}
+  const ob=bakRead(BAK); if(ob&&ob.day===t)return; if(!v1)return;
+  const nb=JSON.stringify({day:t,at:new Date().toISOString(),v1,ms});
+  let o2=null; try{o2=localStorage.getItem(BAK2);}catch(e){}
+  let moved=false; try{if(ob){localStorage.setItem(BAK2,old);moved=true;} localStorage.setItem(BAK,nb);}
+  catch(e){if(moved){try{if(o2===null)localStorage.removeItem(BAK2); else localStorage.setItem(BAK2,o2);}catch(e2){try{localStorage.removeItem(BAK2);}catch(e3){}}}}} // given up: the copies stay as they were
+// a copy's stores written back (which: {v1, ms}; both when left out). A refused write puts the notes back as they were.
+function abPut(b,which){const w=which||{v1:true,ms:true}; let was=null; try{was=localStorage.getItem(LS);}catch(e){return false;}
+  if(w.v1&&!lsPut(LS,b.v1,true))return false;
+  if(w.ms){let ok; if(b.ms==null){try{localStorage.removeItem(MS);ok=true;}catch(e){ok=false;}} else ok=lsPut(MS,b.ms,true);
+    if(!ok){if(w.v1){try{if(was===null)localStorage.removeItem(LS); else localStorage.setItem(LS,was);}catch(e){}} return false;}}
+  return true;}
+const kmsgSet=t=>{try{sessionStorage.setItem(KMSG,t);}catch(e){}};
+function kmsgShow(){let t=""; try{t=sessionStorage.getItem(KMSG)||""; sessionStorage.removeItem(KMSG);}catch(e){} if(t)flash(t);}
+let abAsk=null, abMsg="";
+function autoPanel(){if(!KEEP||mode!=="local")return "";
+  const l=bakList(), u=bakRead(UNDO), name=k=>k===UNDO?"もどす 前の データ":`${mdDate(bakRead(k).day)}の 自動の ひかえ`;
+  return `<h3>自動の ひかえ</h3><p class="muted" id="abDays">自動の ひかえ:${l.length?l.map(x=>esc(mdDate(x[1].day))).join(" / "):"まだ ありません"}</p>
+  <p class="muted">ノートが ある 日に、 その日 はじめて 開いた ときの ノートを この 端末に 1日 1つ、 2日分 のこします。</p>
+  ${l.length||u?`<div class="row">${l.map(x=>`<button class="ghost" type="button" data-ab="${x[0]===BAK?"bak":"bak2"}">${esc(mdDate(x[1].day))}に もどす</button>`).join("")}${u?`<button class="ghost" type="button" data-ab="undo">もどす 前の データに もどす</button>`:""}</div>`:""}
+  ${abAsk&&bakRead(abAsk)?`<div class="bkbox" id="abbox"><b>${esc(name(abAsk))}に もどします。</b><p class="muted">今の ノートと ミッションは「もどす 前の データ」として 1つ 取って おきます。</p>
+  <div class="row"><button class="primary" id="ab-go" type="button" style="flex:1">もどす</button><button class="ghost" id="ab-cancel" type="button" style="flex:0 0 auto">やめる</button></div></div>`:""}
+  ${abMsg?`<p class="bkmsg" role="status">${esc(abMsg)}</p>`:""}`;}
+const abKey=v=>v==="bak"?BAK:v==="bak2"?BAK2:v==="undo"?UNDO:null;
+function abGo(){const k=abAsk; abAsk=null; const b=k&&bakRead(k);
+  if(!b){abMsg="ひかえを 読めませんでした。";render();return;}
+  if(live&&!live.done){abMsg="しあいの さいせいが 終わってから もどしてね。";render();return;}
+  if(saving||crafting){abMsg="ほぞん中です。 少し 待ってから もどしてね。";render();return;}
+  let cur; try{cur=JSON.stringify({day:today(),at:new Date().toISOString(),v1:localStorage.getItem(LS),ms:localStorage.getItem(MS)});}catch(e){abMsg="ほぞんできませんでした。";render();return;}
+  try{localStorage.setItem(UNDO,cur);}catch(e){abMsg="ほぞんできませんでした。"+(isQuota(e)?" "+FULLMSG:"");render();return;}
+  if(!abPut(b,null)){abMsg="ほぞんできませんでした。"+(lsFull?" "+FULLMSG:"");render();return;}
+  kReload=true; kmsgSet(k===UNDO?"もどす 前の データに もどしました。":`${mdDate(b.day)}の 自動の ひかえに もどしました。`); location.reload();}
+function bkReset(){abAsk=null;abMsg="";if(bkBusy)return;bkOpen=false;bkPaste=false;bkData=null;bkMsg="";bkShow="";}
 const bkReady=()=>{if(loaded()&&profReady&&gameReady&&msReady)return true;bkMsg="読みこみ中です。少し 待ってから もう一度 おしてね。";render();return false;};
 // v14: a backup taken while the records cannot be read holds none of them (missions:[]), and its message says so.
 const bkNoM=()=>msErr?"ミッションの きろくは 読みこめて いないので、この バックアップには 入って いません。":"";
@@ -4512,6 +4591,7 @@ function liftField(d){
   <p class="lmsg" id="liftMsg"${liftNote?"":" hidden"}>${esc(liftNote)}</p></div>`;
 }
 function viewWrite(){
+  if(KEEP&&!draft){checkKeptOld(); const ka=keptAsk("write"); if(ka)return ka;} // v26.22: yesterday's note is asked about first
   if(!draft){draft=keptDraft();keptPending=!!draft;draftStale=!!draft;if(draft)touchedId=draft.id;checkKept();}
   if(!draft){draft=newDraft();draftEarly=!(loaded()&&profReady);}
   const d=draft;
@@ -5099,6 +5179,32 @@ function bigPitch(){const a=$("#app"); if(!a)return; const on=bigOn(); if(on===a
 const bigNow=()=>BIGP&&!!$("#app")&&$("#app").classList.contains("bigp")&&!!window.matchMedia&&matchMedia(BIGMQ).matches; // the pitch is big on this screen now
 // a chance with many わざ: their box is over the pitch, so the pitch gives up what it takes over BIGWZ (the result stays on the screen)
 function bigWz(){const b=document.getElementById("pitchBox"); if(!b)return; const w=document.getElementById("pwz"); b.style.setProperty("--wzx",(w&&bigNow()?Math.max(0,Math.round(w.offsetHeight-BIGWZ)):0)+"px");}
+// v26.22 the screen when a store cannot be read: the words, the newest copy to put back (one confirm), the broken text as a file
+let kbAsk=false, kbMsg="", kbOut=false, kbShow="";
+const kbNewest=()=>{const l=bakList(); return l.length?l[0][1]:null;};
+const kbKept=()=>[[LS,lsBroken],[MS,msBroken]].every(([k,on])=>{if(!on)return true; try{return localStorage.getItem(k+BRK)===kbRaw[k];}catch(e){return false;}});
+function viewBroken(){const b=kbNewest();
+  return `<section class="panel" id="broken"><h2>ノートを 読みこめませんでした</h2><p><b>データは べつの 場所に 取って あるよ。おうちの人に 知らせてね。</b></p>
+  <h3>おうちの人へ</h3><p class="muted">この 端末の ${lsBroken&&msBroken?"ノートと ミッションの きろく":lsBroken?"ノート":"ミッションの きろく"}の データが こわれて いて、読みこめませんでした。こわれた データは そのまま のこして あります。上書き しない ように、今は ほぞんを 止めて います。</p>
+  ${b?`<div class="row"><button class="primary" id="kb-back" type="button" style="flex:1">自動の ひかえ(${esc(mdDate(b.day))})に もどす</button></div>`:`<p class="muted">自動の ひかえは まだ ありません。</p>`}
+  <div class="row"><button class="ghost" id="kb-file" type="button">こわれた データを ファイルに かきだす</button></div>
+  ${kbShow?`<textarea id="kb-show" readonly aria-label="こわれた データ">${esc(kbShow)}</textarea>`:""}
+  ${kbAsk&&b?`<div class="bkbox" id="kbbox"><b>${esc(mdDate(b.day))}の 自動の ひかえに もどします。</b><p class="muted">${lsBroken&&msBroken?"ノートと ミッションの きろくが":lsBroken?"ノートが":"ミッションの きろくが"} ${esc(mdDate(b.day))}の ものに なります。 こわれた データは のこした ままです。</p>
+  <div class="row"><button class="primary" id="kb-go" type="button" style="flex:1">もどす</button><button class="ghost" id="kb-cancel" type="button">やめる</button></div></div>`:""}
+  <p class="bkmsg" id="kbmsg" role="status"${kbMsg?"":" hidden"}>${esc(kbMsg)}</p></section>`;}
+function kbGo(){kbAsk=false; const b=kbNewest(); if(!b){render();return;}
+  if(!kbKept()&&!kbOut){kbMsg="こわれた データを この 端末に のこせなかったので、先に「こわれた データを ファイルに かきだす」で ファイルに ほぞんしてね。";render();return;}
+  if(!abPut(b,{v1:lsBroken,ms:msBroken})){kbMsg="もどせませんでした。"+(lsFull?" "+FULLMSG:"");render();return;}
+  kReload=true; kmsgSet(`${mdDate(b.day)}の 自動の ひかえに もどしました。`); location.reload();}
+function kbFile(){const o={}; [LS,MS].forEach(k=>{if(own(kbRaw,k))o[k]=kbRaw[k];}); const text=JSON.stringify(o), name="soccer-note-broken-"+today()+".json";
+  const done=t=>{kbOut=true;kbMsg=t;render();};
+  const dl=()=>{kbShow=text;kbMsg="ファイルを ダウンロードしました。"+(kbKept()?"":" ほぞん できたか わからないので、下の 文字も 全部 えらんで コピーして 取っておいてください。");render();};
+  const manual=()=>{kbShow=text;kbMsg="ファイルを 作れませんでした。下の 文字を 全部 えらんで コピーして、取っておいてください。";render();};
+  const down=()=>{try{const u=URL.createObjectURL(new Blob([text],{type:"application/json"})), a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(u);a.remove();},4000);dl();}catch(e){manual();}};
+  let f=null, can=false; try{f=new File([text],name,{type:"application/json"});can=!!(navigator.canShare&&navigator.share&&navigator.canShare({files:[f]}));}catch(e){}
+  if(can){navigator.share({files:[f]}).then(()=>done("ファイルを ほぞんしました。"),err=>{if(!(err&&err.name==="AbortError"))down();});return;}
+  down();}
 function renderView(g){
   g=g||lastG;
   const ae=document.activeElement, active=ae&&ae.id, sg=!active&&ae&&ae.dataset&&ae.dataset.v!==undefined&&ae.parentElement&&ae.parentElement.dataset.seg?[ae.parentElement.dataset.seg,ae.dataset.v]:null;
@@ -5106,7 +5212,7 @@ function renderView(g){
   const mf=document.querySelector("#view #mnForm"), km=mf?mf.dataset.mate:null; // a name being typed belongs to one teammate
   const wait=!loaded()&&(tab==="team"||tab==="notes"||tab==="otter");
   if(BIGP)bigPitch(); // v25.8
-  $("#view").innerHTML=wait?`<section class="panel empty"><p class="muted">読みこみ中…</p></section>`:tab==="home"?viewHome(g):tab==="write"?viewWrite():tab==="team"?viewTeam(g):tab==="match"?viewMatch(g):tab==="otter"&&OTTER&&OTTAB?viewOtter(g):viewNotes(g);
+  $("#view").innerHTML=mode==="broken"?viewBroken():wait?`<section class="panel empty"><p class="muted">読みこみ中…</p></section>`:tab==="home"?viewHome(g):tab==="write"?viewWrite():tab==="team"?viewTeam(g):tab==="match"?viewMatch(g):tab==="otter"&&OTTER&&OTTAB?viewOtter(g):viewNotes(g);
   document.querySelectorAll("nav.tabs button[data-tab]").forEach(b=>{if(b.dataset.tab===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   foldView();
   for(const id in keep){const el=document.getElementById(id); if(!el||(id==="mn-in"&&(!el.form||el.form.dataset.mate!==km)))continue; el.value=keep[id];}
@@ -5121,7 +5227,7 @@ document.getElementById("view").addEventListener("click",e=>{const sm=e.target&&
 let flashMsg="", flashT=null;
 function showStatus(){
   const base=mode==="loading"?"読みこみ中…":mode==="slow"?"データを 読みこみ中です。電波が 弱いかも しれません。このまま 少し 待ってね。"
-    :mode==="error"?"データを 読みこめませんでした。ページを もう一度 開いてね。":mode==="local"?(!lsOK?"この ブラウザでは ノートを ほぞんできません。(おうちの人へ:Safari の せっていで「すべての Cookie を ブロック」が オフに なっているか たしかめてください)"
+    :mode==="error"?"データを 読みこめませんでした。ページを もう一度 開いてね。":mode==="broken"?BROKENMSG:mode==="local"?(KEEP&&lsFull?FULLMSG:!lsOK?"この ブラウザでは ノートを ほぞんできません。(おうちの人へ:Safari の せっていで「すべての Cookie を ブロック」が オフに なっているか たしかめてください)"
       :!STANDALONE?"今は この端末(ブラウザ)だけに ほぞんしています。"
       :IOS_TAB?"おうちの人へ:Safari の 共有ボタンから「ホーム画面に追加」して、ホーム画面の アイコンから 開いてください。Safari の ままだと、ノートが 消えることが あります。"
       :bkDue()?"おうちの人へ:ノートの バックアップを しばらく 取っていません。上の「せってい」の 一番下で 取れます。":""):"";
@@ -5135,18 +5241,20 @@ function render(){
 }
 // v14: an app left open draws home again when it is back on a new day, so a card cleared yesterday opens with no message. Only on home
 // with nothing open (a form, the settings, the goal picker, a match, the reward), so nothing he is typing or reading is drawn again.
-function newDay(){if(document.hidden||today()===drawnDay)return; if(tab==="home"&&!missionOpen&&!settingsOpen&&!chalOpen&&!live&&!document.querySelector(".overlay"))render();}
+function newDay(){if(KEEP&&!document.hidden)autoBak(); if(document.hidden||today()===drawnDay)return; if(tab==="home"&&!missionOpen&&!settingsOpen&&!chalOpen&&!live&&!document.querySelector(".overlay"))render();}
 document.addEventListener("visibilitychange",newDay); window.addEventListener("pageshow",newDay); window.addEventListener("focus",newDay); setInterval(newDay,60000);
 // After every change to the draft: keep a copy in this browser and refresh the XP preview.
 function draftChanged(){if(draft)touchedId=draft.id;keepDraft();const el=$("#xpprev");if(!el||!draft)return;el.innerHTML=`このノートで <b>+${draftXP()} XP</b> と しあいチケット ${draftTk()}まい${showTip()}`;}
 // Words for screen readers: the region is emptied first, so the same words are read again.
 let sayT=null;
 function say(t){const el=$("#say"); if(!el)return; el.textContent=""; clearTimeout(sayT); if(t)sayT=setTimeout(()=>{el.textContent=t;},60);}
-function flash(msg){flashMsg=msg;clearTimeout(flashT);flashT=setTimeout(()=>{flashMsg="";showStatus();},7000);showStatus();say(msg);}
+// v26.22: a save refused for lack of room says so
+const fullAdd=t=>KEEP&&lsFull&&typeof t==="string"&&t.indexOf("ほぞんできません")>=0&&t.indexOf(FULLMSG)<0?t+" "+FULLMSG:t;
+function flash(msg){msg=fullAdd(msg);flashMsg=msg;clearTimeout(flashT);flashT=setTimeout(()=>{flashMsg="";showStatus();},7000);showStatus();say(msg);}
 // Messages about the note form go next to its button, where the writer is looking. v14: ask marks the big-jump question (a calm gold box, class
 // ask); every other message keeps v13's orange.
 let formAsk=false;
-function formMsg(msg,ask){formNote=msg; formAsk=!!(ask&&msg); const el=$("#saveMsg"); if(el){el.textContent=msg; el.hidden=!msg; el.classList.toggle("ask",formAsk);} else if(msg)flash(msg);
+function formMsg(msg,ask){msg=fullAdd(msg);formNote=msg; formAsk=!!(ask&&msg); const el=$("#saveMsg"); if(el){el.textContent=msg; el.hidden=!msg; el.classList.toggle("ask",formAsk);} else if(msg)flash(msg);
   const jb=$("#jugBack"); if(jb)jb.hidden=!formAsk;} // v14: 「数を 見る」 shows with the big-jump question only
 function go(t){stopVoice();const mk=missionOpen;closeMission();liftNote="";if(t==="notes"){stampSeen();calM="";weekOff=0;notesMore=0;}chalOpen=false;mateEdit=null;shopSheet=null;shopTry=null;gearMenu=null;craftNote=null;stampOpen=null;handoff=null;editingParent=null;if(t!=="home"){settingsOpen=false;sdraft=null;}if(!saving)formNote="";tab=t;render();window.scrollTo(0,0);if(t==="match")playShow(); // v21.1: back on the しあい tab during a chance, its box is on the screen again
   if(mk&&t==="home"){const b=document.getElementById("msgo-"+mk);if(b)b.focus();}}
@@ -5763,6 +5871,17 @@ $("#view").addEventListener("click",async e=>{
   if(b.dataset.mic){toggleMic(b.dataset.mic);return;} // before any await
   if(b.dataset.go){go(b.dataset.go);return;}
   if(b.id==="handBtn"){openParent(b.dataset.note);return;}
+  if(KEEP){ // v26.22
+    if(b.id==="kd-go"){keptGo();return;}
+    if(b.id==="kd-drop"){dropKept();render();flash("書きかけを すてたよ。");return;}
+    if(b.id==="kb-back"){kbAsk=true;kbMsg="";render();const f=$("#kb-go");if(f)f.focus();return;}
+    if(b.id==="kb-cancel"){kbAsk=false;render();const f=$("#kb-back");if(f)f.focus();return;}
+    if(b.id==="kb-go"){kbGo();return;}
+    if(b.id==="kb-file"){kbFile();return;}
+    if(b.dataset.ab){abAsk=abKey(b.dataset.ab);abMsg="";render();const f=$("#ab-go");if(f)f.focus();return;}
+    if(b.id==="ab-cancel"){abAsk=null;render();return;}
+    if(b.id==="ab-go"){abGo();return;}
+  }
   if(b.id==="easyBtn"){easyDone();render();return;} // v25.3
   if(b.id==="news255"){news255Done();render();return;} // v25.5
   if(b.id==="newsBtn"){const id=b.dataset.note;go("notes");showNote(a=>a.dataset.id===id);return;}
@@ -6076,7 +6195,7 @@ function celebrate(before,gain,after,ticket,handoff,opt){
 /* ---------- boot ---------- */
 mdraft=keptMissions(); mdDay=today(); // v14: mission words kept on this device come back (for a week)
 render();
-function goLocal(){if(mode!=="loading")return;mode="local";lsLoad();msLoad();msReady=true;profReady=gameReady=true;ticketTrim();render();}
+function goLocal(){if(mode!=="loading")return;mode="local";lsLoad();msLoad();if(anyBroken())mode="broken";else autoBak();msReady=true;profReady=gameReady=true;ticketTrim();render();if(KEEP)kmsgShow();}
 const use=window.claude&&window.claude.use?window.claude.use("db"):Promise.resolve(null);
 Promise.resolve(use).then(d=>{
   if(!d){goLocal();return;}
