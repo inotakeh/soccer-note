@@ -223,6 +223,9 @@ textarea{min-height:76px;resize:vertical}
 .stamps{display:flex;flex-wrap:wrap;gap:6px}
 .stamp{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--kick);color:var(--kick);background:var(--paper);border-radius:999px;padding:2px 10px;font-weight:800;font-size:.85rem;transform:rotate(-2deg)}
 .stamp-pick{display:flex;flex-direction:column;gap:6px}
+.pgbox{display:flex;flex-direction:column;gap:8px;border:2px dashed var(--good);border-radius:14px;padding:10px 12px;word-break:keep-all;overflow-wrap:break-word;overflow-wrap:anywhere;line-break:strict}
+.pgbox:focus{outline:none} .pgbox p{margin:0} .pgbox .pgword{font-size:1.7rem;font-weight:800;text-align:center;letter-spacing:.12em;padding:2px 0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pgbox .pgrow{display:flex;gap:8px;align-items:stretch} .pgbox .pgrow input{flex:1 1 8em;min-width:0;width:auto;box-sizing:border-box;min-height:44px} .pgbox .pgrow button{min-height:44px;min-width:64px} .pgbox .pgmsg{color:var(--kick);font-weight:700}
 .note.hl{outline:3px solid var(--accent-text);outline-offset:4px;border-radius:8px}
 .cal-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .cal-head b{font-family:var(--display);font-size:1.05rem}
@@ -598,6 +601,8 @@ details.wz p{margin:0 0 8px;line-height:1.6} details.wz p b{display:block;font-s
 @media (max-width:459px){.tabrow button{font-size:.72rem;letter-spacing:-.02em}} /* v26.1 six tabs */
 .tabrow .dot.otdot{background:#3f9ad8;color:#fff}
 .week .otdiary{border-left:4px solid #3f9ad8} .week .otdiary p{margin:0;padding:.38em 0;line-height:1.7;border-bottom:1px dashed rgba(63,154,216,.4)} .week .otdiary .otd-sig{text-align:right;font-weight:700;border-bottom:0;padding-bottom:0}
+.otter details.otdiary{border-color:#3f9ad8;word-break:keep-all;overflow-wrap:break-word;overflow-wrap:anywhere;line-break:strict} .otter details.otdiary>summary small{font-weight:400;margin-left:.4em} .otter details.otdiary p{margin:0;padding:.38em 0;line-height:1.7;border-bottom:1px dashed rgba(63,154,216,.4)}
+.otter details.otdiary .otd-sig{text-align:right;font-weight:700;border-bottom:0} .otter details.otdiary .otd-more{border-bottom:0;font-size:.85rem;padding-bottom:.7em}
 .otter .otfeed.oyfeed{background:#e8590c;border-color:#e8590c} .otter .oyhow{border-left:3px solid #e8590c;padding-left:8px}
 .otter .otroom{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 10px;margin:6px 0 8px;padding:10px;border-radius:14px;background:linear-gradient(#d9f0fb 0 62%,#bfe3c4 62%);position:relative}
 .otter .otroom.river{background:linear-gradient(#d9f0fb 0 52%,#bfe3c4 52% 64%,#7cc4ea 64% 76%,#bfe3c4 76%)}
@@ -994,6 +999,7 @@ function bikeGain(n){return {st:Math.min(BIKECAP,n*BIKEPT),sp:BIKESPD?Math.min(B
 function bikePass(b){const n=BIKE?bikeRides(b):0, g=bikeGain(n); return {n,days:BIKE?Object.keys(cleanBike(b)).length:0,pt:g.st,sp:g.sp};}
 // v26 カワウソ: profile.otter {name, born, fed {"YYYY-MM-DD": n}}. Fish: OTSTART, and one for each note or mission record saved from born on
 // (OTDAY a day at most, by the day it was saved). What it has eaten (the sum of fed) picks its stage. Counted every time; only the feeding is saved.
+const PGATE=1, PGMIN=10, OTDROOM=1; // v26.27 大人クイズ before the family's stamps and comments (0: anyone presses them, v26.26), the minutes one answer holds; the diary in the otter's room (0: in the week only)
 const OTDIARY=1; // v26.26 the long diary of the week (0: the 4 sentences of v26.2)
 // v26.25 すっきり: hidden on screen (1) or shown (0). Nothing saved is dropped and nothing he got goes down.
 const HIDE={bike:1,meal:1,run:1,off:1,kubi:1,tori:1,craft:1};
@@ -3339,7 +3345,7 @@ if(OTFACT2)OTFACTS.push("カワウソの なかまの 中で、コツメカワ�
 const OTUNI=0; // v26.5.1 the shirt is gone
 const OTDRESS=[["","なし",0],["scarf","スカーフ",1],["uni","ユニフォーム",2],["band","ヘアバンド",3]].filter(d=>OTUNI||d[0]!=="uni");
 const OTCHEER=["こぼれ球は いっしょに 追いかけよう!","パスを もらえる 場所へ 動こう!","ミスしても だいじょうぶ! チャレンジが 大事!","まわりを 見て、すぐ 動こう!"].concat(OTTALK?["大きな 声で よびかけよう!","ボールを 持ったら、 まず 前を 見よう!","さいごまで 走り切ろう!","楽しんで いこう! 楽しむのが 一番!","しあいの 前は、 しんこきゅう!","ボールを 取られたら、 すぐ 取りかえそう!"]:[]);
-const OTOPEN={otFoodBook:false,otBook:false,otDressBox:false,otTips:false,otWhy:false,otHowTo:false};
+const OTOPEN={otFoodBook:false,otBook:false,otDressBox:false,otTips:false,otWhy:false,otHowTo:false,otDiaryBox:true}; // v26.27: the diary starts open
 const otColor=()=>{const c=profile&&typeof profile.color==="string"&&/^#[0-9a-f]{6}$/i.test(profile.color)?profile.color:TEAMCOLORS[0]; return c;};
 const otFacts=o=>Math.min(OTFACTS.length,1+Math.floor(o.fed/OTFACTN));
 function otLook(o,friend){return {st:o.st,dress:friend?"":(o.o.dress&&OTDRESS.some(d=>d[0]===o.o.dress&&o.st>=d[2])?o.o.dress:""),color:otColor(),medal:!friend&&o.st>=4,friend:!!friend,blink:true};}
@@ -3376,6 +3382,7 @@ function otterCard(g){if(!OTTER||!loaded()||!profReady||(!profile.name&&!g.es.le
   <button type="button" class="primary otfeed" id="otFeed"${o.left&&!otBusy?"":" disabled"}>${OTFOOD&&otPickOk(o)!=="fish"?`${otFoodSVG(otPickOk(o))} ${otFoodName(otPickOk(o))}を あげる <small>(のこり ${o.left})</small>`:`${OTART?otIco("fish"):"🐟"} 魚を あげる <small>(のこり ${o.left}ひき)</small>`}</button>
   ${oyBox(o,g)}
   <p class="muted" id="otHow">${OTICO&&OTART?otIco("fish"):"🐟"} ノートを 書くと 1ぴき、ミッションを すると 1ぴき もらえるよ(${OTASA?"朝ごはんも 入れて ":""}1日 ${OTDAY}びき まで)。${OTFOOD?" たくさん 食べると、 あげられる エサの しゅるいが ふえるよ。":""}${OTASA?(OTSET?" 夕方 5時から 夜までに、明日の 朝ごはんを セット できるよ(次の 日に アプリを 開くと 食べた ことに なるよ)。":" 朝 5時から 11時までは、朝ごはんを 1ぴき あげられるよ。"):""}</p>
+  ${otDiaryRoom(g)}
   ${OTGROW?otPlanBox(o,g)+(OTASK?otAskBox(o):otTeachBox(o)):""}
   <details class="otd" id="otBook"${OTOPEN.otBook?" open":""}><summary>${OTICO2&&OTICO?otImg("book"):OTICO?"📓":"📖"} カワウソ まめちしき (${nf} / ${OTFACTS.length})</summary>
   <ol class="otfacts">${OTFACTS.map((f,i)=>i<nf?`<li>${f}</li>`:`<li class="lock">??? (魚 ${i*OTFACTN}ひきで 読める)</li>`).join("")}</ol>${nextF>0?`<p class="muted">次の まめちしきまで あと ${nextF}ひき</p>`:""}</details>
@@ -3523,7 +3530,7 @@ function otWeekX(o,a,z){const inW=d=>d>=a&&d<=z, ds=Object.keys(o.fed), sum=f=>d
   const famOf=f=>OTFAM?OTFAMD.filter(d=>ds.filter(f).length>=d).length:0, bd=wday({createdAt:o.born});
   return {pre:z<bd,st:stOf(sum(d=>d<=z)),st0:stOf(sum(d=>d<a)),fam:famOf(d=>d<=z),fam0:famOf(d=>d<a),names:OTFAMN.map((d,i)=>otFamName({o},i)),fr:o.fname||"コツメ",
     tips:(o.tips||[]).filter(t=>inW(wday({createdAt:t.at}))).length,asa:(o.am||[]).filter(inW).length};}
-function otDiary2(W){const o=W.otter, x=o.x||{st:0,st0:0,fam:0,fam0:0,names:[],fr:""}, wn=(Math.floor(Date.parse(W.a+"T00:00:00Z")/6048e5)||0)+otDHash(o.name), pk=(L,i)=>L[Math.abs(i|0)%L.length];
+function otDiaryL(W){const o=W.otter, x=o.x||{st:0,st0:0,fam:0,fam0:0,names:[],fr:""}, wn=(Math.floor(Date.parse(W.a+"T00:00:00Z")/6048e5)||0)+otDHash(o.name), pk=(L,i)=>L[Math.abs(i|0)%L.length];
   const bi=x.fam>=2?1+wn%(x.fam-1):1, V={o:o.name,n:W.notes,f:o.n,d:W.wdays,m:W.miss,g:x.names[0]||"",b:x.names[bi]||"",r:x.fr||""};
   const put=(t,v)=>t.replace(/\{([a-z])\}/g,(m,k)=>k==="x"?(v==null?"":String(v)):own(V,k)?String(V[k]):m), L=[];
   if(x.pre)L.push(put(pk(W.notes?OTD.pre:OTD.pre0,wn)));
@@ -3559,7 +3566,16 @@ function otDiary2(W){const o=W.otter, x=o.x||{st:0,st0:0,fam:0,fam0:0,names:[],f
     const kn=Math.floor(wn/kinds.length)*kinds.filter(k=>k===kd).length+kinds.slice(0,ki).filter(k=>k===kd).length; // how many times this kind has come
     L.push(put(pk(kd==="life"?OTD.life[x.st>=2?1:0]:OTD[kd],kn)));
     L.push(put(pk(rest?OTD.rest:OTD.bye,wn)));}
-  return `<div class="wk-b otdiary" id="wk-otter"><h3><span aria-hidden="true">${otH2()}</span>${esc(o.name)}の 日記</h3>${L.map(t=>`<p>${esc(t)}</p>`).join("")}<p class="otd-sig">${esc(o.name)}より <span aria-hidden="true">🐾</span></p></div>`;}
+  return L;}
+function otDiary2(W){const o=W.otter; return `<div class="wk-b otdiary" id="wk-otter"><h3><span aria-hidden="true">${otH2()}</span>${esc(o.name)}の 日記</h3>${otDiaryL(W).map(t=>`<p>${esc(t)}</p>`).join("")}<p class="otd-sig">${esc(o.name)}より <span aria-hidden="true">🐾</span></p></div>`;}
+// v26.27 the same diary in the otter's room (asked 2026-12-05 19:05 JST: カワウソの部屋にだして): this week's once the week has a note, a
+// record or a fish; before that last week's (the lines of an empty week look back on it, so they wait until it is over). Older ones are in 今週の ふり返り.
+function otDiaryRoom(g){if(!OTDROOM||!OTDIARY||!OTX)return ""; let W=weekData(g,0), now=true; if(!W.otter)return "";
+  if(!W.notes&&!W.miss&&!W.otter.n){W=weekData(g,-1); now=false; if(!W.otter||!W.otter.x||W.otter.x.pre)return "";}
+  const o=W.otter;
+  return `<details class="otd otdiary" id="otDiaryBox"${OTOPEN.otDiaryBox?" open":""}><summary><span aria-hidden="true">${otH2()}</span>${esc(o.name)}の 日記 <small>(${now?"今週":"先週"})</small></summary>
+  ${otDiaryL(W).map(t=>`<p>${esc(t)}</p>`).join("")}<p class="otd-sig">${esc(o.name)}より <span aria-hidden="true">🐾</span></p>
+  <p class="muted otd-more">前の 週の 日記は、 「ノート」の 「今週の ふり返り」で 読めるよ。</p></details>`;}
 // v26.3 the otter helps him grow (asked 2026-11-30 12:54 JST "カワウソの機能は、論文とかをもとに子供の成長とか育成に繋がるきのうをいれて").
 // 1 さくせん: an if-then plan made with the otter (Duckworth et al. 2013) and "できた?" after the next note (Harkin et al. 2016: progress written down).
 // 2 教える: he teaches the otter a tip in his own words (the protégé effect, Chase et al. 2009); it says them back later.
@@ -4834,7 +4850,7 @@ function viewWrite(){
     <div class="chips" id="nextPresets">${presetBtns(nextPresets(d),"ng",d.next)}</div>
     <p class="stepup" id="nextCue"${cueOf(d.next)?"":" hidden"}><span aria-hidden="true">🗣️ </span>次の 合いことば <span id="nextCueW">「${esc(cueOf(d.next))}」</span></p></div>
   ${planBox(d)}
-  <div class="field"><label class="q" for="f-parent">おうちの人から<small>後で書いてもOK</small></label><div class="voice"><textarea id="f-parent" maxlength="300" placeholder="一言 ほめてあげてください">${esc(d.parent)}</textarea>${micBtn("f-parent")}</div></div>
+  ${PGATE&&!String(d.parent||"").trim()?"":`<div class="field"><label class="q" for="f-parent">おうちの人から<small>後で書いてもOK</small></label><div class="voice"><textarea id="f-parent" maxlength="300" placeholder="一言 ほめてあげてください">${esc(d.parent)}</textarea>${micBtn("f-parent")}</div></div>`}
   <p class="xpprev" id="xpprev">このノートで <b>+${draftXP()} XP</b> と しあいチケット ${draftTk()}まい${showTip()}</p>
   <p class="formmsg${formAsk?" ask":""}" id="saveMsg" role="alert"${formNote?"":" hidden"}>${esc(formNote)}</p>
   <button class="ghost" id="jugBack" type="button"${formAsk?"":" hidden"}><span aria-hidden="true">⚽ </span>数を 見る</button>
@@ -5086,9 +5102,9 @@ function viewNotes(g){
     const games=(Array.isArray(e.games)?e.games:[]).filter(gameUsed).map(x=>[x.opp?"vs "+esc(x.opp):"",x.gf!=null||x.ga!=null?`<b>${sc(x.gf)} - ${sc(x.ga)}</b>`:""].filter(Boolean).join(" "));
     const menu=(Array.isArray(e.menu)?e.menu:[]).map(id=>(MENUS.find(m=>m[0]===id)||[])[1]).filter(Boolean);
     const focus=focusOf(e).map(id=>fillSide(FOCUS[id].t,e.nside));
-    const parentBlock=editingParent===e.id
+    const parentBlock=editingParent===e.id&&!pgLock(e.id)
       ?`${ptipBlock(e.id)}<div class="voice"><textarea id="pc-${e.id}" maxlength="300" placeholder="一言 ほめてあげてください">${esc(own(pcText,e.id)?pcText[e.id]:e.parent)}</textarea>${micBtn("pc-"+e.id)}</div><div class="row"><button class="ghost" data-pcsave="${e.id}" type="button"${pcBusy===e.id?" disabled":""}>${pcBusy===e.id?"ほぞん中…":"コメントをほぞん"}</button><button class="ghost" data-pccancel="${e.id}" type="button">${handoff===e.id?"とじる":"やめる"}</button></div>`
-      :(e.parent?`<div class="parent"><span class="k">おうちの人</span>${esc(e.parent)}</div>`:`<div class="row"><button class="ghost" data-pc="${e.id}" type="button">おうちの人コメントを書く(+10 XP)</button></div>`);
+      :(e.parent?`<div class="parent"><span class="k">おうちの人</span>${esc(e.parent)}</div>`:pgLock(e.id)?"":`<div class="row"><button class="ghost" data-pc="${e.id}" type="button">おうちの人コメントを書く(+10 XP)</button></div>`);
     const del=confirmDel===e.id
       ?`<div class="row"><span class="muted">このノートを消しますか? (XP${HIDE.craft?"":" と そざい"}も へるよ)</span><button class="ghost" data-delyes="${e.id}" type="button" style="color:var(--kick)">消す</button><button class="ghost" data-delno type="button">やめる</button></div>`
       :`<div class="row"><button class="ghost" data-del="${e.id}" type="button" style="font-size:.8rem">消す</button></div>`;
@@ -5156,9 +5172,9 @@ function recordItem(g,m){
     rows=line("やった 遊び",homeMenu(m).map(x=>HOMEMENU.find(c=>c[0]===x)[1]).join("、 "))+line("しあいふう",stepName(homeStep(m)))+line("たいけつ",duelSum(m))+line("弟と",broName(broOf(m)))+line("わざ",wazaNames(m).join("、"))+line("時間",mins)+line("一言",esc(mstr(m.memo)));}
   else{const src=(Array.isArray(m.src)?m.src:[]).filter((x,i,a)=>a.indexOf(x)===i).map(x=>(LEARNSRC.find(c=>c[0]===x)||[])[1]).filter(Boolean);
     rows=line("調べた",src.map(esc).join("、 "))+line("テーマ",esc(mstr(m.topic)))+line("学んだ",esc(mstr(m.learn)))+line("やってみたい",esc(mstr(m.next)));}
-  const pb=editingParent===m.id
+  const pb=editingParent===m.id&&!pgLock(m.id)
     ?`${ptipBlock(m.id)}<div class="voice"><textarea id="pc-${id}" maxlength="300" placeholder="${v?"動画で 見つけた いい プレーを、 一言 ほめて あげてください":p?"プロの しあいで 見つけた ことを、 一言 ほめて あげてください":h?"ボールで 遊んだ ことを、 一言 ほめて あげてください":m.kind==="teach"?"弟に 教えた ことを、 一言 ほめて あげてください":m.kind==="mini"?"ボールを もらいに 動けた ことを、 一言 ほめて あげてください":m.kind==="run"?"走る 練習を した ことを、 一言 ほめて あげてください":"学んだ ことを、 一言 ほめて あげてください"}">${esc(own(pcText,m.id)?pcText[m.id]:m.parent)}</textarea>${micBtn("pc-"+m.id)}</div><div class="row"><button class="ghost" data-pcsave="${id}" type="button"${pcBusy===m.id?" disabled":""}>${pcBusy===m.id?"ほぞん中…":"コメントをほぞん"}</button><button class="ghost" data-pccancel="${id}" type="button">${handoff===m.id?"とじる":"やめる"}</button></div>`
-    :(mstr(m.parent)?`<div class="parent"><span class="k">おうちの人</span>${esc(m.parent)}</div>`:`<div class="row"><button class="ghost" data-pc="${id}" type="button">おうちの人コメントを書く${m.kind==="teach"?"":`(+${v&&vparOpen(g,m.id)?10+VIDEOPARENT:10}\u00a0XP)`}</button></div>`);  // review C5: a no-break space before XP
+    :(mstr(m.parent)?`<div class="parent"><span class="k">おうちの人</span>${esc(m.parent)}</div>`:pgLock(m.id)?"":`<div class="row"><button class="ghost" data-pc="${id}" type="button">おうちの人コメントを書く${m.kind==="teach"?"":`(+${v&&vparOpen(g,m.id)?10+VIDEOPARENT:10}\u00a0XP)`}</button></div>`);  // review C5: a no-break space before XP
   const del=confirmDel===m.id
     ?`<div class="row"><span class="muted">この きろくを 消しますか?${m.kind==="teach"?"":" (XP も へるよ)"}</span><button class="ghost" data-delyes="${id}" type="button" style="color:var(--kick)">消す</button><button class="ghost" data-delno type="button">やめる</button></div>`
     :`<div class="row"><button class="ghost" data-del="${id}" type="button" style="font-size:.8rem">消す</button></div>`;
@@ -5180,17 +5196,55 @@ const PSTARTS=["さいごまで やりきったね。","がんばって いる�
 const ptipOf=d=>{const n=dayNo(d), L=PTIPS.length; return PTIPS[((n%L)+L)%L];};
 function ptipBlock(id){id=esc(id); return `<div class="ptip" id="ptip-${id}"><b><span aria-hidden="true">💡 </span>声かけの ヒント</b>${ptipOf(today())}</div>
   <div class="pstart" id="pstart-${id}"><span class="muted">タップで 書き出しが 入ります</span><div class="chips">${PSTARTS.map((t,i)=>`<button type="button" data-pstart="${i}" data-pid="${id}">${t}</button>`).join("")}</div></div>`;}
+// v26.27 大人クイズ (asked 2026-12-05): the stamps and the family's comment bring the ticket, the おやつ and XP, so they are for a
+// grown-up who has looked at the note. The parents' box of a note or a record (the stamps, the comment, おうちの人の 番) opens after
+// the reading of a word that grown-ups read and a child of his age does not. One answer opens that one note until its boxes close,
+// PGMIN minutes at most; another note asks again. The word goes by the note, the day and the answers so far, so the words cannot be
+// turned over until a known one comes, and a word that was answered is not asked on that note again. The answer is the reading, or
+// the word itself when it was typed (a keyboard turns the reading into the word); the word put in from a copy does not count, since a
+// picture of the screen can be copied. A wrong answer changes nothing (no count, no wait, no telling off). Stamps, おやつ and tickets
+// from before stay. The words are \u escapes: they are not his to read.
+const PGKEY="soccer-note-pg";
+const PGW=[["\u6328\u62f6","\u3042\u3044\u3055\u3064"],["\u983b\u7e41","\u3072\u3093\u3071\u3093"],["\u628a\u63e1","\u306f\u3042\u304f"],["\u6e0b\u6ede","\u3058\u3085\u3046\u305f\u3044"],["\u7761\u7720","\u3059\u3044\u307f\u3093"],["\u6a5f\u5acc","\u304d\u3052\u3093"],["\u77db\u76fe","\u3080\u3058\u3085\u3093"],["\u8b19\u865a","\u3051\u3093\u304d\u3087"],["\u4f59\u88d5","\u3088\u3086\u3046"],["\u62bd\u9078","\u3061\u3085\u3046\u305b\u3093"],["\u8acb\u6c42","\u305b\u3044\u304d\u3085\u3046"],["\u74b0\u5883","\u304b\u3093\u304d\u3087\u3046"],["\u5f71\u97ff","\u3048\u3044\u304d\u3087\u3046"],["\u8aa4\u89e3","\u3054\u304b\u3044"],["\u75b2\u52b4","\u3072\u308d\u3046"],["\u6cb8\u9a30","\u3075\u3063\u3068\u3046"],["\u7d0d\u5f97","\u306a\u3063\u3068\u304f"],["\u8d05\u6ca2","\u305c\u3044\u305f\u304f"],["\u81e8\u6a5f\u5fdc\u5909","\u308a\u3093\u304d\u304a\u3046\u3078\u3093"],["\u8ff7\u60d1","\u3081\u3044\u308f\u304f"],["\u5c0a\u656c","\u305d\u3093\u3051\u3044"],["\u7ffb\u8a33","\u307b\u3093\u3084\u304f"],["\u66d6\u6627","\u3042\u3044\u307e\u3044"],["\u7bc4\u56f2","\u306f\u3093\u3044"],["\u59a5\u5354","\u3060\u304d\u3087\u3046"],["\u5bdb\u5bb9","\u304b\u3093\u3088\u3046"],["\u67d4\u8edf","\u3058\u3085\u3046\u306a\u3093"],["\u8ca2\u732e","\u3053\u3046\u3051\u3093"],["\u6dfb\u4ed8","\u3066\u3093\u3077"],["\u6b53\u8fce","\u304b\u3093\u3052\u3044"],["\u5076\u7136","\u3050\u3046\u305c\u3093"],["\u5fae\u5999","\u3073\u307f\u3087\u3046"],["\u666e\u6bb5","\u3075\u3060\u3093"],["\u5951\u7d04","\u3051\u3044\u3084\u304f"],["\u7bc0\u7d04","\u305b\u3064\u3084\u304f"],["\u627f\u8a8d","\u3057\u3087\u3046\u306b\u3093"],["\u63a8\u85a6","\u3059\u3044\u305b\u3093"],["\u7dca\u5f35","\u304d\u3093\u3061\u3087\u3046"],["\u6211\u6162","\u304c\u307e\u3093"],["\u7d20\u6575","\u3059\u3066\u304d"],["\u5947\u8de1","\u304d\u305b\u304d"],["\u723d\u5feb","\u305d\u3046\u304b\u3044"],["\u6a21\u7bc4","\u3082\u306f\u3093"],["\u62b5\u6297","\u3066\u3044\u3053\u3046"],["\u50ac\u4fc3","\u3055\u3044\u305d\u304f"],["\u8b1d\u7f6a","\u3057\u3083\u3056\u3044"],["\u9451\u8cde","\u304b\u3093\u3057\u3087\u3046"],["\u8208\u596e","\u3053\u3046\u3075\u3093"],["\u6276\u990a","\u3075\u3088\u3046"],["\u63a7\u9664","\u3053\u3046\u3058\u3087"],["\u4ecb\u8b77","\u304b\u3044\u3054"],["\u8a3a\u5bdf","\u3057\u3093\u3055\u3064"],["\u8170\u75db","\u3088\u3046\u3064\u3046"],["\u4e7e\u71e5","\u304b\u3093\u305d\u3046"],["\u62ab\u9732\u5bb4","\u3072\u308d\u3046\u3048\u3093"],["\u7d0d\u7a0e","\u306e\u3046\u305c\u3044"],["\u5370\u9451","\u3044\u3093\u304b\u3093"],["\u7a81\u7136","\u3068\u3064\u305c\u3093"],["\u8cc3\u8cb8","\u3061\u3093\u305f\u3044"],["\u70ba\u66ff","\u304b\u308f\u305b"],["\u6050\u7e2e","\u304d\u3087\u3046\u3057\u3085\u304f"],["\u6069\u6075","\u304a\u3093\u3051\u3044"],["\u906d\u9047","\u305d\u3046\u3050\u3046"],["\u88c1\u5224","\u3055\u3044\u3070\u3093"],["\u61b2\u6cd5","\u3051\u3093\u307d\u3046"],["\u96d1\u5dfe","\u305e\u3046\u304d\u3093"],["\u7d46\u5275\u818f","\u3070\u3093\u305d\u3046\u3053\u3046"],["\u691c\u8a0e","\u3051\u3093\u3068\u3046"],["\u4f9d\u983c","\u3044\u3089\u3044"],["\u63d0\u6848","\u3066\u3044\u3042\u3093"],["\u9045\u523b","\u3061\u3053\u304f"],["\u627f\u8afe","\u3057\u3087\u3046\u3060\u304f"],["\u6e7f\u5e03","\u3057\u3063\u3077"],["\u637b\u632b","\u306d\u3093\u3056"],["\u5305\u5e2f","\u307b\u3046\u305f\u3044"],["\u9ebb\u9154","\u307e\u3059\u3044"],["\u8a3a\u65ad","\u3057\u3093\u3060\u3093"],["\u75c7\u72b6","\u3057\u3087\u3046\u3058\u3087\u3046"],["\u8b19\u905c","\u3051\u3093\u305d\u3093"],["\u8b66\u6212","\u3051\u3044\u304b\u3044"],["\u6d6a\u8cbb","\u308d\u3046\u3072"],["\u5039\u7d04","\u3051\u3093\u3084\u304f"],["\u8d08\u4e0e","\u305e\u3046\u3088"],["\u8b72\u6e21","\u3058\u3087\u3046\u3068"],["\u64a4\u9000","\u3066\u3063\u305f\u3044"],["\u5faa\u74b0","\u3058\u3085\u3093\u304b\u3093"],["\u885d\u6483","\u3057\u3087\u3046\u3052\u304d"],["\u61b6\u6e2c","\u304a\u304f\u305d\u304f"],["\u6982\u5ff5","\u304c\u3044\u306d\u3093"],["\u62bd\u8c61","\u3061\u3085\u3046\u3057\u3087\u3046"],["\u8c61\u5fb4","\u3057\u3087\u3046\u3061\u3087\u3046"],["\u50be\u659c","\u3051\u3044\u3057\u3083"],["\u9811\u56fa","\u304c\u3093\u3053"],["\u8f9b\u62b1","\u3057\u3093\u307c\u3046"],["\u5fcd\u8010","\u306b\u3093\u305f\u3044"],["\u932f\u899a","\u3055\u3063\u304b\u304f"],["\u708e\u75c7","\u3048\u3093\u3057\u3087\u3046"],["\u5438\u53ce","\u304d\u3085\u3046\u3057\u3085\u3046"],["\u514d\u75ab","\u3081\u3093\u3048\u304d"],["\u6297\u8b70","\u3053\u3046\u304e"],["\u5f01\u511f","\u3079\u3093\u3057\u3087\u3046"],["\u88dc\u511f","\u307b\u3057\u3087\u3046"],["\u4fdd\u967a","\u307b\u3051\u3093"],["\u8cde\u4e0e","\u3057\u3087\u3046\u3088"],["\u9000\u8077","\u305f\u3044\u3057\u3087\u304f"],["\u5c31\u8077","\u3057\u3085\u3046\u3057\u3087\u304f"],["\u6d3e\u9063","\u306f\u3051\u3093"],["\u62c5\u4fdd","\u305f\u3093\u307d"],["\u878d\u8cc7","\u3086\u3046\u3057"],["\u7d4c\u6e08","\u3051\u3044\u3056\u3044"],["\u9700\u8981","\u3058\u3085\u3088\u3046"],["\u8cbf\u6613","\u307c\u3046\u3048\u304d"],["\u95a2\u7a0e","\u304b\u3093\u305c\u3044"],["\u6761\u7d04","\u3058\u3087\u3046\u3084\u304f"],["\u5f01\u8b77\u58eb","\u3079\u3093\u3054\u3057"],["\u793a\u5506","\u3057\u3055"],["\u9038\u8131","\u3044\u3064\u3060\u3064"],["\u629c\u7c8b","\u3070\u3063\u3059\u3044"],["\u7db2\u7f85","\u3082\u3046\u3089"],["\u7169\u96d1","\u306f\u3093\u3056\u3064"],["\u7dfb\u5bc6","\u3061\u307f\u3064"],["\u7cbe\u5bc6","\u305b\u3044\u307f\u3064"],["\u7dbf\u5bc6","\u3081\u3093\u307f\u3064"],["\u53b3\u5bc6","\u3052\u3093\u307f\u3064"],["\u6a5f\u5bc6","\u304d\u307f\u3064"],["\u8a55\u5224","\u3072\u3087\u3046\u3070\u3093"],["\u6279\u5224","\u3072\u306f\u3093"],["\u6d17\u5264","\u305b\u3093\u3056\u3044"],["\u53ce\u7d0d","\u3057\u3085\u3046\u306e\u3046"],["\u5ec3\u68c4","\u306f\u3044\u304d"],["\u8cc7\u6e90","\u3057\u3052\u3093"],["\u89e3\u7d04","\u304b\u3044\u3084\u304f"],["\u7d99\u7d9a","\u3051\u3044\u305e\u304f"],["\u5a5a\u59fb","\u3053\u3093\u3044\u3093"],["\u795d\u5100","\u3057\u3085\u3046\u304e"]];
+let pgId=null, pgUntil=0, pgMiss=null, pgCnt=null, pgPaste=null;
+const pgHash=s=>{let h=0; for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%1000003; return h;};
+function pgN(){if(pgCnt===null){try{pgCnt=parseInt(localStorage.getItem(PGKEY),10)||0;}catch(e){pgCnt=0;} if(!(pgCnt>=0&&pgCnt<1e9))pgCnt=0;} return pgCnt;}
+const pgIdx=id=>(pgHash(String(id))+dayNo(today())+pgN())%PGW.length;
+const pgOpen=id=>stampOpen===id||editingParent===id||handoff===id; // a parents' box of this note is on the screen
+const pgOK=id=>!PGATE||(pgId!==null&&pgId===id&&Date.now()<pgUntil);
+const pgLock=id=>PGATE>0&&pgOpen(id)&&!pgOK(id); // its box waits for the answer
+function pgEnd(){pgId=null; pgUntil=0; if(typeof dictTarget==="string"&&dictTarget.indexOf("pc-")===0)stopVoice();} // a comment being spoken stops with the turn
+function pgSweep(){if(pgId!==null&&(Date.now()>=pgUntil||!pgOpen(pgId)))pgEnd(); if(pgMiss!==null&&!pgOpen(pgMiss))pgMiss=null; if(pgPaste!==null&&!pgOpen(pgPaste))pgPaste=null;} // the parents' turn ends when its boxes close
+function pgOnly(id){if(stampOpen!==id)stampOpen=null; if(editingParent!==id)editingParent=null; if(handoff!==id)handoff=null;} // one note at a time
+const pgNorm=v=>String(v==null?"":v).replace(/\s/g,"").replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)); // no spaces, katakana as hiragana
+const pgSame=(v,w,copied)=>{const a=pgNorm(v); return !!a&&!!w&&(a===w[1]||(!copied&&a===w[0]));}; // the reading, or the word itself unless it came from a copy
+function pgSeen(e){const el=e.target; if(!PGATE||!el||typeof el.id!=="string"||el.id.indexOf("pgin-")!==0)return; const id=el.id.slice(5); // pgPaste: the note whose answer had something pasted or dropped in
+  if(e.type==="paste"||e.type==="drop"||/^insertFrom(Paste|Drop|Yank)/.test(e.inputType||""))pgPaste=id; else if(e.type==="input"&&!el.value&&pgPaste===id)pgPaste=null;} // an emptied box starts again
+function pgBox(e,inBox){const id=esc(e.id), i=pgIdx(e.id), w=PGW[i];
+  return `<form class="pgbox" id="pgf-${id}" data-pg="${id}" data-w="${i}" tabindex="-1" autocomplete="off">${inBox?"":`<b>${msi("parent","👪")} ここからは おうちの人の 番だよ</b>`}
+  <p>おうちの人に わたして、 ノートを 見て もらおう!</p>
+  <p class="muted" id="pga-${id}">おうちの人へ:スタンプと コメントは、 ノートを 見た おうちの人が つける ものです。 下の 言葉の 読み方を ひらがなで 入れて ください。</p>
+  <p class="pgword" id="pgw-${id}">${esc(w[0])}</p>
+  <div class="pgrow"><input id="pgin-${id}" type="text" maxlength="24" placeholder="ひらがなで" lang="ja" aria-labelledby="pga-${id} pgw-${id}" enterkeyhint="done" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="ghost" type="submit">OK</button></div>
+  ${pgMiss===e.id?`<p class="pgmsg" id="pgm-${id}" role="alert">読み方が ちがう みたいです。 もう一度、 ひらがなで 入れて ください。</p>`:""}
+  <div class="row"><button class="ghost" type="button" data-pgclose="${id}">とじる</button></div></form>`;}
+function pgTry(id,v,wi){if(!PGATE||!id||!pgOpen(id))return; const w=PGW[wi]||PGW[pgIdx(id)];
+  if(!pgSame(v,w,pgPaste===id)){pgMiss=id; render(); const f=document.getElementById("pgin-"+id); if(f)f.focus(); return;}
+  pgId=id; pgUntil=Date.now()+PGMIN*60000; pgMiss=null; pgPaste=null; pgCnt=pgN()+1; try{localStorage.setItem(PGKEY,String(pgCnt));}catch(e){}
+  render(); const f=document.querySelector("#view .stamp-pick [data-stamp]:not([disabled])")||document.getElementById("pc-"+id); if(f)f.focus();}
 // Stamps on a note, and (for the parents) the row to put them on.
 let stampOpen=null;
 function stampBlock(e,inBox){
   const st=stampsOf(e), full=st.length>=MAXSTAMPS, id=esc(e.id);
   const shown=st.length?`<div class="stamps">${st.map(x=>`<span class="stamp">${STAMP[x][1]} ${STAMP[x][2]}</span>`).join("")}</div>`:"";
+  if(pgLock(e.id))return shown+pgBox(e,inBox); // v26.27: the answer first
   if(stampOpen!==e.id&&!inBox)return `${shown}<div class="row"><button class="ghost mini" id="so-${id}" data-stampopen="${id}" type="button">👏 おうちの人の スタンプ</button></div>`;
   return `${shown}<div class="stamp-pick"><p class="muted">${inBox?"":"おうちの人へ:"}タップで おせます(${MAXSTAMPS}つまで。もう1回 おすと 消せます)</p>
   <div class="chips">${STAMPS.map(([x,ic,t])=>{const on=st.includes(x);return `<button type="button" id="st-${x}" data-stamp="${x}" data-sid="${id}" aria-pressed="${on}"${!on&&full?" disabled":""}>${ic} ${t}</button>`;}).join("")}</div>
   ${inBox?"":`<div class="row"><button class="ghost" id="stClose" data-stampclose type="button">とじる</button></div>`}</div>`;
 }
 async function toggleStamp(nid,x){
+  if(PGATE&&!pgOK(nid)){if(!pgOpen(nid)){stampOpen=nid;pgOnly(nid);}render();return;} // v26.27: no stamp without the parents' answer
   const rec=isMission(nid), e=rec?missions.find(n=>n.id===nid):entries.find(n=>n.id===nid), st=rec?mstore:store; if(!e||!isStamp(x))return; // v14: a record keeps its stamps in its own store
   const cur=stampsOf(e), next=cur.includes(x)?cur.filter(y=>y!==x):cur.concat([x]); if(next.length>MAXSTAMPS)return;
   const patch={stamps:next}; if(!cur.includes(x))patch.stampAt=new Date().toISOString(); // only a new stamp brings the banner on home
@@ -5361,7 +5415,7 @@ function foldHome(){if(missionOpen&&mdraft[missionOpen])return;
     const d=foldBox(id,"",id==="mealCard"?"✓ 食べたよ":id==="prepCard"?"✓ やったよ":id==="bikeCard"?"✓ 行ったよ":id==="otterCard"?"🐟 0ひき":"",[...p.children].slice(1)); if(!d)return; d.classList.add("pf"); const sm=d.querySelector("summary"); sm.insertBefore(h,sm.firstChild); sm.querySelector(".fold-t").remove();});}
 // The newest notes only; もっと 見る shows ten more. A note that is being worked on (a comment, stamps, the question before deleting) is never hidden.
 function foldNotes(){const ns=[...document.querySelectorAll("#view article.note")], old=document.getElementById("notesMore"); if(old)old.remove(); if(!ns.length)return;
-  let lim=NOTES0+notesMore; ns.forEach((n,i)=>{if(i>=lim&&(n.querySelector("textarea,.stamp-pick,[data-delyes]")||n.dataset.id===handoff))lim=i+1;});
+  let lim=NOTES0+notesMore; ns.forEach((n,i)=>{if(i>=lim&&(n.querySelector("textarea,.stamp-pick,.pgbox,[data-delyes]")||n.dataset.id===handoff))lim=i+1;});
   ns.forEach((n,i)=>{n.style.display=i<lim?"":"none";});
   if(ns.length>lim){const b=document.createElement("button"); b.type="button"; b.className="ghost"; b.id="notesMore"; b.textContent=`もっと 見る(あと ${ns.length-lim})`; ns[lim].parentNode.insertBefore(b,ns[lim]);}}
 function foldView(){if(!FOLD)return; if(tab==="write")foldWrite(); else if(tab==="home")foldHome(); else if(tab==="notes")foldNotes();}
@@ -5402,7 +5456,7 @@ function kbFile(){const o={}; [LS,MS].forEach(k=>{if(own(kbRaw,k))o[k]=kbRaw[k];
 function renderView(g){
   g=g||lastG;
   const ae=document.activeElement, active=ae&&ae.id, sg=!active&&ae&&ae.dataset&&ae.dataset.v!==undefined&&ae.parentElement&&ae.parentElement.dataset.seg?[ae.parentElement.dataset.seg,ae.dataset.v]:null;
-  const keep={};document.querySelectorAll('#view [id^="pc-"],#view #s-name,#view #s-num,#view #s-team,#view #bk-code,#view #wx-q,#view #gc-in,#view #mn-in,#view #ot-in,#view #ot-tip').forEach(el=>keep[el.id]=el.value);
+  const keep={};document.querySelectorAll('#view [id^="pgin-"],#view [id^="pc-"],#view #s-name,#view #s-num,#view #s-team,#view #bk-code,#view #wx-q,#view #gc-in,#view #mn-in,#view #ot-in,#view #ot-tip').forEach(el=>keep[el.id]=el.value);
   const mf=document.querySelector("#view #mnForm"), km=mf?mf.dataset.mate:null; // a name being typed belongs to one teammate
   const wait=!loaded()&&(tab==="team"||tab==="notes"||tab==="otter");
   if(BIGP)bigPitch(); // v25.8
@@ -5428,6 +5482,7 @@ function showStatus(){
   const st=$("#status"), t=flashMsg||base; st.hidden=!t; if(st.textContent!==t)st.textContent=t; // the same words are not read out again
 }
 function render(){
+  if(PGATE)pgSweep(); // v26.27
   if(tab!=="match"||live){shopSheet=null;shopTry=null;gearMenu=null;} // the workshop is not on screen, so neither are its sheet and try-on
   checkKept(); checkKeptM(); proTapsGo(); drawnDay=today();
   const g=compute(entries,missions); lastG=g; renderCard(g); showStatus(); renderView(g);
@@ -5436,6 +5491,7 @@ function render(){
 // v14: an app left open draws home again when it is back on a new day, so a card cleared yesterday opens with no message. Only on home
 // with nothing open (a form, the settings, the goal picker, a match, the reward), so nothing he is typing or reading is drawn again.
 function newDay(){if(KEEP&&!document.hidden)autoBak(); if(document.hidden||today()===drawnDay)return; if(tab==="home"&&!missionOpen&&!settingsOpen&&!chalOpen&&!live&&!document.querySelector(".overlay"))render();}
+document.addEventListener("visibilitychange",()=>{if(PGATE&&document.hidden&&pgId!==null){pgEnd();render();}}); // v26.27: the app put away ends the parents' turn
 document.addEventListener("visibilitychange",newDay); window.addEventListener("pageshow",newDay); window.addEventListener("focus",newDay); setInterval(newDay,60000);
 // After every change to the draft: keep a copy in this browser and refresh the XP preview.
 function draftChanged(){if(draft)touchedId=draft.id;keepDraft();const el=$("#xpprev");if(!el||!draft)return;el.innerHTML=`このノートで <b>+${draftXP()} XP</b> と しあいチケット ${draftTk()}まい${showTip()}`;}
@@ -6039,6 +6095,8 @@ async function setMateName(id,v){
 }
 $("#view").addEventListener("toggle",e=>{const d=e.target; if(d&&d.id&&OTOPEN.hasOwnProperty(d.id))OTOPEN[d.id]=d.open;},true); // v26.2 the open parts of the room stay open
 $("#view").addEventListener("submit",e=>{if(e.target.id!=="otTeachForm")return; e.preventDefault(); const el=$("#ot-tip"); otTeach(el?el.value:"");}); // v26.3
+$("#view").addEventListener("submit",e=>{const f=e.target; if(!f||!f.classList||!f.classList.contains("pgbox"))return; e.preventDefault(); const el=f.querySelector("input"); pgTry(f.dataset.pg,el?el.value:"",+f.dataset.w);}); // v26.27
+["paste","drop","beforeinput","input"].forEach(t=>$("#view").addEventListener(t,pgSeen)); // v26.27: an answer put in from a copy
 $("#view").addEventListener("submit",e=>{if(e.target.id!=="otForm")return; e.preventDefault(); const el=$("#ot-in"); otterName(el?el.value:"");}); // v26
 $("#view").addEventListener("submit",e=>{if(e.target.id!=="mnForm")return; e.preventDefault(); const el=$("#mn-in"); setMateName(e.target.dataset.mate,el?el.value:"");});
 // The side row in settings: shown for FW, MF and DF with the places that line has (left and right for a FW or DF, and the middle
@@ -6083,7 +6141,8 @@ $("#view").addEventListener("click",async e=>{
   if(b.dataset.gc!==undefined&&b.closest("#gcPresets")){setChal(b.dataset.gc);return;}
   if(b.id==="gcSave"){const el=$("#gc-in");setChal(el?el.value:"");return;}
   if(b.id==="gcCancel"){chalOpen=false;render();const f=$("#gcEdit");if(f)f.focus();return;}
-  if(b.dataset.stampopen){stampOpen=b.dataset.stampopen;render();const f=document.querySelector(".stamp-pick [data-stamp]:not([disabled])");if(f)f.focus();return;}
+  if(b.dataset.pgclose){const id=b.dataset.pgclose; if(handoff===id)handoff=null; if(stampOpen===id)stampOpen=null; if(editingParent===id)editingParent=null; pgMiss=null; render(); const f=document.getElementById("so-"+id)||document.getElementById("note-"+id); if(f)f.focus(); return;} // v26.27: the words typed in a comment stay
+  if(b.dataset.stampopen){stampOpen=b.dataset.stampopen;if(PGATE)pgOnly(stampOpen);render();const f=document.querySelector(".stamp-pick [data-stamp]:not([disabled])")||document.querySelector("#view .pgbox");if(f)f.focus();return;}
   if(b.dataset.stampclose!==undefined){const id=stampOpen;stampOpen=null;render();const f=document.getElementById("so-"+id);if(f)f.focus();return;}
   if(b.dataset.stamp){toggleStamp(b.dataset.sid,b.dataset.stamp);return;}
   if(b.dataset.calm){const kb=document.activeElement===b&&b.id;calM=b.dataset.calm;render();const f=kb&&document.getElementById(kb);
@@ -6275,11 +6334,13 @@ $("#view").addEventListener("click",async e=>{
   if(b.dataset.pstart!==undefined){const pid=b.dataset.pid, t=document.getElementById("pc-"+pid), add=PSTARTS[+b.dataset.pstart]; // v15
     if(t&&add){const cur=t.value.replace(/\s+$/,""), v=cur?cur+" "+add:add; if(v.length<=300){t.value=v;pcText[pid]=v;} else flash("もう 入りません(300字まで)。");
     } return;}
-  if(b.dataset.pc){editingParent=b.dataset.pc;render();const t=$("#pc-"+editingParent);if(t)t.focus();return;}
+  if(b.dataset.pc){editingParent=b.dataset.pc;if(PGATE)pgOnly(editingParent);render();const t=$("#pc-"+editingParent)||$("#view .pgbox");if(t)t.focus();return;}
   if(b.dataset.pccancel!==undefined){const id=b.dataset.pccancel||editingParent; if(dictTarget==="pc-"+id)stopVoice();
     if(handoff&&handoff===id){handoff=null;stampOpen=null;editingParent=null;render();const f=document.getElementById("so-"+id);if(f)f.focus();return;} // とじる ends the parents' turn; the words typed stay
     delete pcText[id];editingParent=null;render();const f=document.querySelector(`[data-pc="${id}"]`)||document.getElementById("note-"+id);if(f)f.focus();return;}
-  if(b.dataset.pcsave){if(pcBusy)return;const id=b.dataset.pcsave;pcBusy=id;b.disabled=true;b.textContent="ほぞん中…";
+  if(b.dataset.pcsave){if(pcBusy)return;const id=b.dataset.pcsave;
+    if(PGATE&&!pgOK(id)){const t0=$("#pc-"+id); if(t0)pcText[id]=t0.value; if(!pgOpen(id)){editingParent=id;pgOnly(id);} render(); const f0=$("#view .pgbox"); if(f0)f0.focus(); return;} // v26.27: the minutes are over; the words stay
+    pcBusy=id;b.disabled=true;b.textContent="ほぞん中…";
     try{await stopVoice();const pcEl=$("#pc-"+id);if(!pcEl)return;const v=pcEl.value.trim();const was=(isMission(id)?missions:entries).find(x=>x.id===id), oldP=was?was.parent:"", oldS=was&&was.shownAt||"", isNote=!isMission(id);
       await (isMission(id)?mstore:store).update(id,Object.assign({parent:v,parentAt:v?new Date().toISOString():""},isNote&&was&&(v||showSeen(was))?showMark(was):null));pcBusy=null;delete pcText[id];editingParent=null;if(handoff===id){handoff=null;stampOpen=null;}render();if(v){const back=a=>a.map(x=>x.id===id?Object.assign({},x,{parent:oldP},isNote?{shownAt:oldS}:null):x), before=compute(back(entries),back(missions)), gn=parGain(before,lastG,id), tkUp=isNote&&tickets(lastG)>tickets(before); // v25.5 tkUp: the comment was the family's first look at the note
         if(gn.sum>0)celebrate(before,gn,lastG,tkUp,null,{par:gn.par}); else flash(tkUp?"コメントを ほぞんしたよ。 "+SHOWMSG:"コメントを ほぞんしたよ。");}}
