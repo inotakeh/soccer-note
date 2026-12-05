@@ -2012,7 +2012,7 @@ const playFlip=t=>{const fx=p=>[100-p[0],p[1]], fk={L:"R",C:"C",R:"L"}; return {
 // KUBI: KBMS the time before the pass [first, less for every right turn after a look (game.kb), the shortest], KBSEE how long one look
 // shows that side, KBTURN the time to turn once the ball is there, KBFOG the fog's bottom (behind him), KBEND where a turn takes him.
 const TORI=1, KUBI=1, TRSTEAL=[900,1700], TRRUN=4200, TRMS=[1500,2800], TRMIN=150;
-const DRAUTO=[3500,4500]; // v25.7.1: how long the result of とりかえす / 首ふり stays before the match goes on by itself (0: a button)
+const DRAUTO=[3500,4500]; const HDAUTO=4500; // v26.29: how long the result of しかける? パス? stays before the chance comes up by itself (as 首ふり; 0: the 「チャンスへ!」 button) // v25.7.1: how long the result of とりかえす / 首ふり stays before the match goes on by itself (0: a button)
 const TRDIR=1; // v25.7.4: 「↑ せめる 方向」 in とりかえす (we attack up in every picture; 0: v25.7.1)
 const NEXTGO=1; // v25.8: after a match with a scene he played, 「次の 練習で やってみる?」 once a day while no goal is set (0: none, the page of stage 53)
 const BIGP=1, BIGMQ="(min-width:700px) and (min-height:1000px) and (orientation:portrait)", BIGWZ=270; // v25.8: an iPad held upright: while a scene is on, the player card is folded away and the pitch is bigger (0: as before, the page of stage 54)
@@ -5817,7 +5817,8 @@ function hdOver(L,H,k){if(live!==L||L.hd!==H||H.ph!=="think")return; clearInterv
   H.msg=H.res==="late"?HDMSG.late:H.res==="ok"?HDMSG.ok[k]:k==="pass"?(sc.ans==="pass"?HDMSG.mark:HDMSG.ng.pass):sc.ans==="drib"?HDMSG.sideNg:HDMSG.ng[hdKind(sc)==="cover"?"drib":hdKind(sc)];
   if(NEXTGO)(L.did=L.did||[]).push(["hd",H.res,sc.ans]); // v25.8
   const got=H.res==="ok"&&playGot(H,"hd"); say(H.msg+" "+hdWhy(sc)+(got?" "+H.bonus:""));
-  if(tab==="match"){renderView(); const f=document.getElementById("hdNext"); if(f){try{f.focus({preventScroll:true});}catch(e){f.focus();}}}} // the pick he pressed is gone: the next button has the focus
+  if(HDAUTO){clearTimeout(L.ptimer); L.ptimer=setTimeout(()=>{if(live===L&&L.hd===H&&H.ph==="show")hdTap("next");},HDAUTO);} // v26.29
+  if(tab==="match"){renderView(); const f=document.getElementById(HDAUTO?"hdMsg":"hdNext"); if(f){try{f.focus({preventScroll:true});}catch(e){f.focus();}}}} // the pick he pressed is gone: the next button has the focus
 // where everybody ends after his pick: {h, d (the other team), ball, out (beaten), fx: where the ball was lost}
 function hdAfter(H){const sc=H.sc, F=PLAYFEET, step=(p,q,l)=>{const dx=q[0]-p[0], dy=q[1]-p[1], n=Math.hypot(dx,dy)||1; return [Math.round(p[0]+dx*(n-l)/n),Math.round(p[1]+dy*(n-l)/n)];};
   const o={h:sc.h,d:sc.d.slice(),ball:[sc.h[0],sc.h[1]+F],out:[],fx:null};
@@ -5856,8 +5857,9 @@ function hdHTML(L){const H=L.hd, sc=H.sc, who=H.who, ph=H.ph, own=sc.zone==="own
   return `<div class="pitchbox hdbox" id="hdBox"><p class="ptitle"><b>${HDMSG.title}</b><span>${HDMSG.sub}</span></p>
     <div class="ppitch hdp${own?" own":""}" id="hdPitch"><svg class="plines" viewBox="0 0 100 115" preserveAspectRatio="none" aria-hidden="true">${ph==="ready"?"":lines}</svg>${pitch}</div>
     ${time}${HDPICK&&HDDIR?"":HDPICK?`<div class="hdpick one"><button type="button" class="hdb drib${H.pick==="drib"?" on":""}" id="hdDrib" data-hd="drib"${think?"":" disabled"}>${HDMSG.drib1}<small>${HDMSG.dribS1}</small></button></div>`:`<div class="hdpick">${pick("drib")}${pick("pass")}</div>`}
-    <p class="pmsg" id="hdMsg">${esc(H.msg||HDMSG.go)}</p>${H.bonus?`<p class="pbonus" id="hdBonus">${esc(H.bonus)}</p>`:""}${chk}
-    ${ph==="show"?`<button type="button" class="primary" id="hdNext" data-hd="next">${HDMSG.next}</button>`:`<p class="plhint">${HDPICK?(HDDIR?HDMSG.help2:HDMSG.help1):HDMSG.help}</p>`}
+    <p class="pmsg" id="hdMsg" tabindex="-1">${esc(H.msg||HDMSG.go)}</p>${H.bonus?`<p class="pbonus" id="hdBonus">${esc(H.bonus)}</p>`:""}${chk}
+    ${ph==="show"&&HDAUTO?`<div class="hdtime on drauto" id="hdAuto"><i style="animation-duration:${HDAUTO}ms;animation-delay:-${clamp(Date.now()-H.t1,0,HDAUTO)}ms" aria-hidden="true"></i><b>${KBMSG.go}</b></div>`
+     :ph==="show"?`<button type="button" class="primary" id="hdNext" data-hd="next">${HDMSG.next}</button>`:`<p class="plhint">${HDPICK?(HDDIR?HDMSG.help2:HDMSG.help1):HDMSG.help}</p>`}
     </div>`;}
 
 // v25.7 live.dr = {k: "tr" | "kb", sc, who, ph, t0 (スタート), msg, bonus, badge, res, t1 (the end), sy}. tr: ph "ready" | "run" (he
