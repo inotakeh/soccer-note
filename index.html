@@ -717,7 +717,10 @@ button.pt{min-width:48px;min-height:48px;justify-content:center;cursor:pointer;z
   .pmv{animation:pmv .45s ease-out}@keyframes pmv{from{left:var(--fx);top:var(--fy)}} /* v21: from where it stood (--fx, --fy) to where it stands */
   .pt.mine{transition:left .5s ease-out,top .5s ease-out} /* v21: the dribbler runs with the ball */
   .pfx.flip{animation-name:pfxm}@keyframes pfxm{from{transform:translate(-50%,-50%) scale(-.4,.4);opacity:.3}}
-  .pfx.old{animation:none}}
+  .pfx.old{animation:none}
+  .pt.opp.gk{transition:left .5s ease-out}.pt.opp.gk.gkmv{animation:gkmv .45s ease-out}@keyframes gkmv{from{left:var(--gx)}} /* v26.30: the keeper goes with the ball */
+  .pt.opp.gk .ava,.pkkeeper .ava{animation:gksw 1.4s ease-in-out infinite alternate}@keyframes gksw{from{transform:translateX(-3px)}to{transform:translateX(3px)}}
+  .pt.opp.gk.dvl .ava{animation:none;transform:rotate(-30deg)}.pt.opp.gk.dvr .ava{animation:none;transform:rotate(30deg)}}
 /* v25.5: the dribble's dust while he runs: it grows pale and is gone (without motion it stands there for that time, then goes) */
 .pfx.run{animation:none}
 @media (prefers-reduced-motion:no-preference){.pfx.run{animation:pfxrun .5s ease-out forwards}@keyframes pfxrun{from{transform:translate(-50%,-50%) scale(.6);opacity:.95}to{transform:translate(-50%,-50%) scale(1.3);opacity:0}}
@@ -5634,6 +5637,8 @@ function playTap(t,to){const L=live, S=L&&!L.done?L.scene:null; if(!S||S.busy||S
   S.busy=true; S.fx=null; const ofx=document.getElementById("pfx"); if(ofx)ofx.remove();
   const ball=document.getElementById("pball"); if(ball){if(t==="shot"){ball.classList.add("fly"); ball.style.transform=`rotate(${Math.round(Math.atan2(end[1]-at[1]-PLAYFEET,end[0]-at[0])*180/Math.PI)}deg)`;} // one unit is as long both ways, so this is the way it flies
     ball.style.left=end[0]+"%"; ball.style.top=(end[1]/1.15).toFixed(2)+"%";}
+  const gk=document.getElementById("pgk"); if(gk&&GKMOVE){const gfx=fxk==="goal"||fxk==="save"?{k:fxk,at:end}:null, gx=gkAt(PKX[sc.k],t==="shot"?end:[end[0],end[1]+PLAYFEET],gfx); // v26.30
+    gk.classList.remove("gkmv"); gk.style.left=gx+"%"; S.gkx=gx; if(gfx&&gfx.k==="goal"&&end[0]!==gx)gk.classList.add(end[0]<gx?"dvl":"dvr");}
   if(t==="drib"&&r.ok){const me=document.querySelector("#pitch .pt.mine.has"); if(me){me.style.left=sc.s[0]+"%"; me.style.top=(sc.s[1]/1.15).toFixed(2)+"%";}
     if(DRIBDUST){const pi=document.getElementById("pitch"); if(pi)pi.insertAdjacentHTML("beforeend",`<i class="pfx pfx-dribble mx mx-fx_dribble run${sc.s[0]<at[0]?" flip":""}" id="pfx" style="left:${at[0]}%;top:${((at[1]+PLAYFEET)/1.15).toFixed(2)}%" aria-hidden="true"></i>`);}} // v25.5: the redraw when he is there removes it
   document.querySelectorAll("#pitchBox button,#skipLive").forEach(x=>{x.disabled=true;});
@@ -5674,7 +5679,7 @@ function spaceGo(kb){const L=live, S=L&&!L.done?L.scene:null; if(!S||!S.sp||S.sp
   if(wz){S.wzUsed++; S.wz="";} else if(S.wz&&WZ[S.wz]&&WZ[S.wz][1]==="drib")S.wz=""; // as with a pass: a ドリブル わざ chosen is gone with the first move
   const cn=sc.who[st.car].n, rn=sc.who[r.k].n, at=st.pos[st.car], end=r.ok||r.why==="far"?p:spaceCut(st,at,p), fxk=r.ok||r.why==="far"?"":"block";
   S.busy=true; S.fx=null; const ofx=document.getElementById("pfx"); if(ofx)ofx.remove();
-  const ball=document.getElementById("pball"); if(ball){ball.style.left=end[0]+"%"; ball.style.top=(end[1]/1.15).toFixed(2)+"%";}
+  const ball=document.getElementById("pball"); if(ball){ball.style.left=end[0]+"%"; ball.style.top=(end[1]/1.15).toFixed(2)+"%";} gkTo(S,end);
   if(r.ok){const me=document.getElementById("pp-"+r.k), sg=document.getElementById("psp"); if(me){me.style.left=p[0]+"%"; me.style.top=(p[1]/1.15).toFixed(2)+"%";} if(sg)sg.classList.add("go");} // he runs onto the ball (.pt.mine has the transition)
   document.querySelectorAll("#pitchBox button,#skipLive").forEach(x=>{x.disabled=true;});
   clearTimeout(L.ptimer); L.ptimer=setTimeout(()=>{if(live!==L||L.scene!==S||L.done)return; S.busy=false;
@@ -5701,7 +5706,7 @@ function playGot(S,k){const L=live; if(!L||L.done||!L.ctx||!PLAYBONUS[k])return;
 function playDash(L,S,o,end){const at=[clamp(Math.round(end[0]+(end[0]<50?7:-7)),8,92),clamp(Math.round(end[1]+9),14,104)];
   S.lost=true; S.dash={at,o,res:"",t0:Date.now()}; S.msg=o.head+" "+DASHMSG.go; say(S.msg);
   if(tab==="match"){renderView(); const f=document.getElementById("pdash"); if(f){try{f.focus({preventScroll:true});}catch(e){f.focus();}}} // Enter or Space wins the ball too
-  setTimeout(()=>{const b=document.getElementById("pball"); if(b&&live===L&&L.scene===S&&S.dash){b.classList.remove("fly"); b.style.transform=""; b.style.left=at[0]+"%"; b.style.top=(at[1]/1.15).toFixed(2)+"%";}},30); S.ball=at;
+  setTimeout(()=>{const b=document.getElementById("pball"); if(b&&live===L&&L.scene===S&&S.dash){b.classList.remove("fly"); b.style.transform=""; b.style.left=at[0]+"%"; b.style.top=(at[1]/1.15).toFixed(2)+"%"; gkTo(S,at);}},30); S.ball=at;
   clearTimeout(L.ptimer); L.ptimer=setTimeout(()=>dashEnd(L,S,false),DASHMS);}
 function playDashTap(kb){const L=live, S=L&&!L.done?L.scene:null; if(!S||!S.dash||S.dash.res)return; clearTimeout(L.ptimer); S.dash.kb=!!kb; dashEnd(L,S,true);}
 const pitchFocus=()=>{const f=tab==="match"&&document.getElementById("pitch"); if(f){f.tabIndex=-1; try{f.focus({preventScroll:true});}catch(e){f.focus();}}}; // the pitch itself: the next Tab is its first button (tabindex only here: with it in the page a finger's tap would give the pitch the focus, and a redraw would pull the page to it)
@@ -5724,7 +5729,7 @@ function recvTap(p,exact){const L=live, S=L&&!L.done?L.scene:null, rv=S&&S.rv; i
     if(k!=="ok"){rv.n++; rv.busy=false; rv.mk={at:to,ok:false}; S.msg=RVMSG[k]+(rv.n>=RECVHINT?" "+RVMSG.hint:""); say(S.msg); if(tab==="match")renderView(); return;}
     const pl=recvPlan(sc,to,rv.P), first=!rv.n&&!exact; rv.mk={at:to,ok:true}; if(pl.h[0]!==to[0]||pl.h[1]!==to[1]){rv.fr=to; rv.at=pl.h;} // the pass comes a little into space: he steps to it
     S.msg=RVMSG.come; say(S.msg); if(tab==="match")renderView(); rv.fr=null;
-    setTimeout(()=>{const b=document.getElementById("pball"); if(b&&S.rv===rv){b.style.left=pl.h[0]+"%"; b.style.top=((pl.h[1]+PLAYFEET)/1.15).toFixed(2)+"%";}},30);
+    setTimeout(()=>{const b=document.getElementById("pball"); if(b&&S.rv===rv){b.style.left=pl.h[0]+"%"; b.style.top=((pl.h[1]+PLAYFEET)/1.15).toFixed(2)+"%"; gkTo(S,[pl.h[0],pl.h[1]+PLAYFEET]);}},30);
     L.ptimer=setTimeout(()=>{if(live!==L||L.scene!==S||L.done||S.rv!==rv)return; Object.assign(sc,pl); S.rv=null; S.rvP=rv.P; S.st=playStart(sc); holdUntil=Date.now()+300; // the buttons of the chance come up under his finger: a tap on the pitch still on its way is not one of them
       const got=first&&playGot(S,"pr"); S.msg=RVMSG.ok+(first?" "+RVMSG.first:"")+" "+RVMSG.next; say(S.msg+(got?" "+S.bonus:"")); if(tab==="match")renderView();},650);},550);}
 // how a play ended: the line for the match and the words for him
@@ -5752,6 +5757,16 @@ function playEnd(){const L=live, S=L&&!L.done?L.scene:null; if(!S)return; clearT
 // the grass and the small picture that shows where a play ended (S.fx = {k: goal | save | block | dribble, at: the spot, m: mirrored}).
 const MXOPP=["a","b","c","d"], OPPFIG=(k,r)=>`<span class="ava"><i class="mx mx-opp_${k}${r?"r":""}" aria-hidden="true"></i></span>`;
 const oppRed=L=>!!(L&&L.ctx&&(L.ctx.ex||(L.ctx.cupI>=REDEYE&&!(CUPS[L.ctx.cupI]||{}).fair))); // v24 赤い 目
+const GKMOVE=1, GKLEAN=.3, GKMAX=7, GKDIVE=.5, GKDIVEMAX=12; // v26.30 the keeper moves (0: he stands in the middle of his part)
+function gkAt(base,b,fx){if(!GKMOVE||!b)return base; const bx=b[0];
+  if(fx&&fx.k==="goal")return Math.round(base+clamp((bx-base)*GKDIVE,-GKDIVEMAX,GKDIVEMAX)); // he dives and does not reach it
+  if(fx&&fx.k==="save")return Math.round(clamp(bx,base-GKMAX,base+GKMAX)); // he holds it
+  return Math.round(base+clamp((bx-50)*GKLEAN,-GKMAX,GKMAX));}
+// the keeper's span: o holds the x he was last drawn at (gkx), so that a redraw slides him from there once
+function gkHTML(L,o,x,fx){const was=o.gkx; o.gkx=x; const dv=GKMOVE&&fx&&fx.k==="goal"&&fx.at[0]!==x?(fx.at[0]<x?" dvl":" dvr"):"";
+  return `<span class="pt opp gk${GKMOVE&&typeof was==="number"&&was!==x?" gkmv":""}${dv}" id="pgk" style="left:${x}%${GKMOVE&&typeof was==="number"&&was!==x?`;--gx:${was}%`:""}">${OPPFIG("gk",oppRed(L))}<span class="pn">キーパー</span></span>`;}
+function gkTo(S,b){const g=document.getElementById("pgk"), L=live; if(!g||!GKMOVE||!L||L.scene!==S)return; const x=gkAt(PKX[L.res.ev[S.ei].play.k],b,null);
+  g.classList.remove("gkmv","dvl","dvr"); g.style.left=x+"%"; S.gkx=x;}
 const MXICON=k=>`<i class="mx mx-fx_${k} pico" aria-hidden="true"></i>`;
 function pitchHTML(L){const S=L.scene, sc=L.res.ev[S.ei].play, st=S.st, at=st.pos[st.car], ops=S.over||S.busy||S.lost||S.rv?[]:playOptions(sc,st), rv=S.rv;
   const xy=p=>`left:${p[0]}%;top:${(p[1]/1.15).toFixed(2)}%`;
@@ -5764,7 +5779,7 @@ function pitchHTML(L){const S=L.scene, sc=L.res.ev[S.ei].play, st=S.st, at=st.po
       :`<span class="pt mine${st.car===k?" has":""}${mc(st.pos[k],mv&&mv.pos[k])}" style="${xy(st.pos[k])}${from(st.pos[k],mv&&mv.pos[k])}">${inner}</span>`;}).join("");
   const out=st.out||[]; // v21: beaten by a dribble with a わざ: no red circles, the face is pale
   const rings=st.d.map((p,i)=>{if(out.indexOf(i)>=0)return ""; const f=from(p,mv&&mv.d[i]), c=mc(p,mv&&mv.d[i]); return `<i class="reach${c}" style="${xy(p)}${f}"></i><i class="reach in${c}" style="${xy(p)}${f}"></i>`;}).join("");
-  const opp=st.d.map((p,i)=>`<span class="pt opp${out.indexOf(i)>=0?" out":""}${mc(p,mv&&mv.d[i])}" style="${xy(p)}${from(p,mv&&mv.d[i])}">${OPPFIG(MXOPP[i%MXOPP.length],oppRed(L))}</span>`).join("")+`<span class="pt opp gk" style="left:${PKX[sc.k]}%">${OPPFIG("gk",oppRed(L))}<span class="pn">キーパー</span></span>`;
+  const opp=st.d.map((p,i)=>`<span class="pt opp${out.indexOf(i)>=0?" out":""}${mc(p,mv&&mv.d[i])}" style="${xy(p)}${from(p,mv&&mv.d[i])}">${OPPFIG(MXOPP[i%MXOPP.length],oppRed(L))}</span>`).join("")+gkHTML(L,S,gkAt(PKX[sc.k],rv?[rv.P[0],rv.P[1]+PLAYFEET]:S.ball||[at[0],at[1]+PLAYFEET],S.fx),S.fx);
   const fx=S.fx?`<i class="pfx pfx-${S.fx.k} mx mx-fx_${S.fx.k}${S.fx.m?" flip":""}${S.fx.old?" old":""}" id="pfx" style="${xy(S.fx.at)}" aria-hidden="true"></i>`:""; if(S.fx)S.fx.old=true;
   const zones=["L","C","R"].map(z=>`<button type="button" class="pz" id="pz-${z}" data-pz="${z}"${ops.length?"":" disabled"} aria-label="ゴールの ${PZN[z]}へ シュート">${PZN[z]}</button>`).join("");
   const dr=ops.some(o=>o.t==="drib")?`<button type="button" class="pd" id="pd-s" data-pd="s" style="${xy(sc.s)}" aria-label="空いた ところへ ドリブル">ドリブル</button>`:"";
@@ -5842,7 +5857,7 @@ function hdHTML(L){const H=L.hd, sc=H.sc, who=H.who, ph=H.ph, own=sc.zone==="own
   if(ph==="ready")pitch=`<div class="hdready" id="hdReady"><p><b>${HDMSG.ready}</b></p><ol>${HDMSG.look.map(t=>`<li>${t}</li>`).join("")}</ol><button type="button" class="primary" id="hdStart" data-hd="start">${HDMSG.start}</button></div>`;
   else{const rings=sc.d.map((p,i)=>A.out.indexOf(i)>=0?"":`<i class="reach${mv(A.d[i],p)}"></i><i class="reach in${mv(A.d[i],p)}"></i>`).join("");
     const opp=sc.d.map((p,i)=>`<span class="pt opp${A.out.indexOf(i)>=0?" out":""}${mv(A.d[i],p)}">${OPPFIG(MXOPP[i%MXOPP.length],oppRed(L))}</span>`).join("")
-      +(own?"":`<span class="pt opp gk" style="left:50%">${OPPFIG("gk",oppRed(L))}<span class="pn">キーパー</span></span>`);
+      +(own?"":gkHTML(L,H,gkAt(50,A.ball,null),null));
     const goal=own?`<div class="pgoal hdg own" aria-hidden="true"></div><i class="hdzone mg">${HDMSG.mygoal}</i><i class="hdzone up">↑ ${HDMSG.up}</i>`:`<div class="pgoal hdg" aria-hidden="true"></div>`;
     const ball0=[sc.h[0],sc.h[1]+PLAYFEET], fx=A.fx?`<i class="pfx pfx-block mx mx-fx_block" style="${xy(A.fx)}" aria-hidden="true"></i>`:"";
     const bdAge=H.badge?Date.now()-H.badge.at:0, bdx=H.badge&&bdAge>=0&&bdAge<PBADGEMS?`<i class="pbadge" style="animation-delay:-${bdAge}ms" aria-hidden="true">${esc(H.badge.t)}</i>`:"";
