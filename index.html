@@ -1004,6 +1004,7 @@ function bikePass(b){const n=BIKE?bikeRides(b):0, g=bikeGain(n); return {n,days:
 // v26 カワウソ: profile.otter {name, born, fed {"YYYY-MM-DD": n}}. Fish: OTSTART, and one for each note or mission record saved from born on
 // (OTDAY a day at most, by the day it was saved). What it has eaten (the sum of fed) picks its stage. Counted every time; only the feeding is saved.
 const PGATE=1, PGMIN=10, OTDROOM=1; // v26.27 大人クイズ before the family's stamps and comments (0: anyone presses them, v26.26), the minutes one answer holds; the diary in the otter's room (0: in the week only)
+const OTASKUP=1; // v26.32 the otter asks him to teach it in its room only (no home card), the question card right under the feed buttons (0: as v26.31)
 const OTNEAR=1; // v26.28 the feed buttons right under the room, and the room scrolled into view when he feeds it (0: as v26.27)
 const OTDIARY=1; // v26.26 the long diary of the week (0: the 4 sentences of v26.2)
 // v26.25 すっきり: hidden on screen (1) or shown (0). Nothing saved is dropped and nothing he got goes down.
@@ -3378,6 +3379,7 @@ function otterCard(g){if(!OTTER||!loaded()||!profReady||(!profile.name&&!g.es.le
   ${o.st>=4?`<button type="button" class="otpic otfr" id="otFriend" aria-label="友だちの ${esc(fname)}を なでる">${otterSVG(otFrJoy?"happy":otEat?"eat":mood==="hungry"?"sleepy":"idle","",otLook(o,true))}</button>`:""}
   <p class="otbub" id="otBub">${esc(line)}</p>${decos?`<div class="otdecos">${decos}</div>`:""}${OTFAM?otFamRow(o):""}</div>
   ${OTNEAR?otFeedRow(o,g,asa):""}
+  ${OTASKUP&&OTGROW&&OTASK?otAskBox(o):""}
   ${otGenkiBox(o,gk)}<p class="otstat"><b>${esc(o.name)}</b> (${o.st>=4?otIco("medal"):""}${stn}) ・ 食べた ${OTFOOD?"エサ":"魚"}: <b>${o.fed}</b>ひき${o.st>=4?` ・ 友だち: <b>${esc(fname)}</b>`:""}</p>
   <div class="otbar" aria-hidden="true"><i style="width:${pct}%"></i></div>
   <p class="muted" id="otNext">${nx?`次の すがた(${nx[1]})まで あと ${o.next}ひき`:"一番 大きく なったよ! これからも 魚を あげてね。"}${nextD?` ・ 次の もようがえ(${nextD[1]})まで あと ${nextD[2]-o.fed}ひき`:""}</p>
@@ -3386,7 +3388,7 @@ function otterCard(g){if(!OTTER||!loaded()||!profReady||(!profile.name&&!g.es.le
   ${OTNEAR?"":otFeedRow(o,g,asa)}
   <p class="muted" id="otHow">${OTICO&&OTART?otIco("fish"):"🐟"} ノートを 書くと 1ぴき、ミッションを すると 1ぴき もらえるよ(${OTASA?"朝ごはんも 入れて ":""}1日 ${OTDAY}びき まで)。${OTFOOD?" たくさん 食べると、 あげられる エサの しゅるいが ふえるよ。":""}${OTASA?(OTSET?" 夕方 5時から 夜までに、明日の 朝ごはんを セット できるよ(次の 日に アプリを 開くと 食べた ことに なるよ)。":" 朝 5時から 11時までは、朝ごはんを 1ぴき あげられるよ。"):""}</p>
   ${otDiaryRoom(g)}
-  ${OTGROW?otPlanBox(o,g)+(OTASK?otAskBox(o):otTeachBox(o)):""}
+  ${OTGROW?otPlanBox(o,g)+(OTASK?(OTASKUP?"":otAskBox(o)):otTeachBox(o)):""}
   <details class="otd" id="otBook"${OTOPEN.otBook?" open":""}><summary>${OTICO2&&OTICO?otImg("book"):OTICO?"📓":"📖"} カワウソ まめちしき (${nf} / ${OTFACTS.length})</summary>
   <ol class="otfacts">${OTFACTS.map((f,i)=>i<nf?`<li>${f}</li>`:`<li class="lock">??? (魚 ${i*OTFACTN}ひきで 読める)</li>`).join("")}</ol>${nextF>0?`<p class="muted">次の まめちしきまで あと ${nextF}ひき</p>`:""}</details>
   ${otFoodBook(o)}
@@ -3876,7 +3878,7 @@ function otAsaCard(g){if(!(OTASA&&OTTER&&OTTAB)||!loaded()||!profReady)return ""
   if(!o||!otAsaCan(o,g.es,g.ms))return "";
   return `<section class="panel otbeg" id="otAsaHome"><p class="otbeg-t">${OTICO&&OTART?otHead()+" ":"🦦 "}<b>${esc(o.name)}</b>: おはよう! おなか すいたなあ。 朝ごはん ちょうだい!</p>
   <div class="row"><button type="button" class="primary" id="otGoAsa">☀️ 朝ごはんを あげに 行く</button></div></section>`;} // v26.14
-function otBegCard(g){if(!(OTBEG&&OTASK&&OTGROW&&OTTER&&OTTAB)||!loaded()||!profReady)return ""; const o=otterPass(profile,g.es,g.ms); if(!o||otTaughtToday(o))return "";
+function otBegCard(g){if(OTASKUP||!(OTBEG&&OTASK&&OTGROW&&OTTER&&OTTAB)||!loaded()||!profReady)return ""; const o=otterPass(profile,g.es,g.ms); if(!o||otTaughtToday(o))return "";
   const q=OTQ[otQNow(o)];
   return `<section class="panel otbeg" id="otBeg"><p class="otbeg-t">${OTICO&&OTART?otHead()+" ":"🦦 "}<b>${esc(o.name)}</b>: ${otGenki(o).s==="lonely"?"さいきん サッカーの 話が 聞けなくて さみしいなあ…":"ねえねえ、"} サッカーの こと 教えて!<br>${OTMORE?otQLead(otQNow(o)):""}「${esc(q[0])}」 動画で 調べて 教えて くれる?</p>
   <div class="row">${otQLink(q[1])}<button type="button" class="ghost" id="otGoTeach">教えに 行く</button></div></section>`;}
