@@ -821,7 +821,8 @@ button.pt{min-width:48px;min-height:48px;justify-content:center;cursor:pointer;z
 .cstamp{display:inline-block;margin-left:4px;padding:0 8px;border-radius:999px;background:rgba(240,140,0,.15);color:#d9480f;font-weight:700;font-size:.85em;white-space:nowrap}
 .parban{display:flex;flex-direction:column;gap:2px;border-radius:14px;padding:8px 12px;background:var(--msn-soft);border:2px solid var(--msn)} .parban b{color:var(--msn)}
 .parban,.msc .vpar{word-break:keep-all;overflow-wrap:break-word;overflow-wrap:anywhere;line-break:strict}
-.otimg{width:1.3em;height:1.3em;object-fit:contain;image-rendering:auto;display:inline-block;vertical-align:-.28em;margin-right:.15em}img.othead{width:1.5em;height:1.5em;vertical-align:-.35em;image-rendering:auto}nav img.othead.ottab{width:26px;height:26px;margin:0}.otter .otquiz{border:2px solid var(--accent,#2f7bff);border-radius:12px;padding:8px 12px;margin:8px 0 0}.otter .otquiz p{margin:4px 0}.otter .otquiz-h{font-weight:700}.otter .otquiz-t{font-size:1.02rem;overflow-wrap:anywhere}.otter .otquiz-m{font-weight:700}.otter .otquiz-c{display:grid;gap:6px;margin:6px 0}.otter .otquiz-c button{text-align:left;white-space:normal}.otq-lead{font-size:.9em;color:var(--muted)}.otter .otgenki{margin:6px 0 2px;font-size:.95rem}.otter .otgenki-full b{color:var(--good)}.otter .otgenki-lonely b{color:var(--muted)}.otter .otpic .otgk{display:block;max-width:112px;height:auto;image-rendering:auto;pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.otter .otpic .otgkd{position:relative;display:block}.otter .otgkd .f0,.otter .otgkd .f1{position:absolute;left:0;bottom:0;opacity:0}@media (prefers-reduced-motion:no-preference){.otter .otgkd .f0{animation:otgk0 1.3s steps(1,end) 1 both}.otter .otgkd .f1{animation:otgk1 1.3s steps(1,end) 1 both}.otter .otgkd .f2{animation:otgk2 1.3s steps(1,end) 1 both}@keyframes otgk0{0%{opacity:1}25%{opacity:0}50%{opacity:1}75%,100%{opacity:0}}@keyframes otgk1{0%{opacity:0}25%{opacity:1}50%,100%{opacity:0}}@keyframes otgk2{0%{opacity:0}75%,100%{opacity:1}}}</style>
+.otimg{width:1.3em;height:1.3em;object-fit:contain;image-rendering:auto;display:inline-block;vertical-align:-.28em;margin-right:.15em}img.othead{width:1.5em;height:1.5em;vertical-align:-.35em;image-rendering:auto}nav img.othead.ottab{width:26px;height:26px;margin:0}.otter .otquiz{border:2px solid var(--accent,#2f7bff);border-radius:12px;padding:8px 12px;margin:8px 0 0}.otter .otquiz p{margin:4px 0}.otter .otquiz-h{font-weight:700}.otter .otquiz-t{font-size:1.02rem;overflow-wrap:anywhere}.otter .otquiz-m{font-weight:700}.otter .otquiz-c{display:grid;gap:6px;margin:6px 0}.otter .otquiz-c button{text-align:left;white-space:normal}.otq-lead{font-size:.9em;color:var(--muted)}.otter .otgenki{margin:6px 0 2px;font-size:.95rem}.otter .otgenki-full b{color:var(--good)}.otter .otgenki-lonely b{color:var(--muted)}.otter .otpic .otgk{display:block;max-width:112px;height:auto;image-rendering:auto;pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.otter .otpic .otgkd{position:relative;display:block}.otter .otgkd .f0,.otter .otgkd .f1{position:absolute;left:0;bottom:0;opacity:0}@media (prefers-reduced-motion:no-preference){.otter .otgkd .f0{animation:otgk0 1.3s steps(1,end) 1 both}.otter .otgkd .f1{animation:otgk1 1.3s steps(1,end) 1 both}.otter .otgkd .f2{animation:otgk2 1.3s steps(1,end) 1 both}@keyframes otgk0{0%{opacity:1}25%{opacity:0}50%{opacity:1}75%,100%{opacity:0}}@keyframes otgk1{0%{opacity:0}25%{opacity:1}50%,100%{opacity:0}}@keyframes otgk2{0%{opacity:0}75%,100%{opacity:1}}}.otter .otfeedrow{margin-top:10px}
+</style>
 <script>if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
 </head>
 <body>
@@ -1000,6 +1001,7 @@ function bikePass(b){const n=BIKE?bikeRides(b):0, g=bikeGain(n); return {n,days:
 // v26 カワウソ: profile.otter {name, born, fed {"YYYY-MM-DD": n}}. Fish: OTSTART, and one for each note or mission record saved from born on
 // (OTDAY a day at most, by the day it was saved). What it has eaten (the sum of fed) picks its stage. Counted every time; only the feeding is saved.
 const PGATE=1, PGMIN=10, OTDROOM=1; // v26.27 大人クイズ before the family's stamps and comments (0: anyone presses them, v26.26), the minutes one answer holds; the diary in the otter's room (0: in the week only)
+const OTNEAR=1; // v26.28 the feed buttons right under the room, and the room scrolled into view when he feeds it (0: as v26.27)
 const OTDIARY=1; // v26.26 the long diary of the week (0: the 4 sentences of v26.2)
 // v26.25 すっきり: hidden on screen (1) or shown (0). Nothing saved is dropped and nothing he got goes down.
 const HIDE={bike:1,meal:1,run:1,off:1,kubi:1,tori:1,craft:1};
@@ -1072,7 +1074,7 @@ async function otterSet2(on){if(otBusy||!OTSET||!OTTER||!loaded()||!profReady||!
   if(on&&!otSetCan(o)){render(); flash(otSetDay()?"その 朝ごはんは もう セット したよ。":"朝ごはんの セットは 夕方 5時から だよ。"); return;}
   const k=otPickOk(o); if(!(await otSave({set:on?{d:otSetDay(),k,at:new Date().toISOString()}:null})))return;
   otSay=on?`わあ! ${otSetDay()===today()?"次の":"明日の"} 朝ごはん${OTFOOD?`(${otFoodName(k)})`:""}、 楽しみ! 朝に アプリを 開かなくても ちゃんと 食べるよ。 お休みなさい!`:"朝ごはんの セットを やめたよ。"; otHop=on; render(); say(otSay); otAfter();
-  const f=$(on?"#otSetOff":"#otSet"); if(f)f.focus();}
+  const f=$(on?"#otSetOff":"#otSet"); if(f)f.focus(); otSeeRoom();}
 function otSetBox(o){if(!OTSET||!OTASA)return ""; const st=o.o.set, can=otSetCan(o);
   if(st&&!otSetDue(o))return `<p class="otset" id="otSetDone">🌙 ✓ ${st.d===today()?"次の 朝":"明日の 朝"}ごはん${OTFOOD?`(${otFoodSVG(st.k)}${otFoodName(st.k)})`:""}は セット したよ。 <button type="button" class="ghost mini" id="otSetOff"${otBusy?" disabled":""}>やめる</button></p>`;
   return can?`<button type="button" class="primary otfeed otasa" id="otSet"${otBusy?" disabled":""}>🌙 ${new Date().getHours()<OTASAH[0]?"次の":"明日の"} 朝ごはんを セット <small>(${OTFOOD?otFoodName(otPickOk(o)):"魚"})</small></button>`:"";}
@@ -3372,15 +3374,13 @@ function otterCard(g){if(!OTTER||!loaded()||!profReady||(!profile.name&&!g.es.le
   <div class="otroom${shown.some(d=>d[0]==="river")?" river":""}"><button type="button" class="otpic st${o.st}${otHop?" hop":""}${OTGENKI&&otDance?" dance":""}" id="otPet" aria-label="${esc(o.name)}を なでる">${petIn}${OTWAZA&&otShow?`<span class="otshow otshow-${otShow}" aria-hidden="true">${otDecoSVG("ball")}</span>`:""}</button>
   ${o.st>=4?`<button type="button" class="otpic otfr" id="otFriend" aria-label="友だちの ${esc(fname)}を なでる">${otterSVG(otFrJoy?"happy":otEat?"eat":mood==="hungry"?"sleepy":"idle","",otLook(o,true))}</button>`:""}
   <p class="otbub" id="otBub">${esc(line)}</p>${decos?`<div class="otdecos">${decos}</div>`:""}${OTFAM?otFamRow(o):""}</div>
+  ${OTNEAR?otFeedRow(o,g,asa):""}
   ${otGenkiBox(o,gk)}<p class="otstat"><b>${esc(o.name)}</b> (${o.st>=4?otIco("medal"):""}${stn}) ・ 食べた ${OTFOOD?"エサ":"魚"}: <b>${o.fed}</b>ひき${o.st>=4?` ・ 友だち: <b>${esc(fname)}</b>`:""}</p>
   <div class="otbar" aria-hidden="true"><i style="width:${pct}%"></i></div>
   <p class="muted" id="otNext">${nx?`次の すがた(${nx[1]})まで あと ${o.next}ひき`:"一番 大きく なったよ! これからも 魚を あげてね。"}${nextD?` ・ 次の もようがえ(${nextD[1]})まで あと ${nextD[2]-o.fed}ひき`:""}</p>
   ${OTFAM?otFamNext(o):""}
   ${OTMORE?otQuizBox(o):""}${OTWAZA&&OTGROW?otWazaBox(o):""}
-  ${asa?`<button type="button" class="primary otfeed otasa" id="otAsa"${otBusy?" disabled":""}>☀️ 朝ごはんを あげる <small>(朝だけ)</small></button>`:""}
-  ${otFoodBox(o)}${otSetBox(o)}${asa&&OTFOOD&&otPickOk(o)!=="fish"?`<p class="muted">朝ごはんも ${otFoodName(otPickOk(o))}を あげるよ。</p>`:""}
-  <button type="button" class="primary otfeed" id="otFeed"${o.left&&!otBusy?"":" disabled"}>${OTFOOD&&otPickOk(o)!=="fish"?`${otFoodSVG(otPickOk(o))} ${otFoodName(otPickOk(o))}を あげる <small>(のこり ${o.left})</small>`:`${OTART?otIco("fish"):"🐟"} 魚を あげる <small>(のこり ${o.left}ひき)</small>`}</button>
-  ${oyBox(o,g)}
+  ${OTNEAR?"":otFeedRow(o,g,asa)}
   <p class="muted" id="otHow">${OTICO&&OTART?otIco("fish"):"🐟"} ノートを 書くと 1ぴき、ミッションを すると 1ぴき もらえるよ(${OTASA?"朝ごはんも 入れて ":""}1日 ${OTDAY}びき まで)。${OTFOOD?" たくさん 食べると、 あげられる エサの しゅるいが ふえるよ。":""}${OTASA?(OTSET?" 夕方 5時から 夜までに、明日の 朝ごはんを セット できるよ(次の 日に アプリを 開くと 食べた ことに なるよ)。":" 朝 5時から 11時までは、朝ごはんを 1ぴき あげられるよ。"):""}</p>
   ${otDiaryRoom(g)}
   ${OTGROW?otPlanBox(o,g)+(OTASK?otAskBox(o):otTeachBox(o)):""}
@@ -3395,6 +3395,18 @@ function otterCard(g){if(!OTTER||!loaded()||!profReady||(!profile.name&&!g.es.le
   <p class="muted">タップで 出したり しまったり できるよ。へやの 石や ボールを タップすると 遊ぶよ!</p></details>
   ${OTGROW?otParent():""}
   <div class="row"><button type="button" class="ghost mini" id="otRename"${otBusy?" disabled":""}>名前を かえる</button>${o.st>=4?`<button type="button" class="ghost mini" id="otFName"${otBusy?" disabled":""}>友だちの 名前</button>`:""}${OTFAM?OTFAMD.slice(0,otFamCount(o)).map((d,i)=>`<button type="button" class="ghost mini" data-otfname="${i}"${otBusy?" disabled":""}>${esc(otFamName(o,i))}の 名前</button>`).join(""):""}</div></section>`;}
+// v26.28 the feed buttons (the food picker, breakfast, the set, a fish, an おやつ), one place for both orders
+function otFeedRow(o,g,asa){return `<div class="otfeedrow" id="otFeedRow">
+  ${asa?`<button type="button" class="primary otfeed otasa" id="otAsa"${otBusy?" disabled":""}>☀️ 朝ごはんを あげる <small>(朝だけ)</small></button>`:""}
+  ${otFoodBox(o)}${otSetBox(o)}${asa&&OTFOOD&&otPickOk(o)!=="fish"?`<p class="muted">朝ごはんも ${otFoodName(otPickOk(o))}を あげるよ。</p>`:""}
+  <button type="button" class="primary otfeed" id="otFeed"${o.left&&!otBusy?"":" disabled"}>${OTFOOD&&otPickOk(o)!=="fish"?`${otFoodSVG(otPickOk(o))} ${otFoodName(otPickOk(o))}を あげる <small>(のこり ${o.left})</small>`:`${OTART?otIco("fish"):"🐟"} 魚を あげる <small>(のこり ${o.left}ひき)</small>`}</button>
+  ${oyBox(o,g)}</div>`;}
+// v26.28 after a feed: the room (the otter and what it says) on the screen, between the top and the tab bar
+function otSeeRoom(){if(!OTNEAR)return; const r=document.querySelector("#otterCard .otroom"); if(!r||!r.getClientRects().length)return;
+  const a=r.getBoundingClientRect(), nav=document.querySelector("nav.tabs"), bot=nav&&nav.getClientRects().length?nav.getBoundingClientRect().top:innerHeight, top=28;
+  if(a.top>=top&&a.bottom<=bot-4)return;
+  const calm=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+  try{window.scrollTo({top:Math.max(0,Math.round(window.scrollY+a.top-top-8)),behavior:calm?"auto":"smooth"});}catch(e){window.scrollTo(0,Math.max(0,Math.round(window.scrollY+a.top-top-8)));}}
 // saves the otter with these changes (keeps everything else it has)
 async function otSave(ch){const was=cleanOtter(profile.otter); if(!was)return false; otBusy=true; render();
   try{await store.setProfile({otter:Object.assign({},was,ch)});}catch(e){otBusy=false;flash("ほぞんできませんでした。");render();return false;}
@@ -3416,7 +3428,7 @@ async function otterFeed(){if(otBusy||!OTTER||!loaded()||!profReady||!lastG)retu
   const n=otterPass(profile,lastG.es,lastG.ms), up=n&&n.st>o.st, nf=n&&otFacts(n)>otFacts(o), nd=n&&OTDECO.find(x=>o.fed<x[2]&&n.fed>=x[2]), nfd=OTFOOD&&n&&OTFOODS.find(x=>o.fed<x[2]&&n.fed>=x[2]);
   otSay=up?`🎉 ${o.name}が 大きく なった! 「${OTSTAGES[n.st][1]}」に なったよ!${n.st>=4?" 友だちも 来たよ!":""}`:nd?`${OTICO?"🎉":"🎁"} 「${nd[1]}」が へやに 来たよ!`:nf?(OTICO?"📓":"📖")+" まめちしきが ふえたよ! 読んでね。":pr?(fk!=="fish"?otFoodLine(o,fk)+" ":"モグモグ… ")+pr:OTBEG&&OTASK&&OTGROW&&!otTaughtToday(o)?(fk!=="fish"?otFoodLine(o,fk):"モグモグ… おいしい!")+" ねえ、 サッカーの こと 動画で 調べて 教えて くれる?":fk!=="fish"?otFoodLine(o,fk):OTTALK?OTEAT[otEatI++%OTEAT.length]:"モグモグ… おいしい! ありがとう!";
   if(nfd)otSay+=` 🎉 新しい エサ「${nfd[1]}」も あげられる ように なったよ!`; otEat=!up&&!nd; otHop=up||!!nd; otPlay=""; {const fmn=OTFAM?otFamNew(o,n):""; if(fmn){otSay=up?otSay+" "+fmn:fmn; otHop=true; otEat=false;}} render(); say(otSay); otAfter();
-  const f=$("#otFeed"); if(f&&!f.disabled)f.focus(); else{const p=$("#otPet"); if(p)p.focus();}}
+  const f=$("#otFeed"); if(f&&!f.disabled)f.focus(); else{const p=$("#otPet"); if(p)p.focus();} otSeeRoom();}
 // v26.14 breakfast: one more fish of today, given at once
 async function otterAsa(){if(otBusy||!OTASA||!OTTER||!loaded()||!profReady||!lastG)return; otShow=""; const o=otterPass(profile,lastG.es,lastG.ms); if(!o)return;
   if(!otAsaCan(o,lastG.es,lastG.ms)){render(); flash(!otAsaHour()?"朝ごはんは 朝 5時から 11時まで だよ。":(o.o.am||[]).includes(today())?"今日の 朝ごはんは もう あげたよ。":`今日は もう 魚を ${OTDAY}びき もらったよ。`); return;}
@@ -3426,7 +3438,7 @@ async function otterAsa(){if(otBusy||!OTASA||!OTTER||!loaded()||!profReady||!las
   const n=otterPass(profile,lastG.es,lastG.ms), up=n&&n.st>o.st, nf=n&&otFacts(n)>otFacts(o), nd=n&&OTDECO.find(x=>o.fed<x[2]&&n.fed>=x[2]), nfd=OTFOOD&&n&&OTFOODS.find(x=>o.fed<x[2]&&n.fed>=x[2]);
   otSay=up?`🎉 ${o.name}が 大きく なった! 「${OTSTAGES[n.st][1]}」に なったよ!${n.st>=4?" 友だちも 来たよ!":""}`:nd?`${OTICO?"🎉":"🎁"} 「${nd[1]}」が へやに 来たよ!`:nf?(OTICO?"📓":"📖")+" まめちしきが ふえたよ! 読んでね。":"モグモグ… 朝ごはん おいしい! ありがとう! 今日も 元気に いってらっしゃい!";
   if(nfd)otSay+=` 🎉 新しい エサ「${nfd[1]}」も あげられる ように なったよ!`; otEat=!up&&!nd; otHop=up||!!nd; otPlay=""; {const fmn=OTFAM?otFamNew(o,n):""; if(fmn){otSay=up?otSay+" "+fmn:fmn; otHop=true; otEat=false;}} render(); say(otSay); otAfter();
-  const f=$("#otFeed"); if(f&&!f.disabled)f.focus(); else{const p=$("#otPet"); if(p)p.focus();}}
+  const f=$("#otFeed"); if(f&&!f.disabled)f.focus(); else{const p=$("#otPet"); if(p)p.focus();} otSeeRoom();}
 // v26.15 the family: a row in the room, the line under the bar, a pat, the news when one comes
 let otFamJoy=-1, otFamI=0;
 const OTFAMSAY=[["いっしょに いると 楽しいね!","サッカーの 話、 わたしにも 聞かせてね!","来て くれて うれしいな!"],["キュッ キュッ!","だっこ して〜!","魚、 大すき!","ボール、 コロコロ〜!"]];
@@ -3706,7 +3718,7 @@ function otWazaBox(o){const n=otWazaN(o), got=OTWZ.filter(w=>n>=w[2]), nx=OTWZ.f
 const otWazaNew=(a,b)=>OTWZ.find(w=>a<w[2]&&b>=w[2]);
 function otWazaShow(id){const o=lastG&&otterPass(profile,lastG.es,lastG.ms), w=OTWZ.find(x=>x[0]===id); if(!o||!w||otWazaN(o)<w[2])return;
   otSay=w[3]+" 教えて くれた おかげで できる ように なったよ!"; otShow=id; otHop=true; otEat=false; otPlay=""; otFrJoy=false; render(); say(otSay); otAfter();
-  const f=document.querySelector(`[data-otwaza="${id}"]`); if(f)f.focus();}
+  const f=document.querySelector(`[data-otwaza="${id}"]`); if(f)f.focus(); otSeeRoom();}
 // v26.8 the otter's own pictures for its icons (asked 2026-11-30 22:26 JST "かわうそ関連のアイコンも作成した絵に変えたい"):
 // the head of the kid otter (Gemini's picture) for 🦦 and the tab, the fish, the ball and the scarf of its things; the rest to the page's pixel icons (✏ 📓 📣 🎬).
 // v26.10: Gemini's 4 otter icons (face, book, whistle, present). OTICO2=0 gives v26.9.
@@ -3829,7 +3841,7 @@ async function oyFeed(){if(otBusy||!OYATSU||!OTTER||!loaded()||!profReady||!last
   const n=otterPass(profile,lastG.es,lastG.ms), art=!!(OTGENKI&&OTART&&n&&otGkRow(n,false)); otShow=""; otEat=false; otPlay=""; otDance=art; otHop=!art;
   otSay=`わあ! ノートを おうちの人に 見せて くれたんだね! とくべつな おやつ「${k[0]}」! ${k[1]} うれしくて おどっちゃう!`; render(); say(otSay); otAfter();
   clearTimeout(otDanceT); if(art)otDanceT=setTimeout(()=>{otDance=false; const p=$("#otPet"), m=lastG&&otterPass(profile,lastG.es,lastG.ms); if(p){p.classList.remove("dance"); if(m&&p.querySelector(".otgkd"))p.innerHTML=otPetIn(m);}},1350);
-  const f=$("#oyFeed"); if(f&&!f.disabled)f.focus(); else{const p=$("#otPet"); if(p)p.focus();}}
+  const f=$("#oyFeed"); if(f&&!f.disabled)f.focus(); else{const p=$("#otPet"); if(p)p.focus();} otSeeRoom();}
 function otDanceGo(){const o=lastG&&otterPass(profile,lastG.es,lastG.ms); if(!o||otGenki(o).s!=="full")return; const art=!!(OTART&&otGkRow(o,false)); /* no picture for what it wears: the happy hop */ otShow=""; otDance=art; otHop=!art; otEat=false; otPlay="";
   otSay="ほら、 見て! 元気の ダンス! ノートを 書いたり 教えて くれたり すると、 元気が 出るんだ!"; render(); say(otSay); otAfter();
   clearTimeout(otDanceT); if(art)otDanceT=setTimeout(()=>{otDance=false; const p=$("#otPet"), n=lastG&&otterPass(profile,lastG.es,lastG.ms); if(p){p.classList.remove("dance"); if(n&&p.querySelector(".otgkd"))p.innerHTML=otPetIn(n);}},1350); const f=$("#otDance"); if(f)f.focus();}
