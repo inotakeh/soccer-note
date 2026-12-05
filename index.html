@@ -597,6 +597,7 @@ details.wz p{margin:0 0 8px;line-height:1.6} details.wz p b{display:block;font-s
 .prep .ytgo{display:inline-block;margin:6px 0}
 @media (max-width:459px){.tabrow button{font-size:.72rem;letter-spacing:-.02em}} /* v26.1 six tabs */
 .tabrow .dot.otdot{background:#3f9ad8;color:#fff}
+.otter .otfeed.oyfeed{background:#e8590c;border-color:#e8590c} .otter .oyhow{border-left:3px solid #e8590c;padding-left:8px}
 .otter .otroom{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 10px;margin:6px 0 8px;padding:10px;border-radius:14px;background:linear-gradient(#d9f0fb 0 62%,#bfe3c4 62%);position:relative}
 .otter .otroom.river{background:linear-gradient(#d9f0fb 0 52%,#bfe3c4 52% 64%,#7cc4ea 64% 76%,#bfe3c4 76%)}
 .otter .otroom .otbub{flex:1 1 140px}
@@ -992,6 +993,10 @@ function bikeGain(n){return {st:Math.min(BIKECAP,n*BIKEPT),sp:BIKESPD?Math.min(B
 function bikePass(b){const n=BIKE?bikeRides(b):0, g=bikeGain(n); return {n,days:BIKE?Object.keys(cleanBike(b)).length:0,pt:g.st,sp:g.sp};}
 // v26 カワウソ: profile.otter {name, born, fed {"YYYY-MM-DD": n}}. Fish: OTSTART, and one for each note or mission record saved from born on
 // (OTDAY a day at most, by the day it was saved). What it has eaten (the sum of fed) picks its stage. Counted every time; only the feeding is saved.
+// v26.25 すっきり: hidden on screen (1) or shown (0). Nothing saved is dropped and nothing he got goes down.
+const HIDE={bike:1,meal:1,run:1,off:1,kubi:1,tori:1,craft:1};
+// v26.25 🎁 おやつ: one for each note the family stamped or commented on (as the ticket for showing it), given by a tap in the otter's room.
+const OYATSU=1, OYFOODS=[["サーモン","あぶらが のって、 とろける〜!"],["ホタテ","あまくて やわらかい! しあわせ〜!"],["あまエビ","ぷりぷりで あまい! 大すき!"]];
 const OTTER=1, OTTAB=1, OTX=1, OTSTART=3, OTDAY=3, OTNAME=8, OTHUNGRY=3, OTSTAGES=[[0,"あかちゃん"],[5,"子ども"],[15,"わかもの"],[30,"おとな"],[50,"サッカー名人"]];
 const otName=v=>typeof v==="string"?Array.from(v.replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200c\u200e\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g,"").replace(/\s+/g," ").trim()).slice(0,OTNAME).join("").trim():"";
 const otTipText=v=>typeof v==="string"?Array.from(v.replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200c\u200e\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g,"").replace(/\s+/g," ").trim()).slice(0,30).join("").trim():""; // v26.3
@@ -1077,6 +1082,7 @@ function cleanOtter(x){if(!x||typeof x!=="object"||Array.isArray(x))return null;
   if(OTASA&&Array.isArray(x.am)){const a=x.am.filter((d,i,b)=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&b.indexOf(d)===i).sort().slice(-3000); if(a.length)o.am=a;} // v26.14
   if(OTFAM&&x.fam&&typeof x.fam==="object"&&!Array.isArray(x.fam)){const fm={}; OTFAMN.forEach((d,i)=>{const v=otName(x.fam["m"+i]); if(v)fm["m"+i]=v;}); if(Object.keys(fm).length)o.fam=fm;} // v26.15
   if(OTSET&&x.set&&typeof x.set==="object"&&typeof x.set.d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.set.d)&&typeof x.set.k==="string"&&OTFOODS.some(f=>f[0]===x.set.k))o.set={d:x.set.d,k:x.set.k,at:isoOr(x.set.at,"")}; // v26.18
+  if(OYATSU&&Number.isInteger(x.sn)&&x.sn>0&&x.sn<=99999)o.sn=x.sn; // v26.25 おやつ given
   if(OTFOOD&&x.food&&typeof x.food==="object"&&!Array.isArray(x.food)){const fd={}; OTFOODS.slice(1).forEach(f=>{const v=x.food[f[0]]; if(Number.isInteger(v)&&v>0&&v<=300000)fd[f[0]]=v;}); if(Object.keys(fd).length)o.food=fd;} // v26.17
   return o;}
 function otterEarn(es,ms,born,am){const per={}; (es||[]).concat((ms||[]).filter(m=>!m||m.kind!=="teach")).forEach(r=>{if(!r)return; const at=isoOr(r.createdAt,""); if(!at||at<born)return; const d=wday(r); per[d]=(per[d]||0)+1;});
@@ -1904,8 +1910,8 @@ const showCan=e=>SHOWTK>0&&isoOr(e&&e.createdAt,"")>=SHOWGATE;
 const showSeen=e=>!!(e&&(isoOr(e.shownAt,"")||stampsOf(e).length||String(e.parent||"").trim()));
 const showTkOf=e=>showCan(e)&&showSeen(e)?SHOWTK:0;
 const showMark=e=>showCan(e)&&!isoOr(e.shownAt,"")?{shownAt:new Date().toISOString()}:{};
-const SHOWMSG=`おうちの人に 見せたね! しあいチケット +${SHOWTK}`, SHOWASK=`スタンプか コメントを つけて くださると、しあいチケットが ${SHOWTK}まい ふえます。`, SHOWDONE=`✓ この ノートで しあいチケットが ${SHOWTK}まい ふえました。`;
-const showLine=e=>showCan(e)?`<p class="muted showline">${showSeen(e)?`✓ おうちの人に 見せたよ! しあいチケット +${SHOWTK}`:`👪 おうちの人に 見せて、スタンプか コメントを もらうと、しあいチケット +${SHOWTK}`}</p>`:"";
+const SHOWMSG=`おうちの人に 見せたね! しあいチケット +${SHOWTK}${OYATSU&&OTTER?" ・ 🦦に おやつ +1":""}`, SHOWASK=`スタンプか コメントを つけて くださると、しあいチケットが ${SHOWTK}まい ふえ${OYATSU&&OTTER?"、 カワウソに おやつが 1つ とどき":""}ます。`, SHOWDONE=`✓ この ノートで しあいチケットが ${SHOWTK}まい ふえました。${OYATSU&&OTTER?" カワウソに おやつも とどきました。":""}`;
+const showLine=e=>showCan(e)?`<p class="muted showline">${showSeen(e)?`✓ おうちの人に 見せたよ! しあいチケット +${SHOWTK}${OYATSU&&OTTER?" ・ 🦦 おやつ +1":""}`:`👪 おうちの人に 見せて、スタンプか コメントを もらうと、しあいチケット +${SHOWTK}${OYATSU&&OTTER?" と 🦦 おやつ":""}`}</p>`:"";
 const draftTk=()=>NOTETK+(SHOWTK>0&&draft&&String(draft.parent||"").trim()?SHOWTK:0); // the note being written: with the family's words in it, it is shown already
 const showTip=()=>SHOWTK>0&&!(draft&&String(draft.parent||"").trim())?` <small class="muted" id="showTip">(おうちの人に 見せると +${SHOWTK})</small>`:"";
 const noteTkOf=e=>(NOTETK>1&&isoOr(e&&e.createdAt,"")>=NOTETKGATE?NOTETK:1)+showTkOf(e);
@@ -2705,7 +2711,7 @@ function bkPlan(d){
   const bo=cleanOtter(d.profile&&d.profile.otter), po=cleanOtter(profile.otter); let otter=po, addOtter=false; // v26
   if(bo&&!po){otter=bo; addOtter=true;}
   else if(bo&&po){const f=Object.assign({},po.fed); Object.keys(bo.fed).forEach(k=>{if((f[k]||0)<bo.fed[k]){f[k]=bo.fed[k]; addOtter=true;}});
-    const born=bo.born<po.born?bo.born:po.born; if(born!==po.born)addOtter=true; otter={name:po.name,born,fed:f}; if(OTASA){const am=(po.am||[]).slice(); (bo.am||[]).forEach(d=>{if(!am.includes(d)){am.push(d); addOtter=true;}}); if(am.length)otter.am=am.sort().slice(-3000);} if(OTFAM){const fm=Object.assign({},bo.fam,po.fam); if(Object.keys(fm).length){otter.fam=fm; if(Object.keys(fm).length>Object.keys(po.fam||{}).length)addOtter=true;}} if(OTSET){if(po.set)otter.set=po.set; else if(bo.set&&!(otter.am||[]).includes(bo.set.d)){otter.set=bo.set; addOtter=true;}} if(OTFOOD){const fd=Object.assign({},bo.food); Object.keys(po.food||{}).forEach(k=>{fd[k]=Math.max(fd[k]||0,po.food[k]);}); if(Object.keys(fd).length){otter.food=fd; if(Object.keys(fd).some(k=>fd[k]>((po.food||{})[k]||0)))addOtter=true;}} if(po.mk)otter.mk=po.mk; if(po.hide)otter.hide=po.hide; if(po.dress)otter.dress=po.dress; if(po.fname)otter.fname=po.fname; else if(bo.fname){otter.fname=bo.fname; addOtter=true;}
+    const born=bo.born<po.born?bo.born:po.born; if(born!==po.born)addOtter=true; otter={name:po.name,born,fed:f}; if(OTASA){const am=(po.am||[]).slice(); (bo.am||[]).forEach(d=>{if(!am.includes(d)){am.push(d); addOtter=true;}}); if(am.length)otter.am=am.sort().slice(-3000);} if(OTFAM){const fm=Object.assign({},bo.fam,po.fam); if(Object.keys(fm).length){otter.fam=fm; if(Object.keys(fm).length>Object.keys(po.fam||{}).length)addOtter=true;}} if(OTSET){if(po.set)otter.set=po.set; else if(bo.set&&!(otter.am||[]).includes(bo.set.d)){otter.set=bo.set; addOtter=true;}} if(OTFOOD){const fd=Object.assign({},bo.food); Object.keys(po.food||{}).forEach(k=>{fd[k]=Math.max(fd[k]||0,po.food[k]);}); if(Object.keys(fd).length){otter.food=fd; if(Object.keys(fd).some(k=>fd[k]>((po.food||{})[k]||0)))addOtter=true;}} if(po.mk)otter.mk=po.mk; if(po.hide)otter.hide=po.hide; if(po.dress)otter.dress=po.dress; if(po.fname)otter.fname=po.fname; else if(bo.fname){otter.fname=bo.fname; addOtter=true;} if(OYATSU){const sn=Math.max(po.sn||0,bo.sn||0); if(sn){otter.sn=sn; if(sn>(po.sn||0))addOtter=true;}} // v26.25
     if(po.plan){otter.plan=po.plan; const pc=Object.assign({},bo.plan&&bo.plan.at===po.plan.at?bo.pchk:{},po.pchk); if(Object.keys(pc).length){otter.pchk=pc; if(Object.keys(pc).length>Object.keys(po.pchk||{}).length)addOtter=true;}} // v26.3
     else if(bo.plan){otter.plan=bo.plan; if(bo.pchk)otter.pchk=bo.pchk; addOtter=true;}
     const tp=(po.tips||[]).slice(); (bo.tips||[]).forEach(t=>{if(!tp.some(x=>x.t===t.t))tp.push(t);}); if(tp.length){otter.tips=tp.sort((a,b)=>a.at.localeCompare(b.at)).slice(-30); if(otter.tips.some(t=>!(po.tips||[]).some(x=>x.t===t.t)))addOtter=true;}}
@@ -3051,7 +3057,7 @@ function renderCard(g){
   document.querySelector(".card").style.setProperty("--team",kitColor(L.color||TEAMCOLORS[0]));
   const nx=UNLOCKS.find(u=>u[0]>g.level); $("#unlock").innerHTML=nx?`Lv.${nx[0]} で <b>${esc(nx[1])}</b>`:`全部 かいほう ずみ!${g.stars?" ★×"+g.stars:""}`;
   const tk=gameReady?tickets(g):0, dot=$("#tkdot"); dot.hidden=!tk; dot.textContent=tk;
-  const otb=$("#otTab"), otd=$("#otdot"); if(otb){otb.hidden=!(OTTER&&OTTAB); const op=OTTER&&OTTAB&&profReady&&loaded()?otterPass(profile,g.es,g.ms):null; const otn=op?op.left+(OTASA&&(otAsaCan(op,g.es,g.ms)||(OTSET&&otSetCan(op)))?1:0):0; otd.hidden=!otn; otd.textContent=otn?otn:"";} // v26.1
+  const otb=$("#otTab"), otd=$("#otdot"); if(otb){otb.hidden=!(OTTER&&OTTAB); const op=OTTER&&OTTAB&&profReady&&loaded()?otterPass(profile,g.es,g.ms):null; const otn=op?oyLeft(op,g.es)+op.left+(OTASA&&(otAsaCan(op,g.es,g.ms)||(OTSET&&otSetCan(op)))?1:0):0; otd.hidden=!otn; otd.textContent=otn?otn:"";} // v26.1
   fitCard();
 }
 // On wide screens the card stays pinned beside the page. The styles need the height of its text block to keep the whole card above the tab bar.
@@ -3098,9 +3104,9 @@ function viewHome(g){
   const setup=ready&&profReady&&(!profile.name||!profile.pos)&&!settingsOpen?`<section class="panel empty"><h2>はじめに</h2><p class="muted">せんしゅの 名前と ポジションを 決めよう!</p><button class="primary" id="openSettings" type="button">せっていを 開く</button></section>`:"";
   const empty=ready&&!g.es.length?`<section class="panel empty"><h2>さいしょのノートを書こう!</h2><p class="muted">練習や しあいのあとに 書くと、せんしゅが 育って、なかまが ふえて、しあいにも 出られるよ。</p><button class="primary" data-go="write" type="button">ノートを書く</button></section>`:"";
   const hp=handGet(), he=hp&&(g.es.find(e=>e.id===hp.id)||g.ms.find(m=>m.id===hp.id)), hm=he&&g.ms.includes(he)?he.kind:"", hb=he&&!stampsOf(he).length&&!String(he.parent||"").trim()
-    ?`<button class="stampnews handnote" id="handBtn" data-note="${esc(he.id)}" type="button">${hm==="video"?"👪 今日の 動画 ふり返りを おうちの人に 見せよう!":hm==="learn"?"👪 調べた ことを おうちの人に 教えよう!":hm==="pro"?"👪 プロの しあいで 見つけた ことを おうちの人に 見せよう!":hm==="home"?"👪 今日の ボール遊びを おうちの人に 話そう!":hm==="mini"?"👪 今日の ミニゲームを おうちの人に 話そう!":hm==="teach"?"👪 弟に 教えた ことを おうちの人に 話そう!":hm==="run"?"👪 今日の かけっこ 練習を おうちの人に 話そう!":"👪 今日の ノートを おうちの人に 見せよう!"}<small>タップで おうちの人の 番に なるよ${!hm&&showCan(he)&&!showSeen(he)?`。 スタンプか コメントを もらうと、しあいチケット +${SHOWTK}!`:""}</small></button>`:"";
+    ?`<button class="stampnews handnote" id="handBtn" data-note="${esc(he.id)}" type="button">${hm==="video"?"👪 今日の 動画 ふり返りを おうちの人に 見せよう!":hm==="learn"?"👪 調べた ことを おうちの人に 教えよう!":hm==="pro"?"👪 プロの しあいで 見つけた ことを おうちの人に 見せよう!":hm==="home"?"👪 今日の ボール遊びを おうちの人に 話そう!":hm==="mini"?"👪 今日の ミニゲームを おうちの人に 話そう!":hm==="teach"?"👪 弟に 教えた ことを おうちの人に 話そう!":hm==="run"?"👪 今日の かけっこ 練習を おうちの人に 話そう!":"👪 今日の ノートを おうちの人に 見せよう!"}<small>タップで おうちの人の 番に なるよ${!hm&&showCan(he)&&!showSeen(he)?`。 スタンプか コメントを もらうと、しあいチケット +${SHOWTK}${OYATSU&&OTTER?" と 🦦 おやつ":""}!`:""}</small></button>`:"";
   const ng=goalCard(g), nw=stampNews(g), nwE=nw?g.es.find(e=>e.id===nw.id):null, nwTk=!!nwE&&showTkOf(nwE)>0&&(Date.parse(nwE.shownAt||"")||0)>seenNow().at, // v25.5 nwTk: the ticket for showing the note came since his last look
-    sn=nw?`<button class="stampnews" id="newsBtn" data-note="${esc(nw.id)}" type="button">🎉 おうちの人から ${nw.stamp&&nw.comment?"コメントと スタンプが":nw.comment?"コメントが":"スタンプが"} とどいたよ!<small>${nwTk?`しあいチケットも +${SHOWTK}! `:""}タップで 見てね</small></button>`:"";
+    sn=nw?`<button class="stampnews" id="newsBtn" data-note="${esc(nw.id)}" type="button">🎉 おうちの人から ${nw.stamp&&nw.comment?"コメントと スタンプが":nw.comment?"コメントが":"スタンプが"} とどいたよ!<small>${nwTk?`しあいチケットも +${SHOWTK}! ${OYATSU&&OTTER?"🦦 おやつも とどいたよ! ":""}`:""}タップで 見てね</small></button>`:"";
   const ez=(EASYLV||NOTETK>1)&&ready&&g.es.length&&!easySeen()?`<button class="stampnews" id="easyBtn" type="button">🎉 レベルが 上がりやすく なったよ!<small>ノートを 書くと、しあいチケットが ${NOTETK}まい もらえるよ! (タップで とじる)</small></button>`:""; // v25.3
   const nz=(MATEXP>0||SHOWTK>0)&&ready&&g.es.length&&!ez&&!news255Seen()?`<button class="stampnews" id="news255" type="button">🎉 新しく なったよ!<small>${MATEXP>0?"しあいを すると、なかまも 強く なるよ。 ":""}${SHOWTK>0?`これから 書く ノートを おうちの人に 見せて、スタンプか コメントを もらうと、しあいチケットが もう ${SHOWTK}まい! `:""}(タップで とじる)</small></button>`:""; // v25.5
   const rv=gameReady&&!live&&revOpen(game), tkb=tk||rv?`<div class="ticket"><div><span class="label">${rv?"🔥 リベンジ チャンス":"しあいチケット"}</span><b>${rv?(tk?`+ チケット × ${tk}`:""):`× ${tk}`}</b></div><button class="ghost" data-go="match" type="button">しあいに 行く</button></div>`:"";
@@ -3108,12 +3114,12 @@ function viewHome(g){
   const list=STATS.map(([k,t])=>`<div><span>${t}</span><span class="b"><i style="width:${Math.round(g.stats[k]/max*100)}%"></i></span><em>${g.stats[k]}</em></div>`).join("");
   const pw=profile.pos?`<p class="muted">${POS[profile.pos].n}は ${Object.entries(POS[profile.pos].w).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k])=>STATS.find(s=>s[0]===k)[1]).join("と ")}が とくに 大事。</p>`:"";
   if(KEEP&&ready)checkKeptOld();
-  return `${settingsOpen?viewSettings():""}${KEEP&&ready?keptAsk("home"):""}${setup}${empty}${ez}${nz}${sn}${hb}${ng}${missionPanel(g)}${OTASA&&otAsaCard(g)||(OTBEG?otBegCard(g):"")}${streakPanel(g)}${OTTER&&!OTTAB?otterCard(g):""}${growthCard(g)}${mealCard(g)}${bikeCard(g)}${prepCard(g)}${tkb}${shopNews(g)}
+  return `${settingsOpen?viewSettings():""}${KEEP&&ready?keptAsk("home"):""}${setup}${empty}${ez}${nz}${sn}${hb}${ng}${missionPanel(g)}${OTASA&&otAsaCard(g)||(OTBEG?otBegCard(g):"")}${streakPanel(g)}${OTTER&&!OTTAB?otterCard(g):""}${growthCard(g)}${HIDE.meal?"":mealCard(g)}${HIDE.bike?"":bikeCard(g)}${prepCard(g)}${tkb}${HIDE.craft?"":shopNews(g)}
   <section class="panel" id="ability"><h2>のうりょく</h2><div class="stats">${radar(g.stats)}<div class="statlist">${list}</div></div>
   ${ptBox(g)}
   ${g.stats.speed?"":`<p class="muted" id="speedHint">🏃 スピード(足の 速さ)は 新しい のうりょく。 体ポイントで 上げられるよ!</p>`}
-  <p class="muted" id="mealHint">🍚 ごはんを いっぱい 食べても、スタミナが のびるよ。</p>
-  ${BIKE?`<p class="muted" id="bikeHint">🚲 自転車で 練習に 行っても、スタミナが のびるよ。</p>`:""}
+  ${HIDE.meal?"":`<p class="muted" id="mealHint">🍚 ごはんを いっぱい 食べても、スタミナが のびるよ。</p>`}
+  ${BIKE&&!HIDE.bike?`<p class="muted" id="bikeHint">🚲 自転車で 練習に 行っても、スタミナが のびるよ。</p>`:""}
   <p class="muted">「がんばったこと」\u2060を えらんだり、 ミッションを クリアしたり すると、練習ポイントが たまるよ。 ポイントで のうりょくを 上げたり、スペシャル のうりょくを 取ったり しよう!</p>${pw}</section>
   ${posPanel(g)}${tipPanel(g)}${spPanel(g)}${skillsPanel(g)}${wazaPanel(g)}${looksPanel(g)}`;
 }
@@ -3144,7 +3150,7 @@ function ptBox(g){const L=g.left, any=PTKINDS.some(([t])=>L[t]>0), hold=live&&!l
 function tipPanel(g){const v=g.stats.speed||0, k=sptipN(v), n=tipsOf(g);
   return `<section class="panel" id="tipBook"><h2>🏃 足が 速く なる コツ <span class="muted">${n} / ${SPTIPS.length}</span></h2>
   ${n?SPTIPS.slice(0,n).map(([t,b,r],i)=>`<details class="tip"${i===n-1?" open":""}><summary>${i+1}. ${t}</summary><p>${b}</p><p class="muted">練習: ${r}</p></details>`).join(""):""}
-  <p class="muted">${n<SPTIPS.length?`スピードが ${SPTIPAT[k]}に なるか(今 ${v})、 🏃 かけっこ 練習の ミッションを すると、 ${n?"次の":"さいしょの"} コツが 開くよ。`:"全部 開いたよ! 練習で ためして みよう。"}</p></section>`;}
+  <p class="muted">${n<SPTIPS.length?`スピードが ${SPTIPAT[k]}${HIDE.run?`に なると(今 ${v})、`:`に なるか(今 ${v})、 🏃 かけっこ 練習の ミッションを すると、`} ${n?"次の":"さいしょの"} コツが 開くよ。`:"全部 開いたよ! 練習で ためして みよう。"}</p></section>`;}
 function spPanel(g){const sl=spList(g), got=sl.filter(x=>x.lv>0);
   return `<section class="panel" id="spBook"><h2>スペシャル のうりょく <span class="muted">${got.length} / ${sl.length}</span></h2>
   ${got.length?`<div class="skills">${got.map(x=>`<span class="sk${x.lv===2?" gold":""}">${x.lv===2?"★ ":""}${esc(x.n)}</span>`).join("")}</div><p class="muted">しあいで 使えるよ! 金色に すると もっと 強く なる。</p>`
@@ -3175,12 +3181,12 @@ function prepCard(g){if(!BODYCARE||!loaded()||!profReady||(!profile.name&&!g.es.
   const yt=u?`<a class="ghost ytgo" id="prepYt" href="${esc(u)}"${app?"":` target="_blank" rel="noopener noreferrer"`}><span aria-hidden="true">▶ </span>YouTubeで 動きを 見る</a>`:"";
   return `<section class="panel prep" id="prepCard"><h2>${msi("prep","🛡️")} けがに 強い 体づくり</h2>
   <p class="muted">練習の 前の じゅんび運動「11+ キッズ」(7つ、 20分 くらい)。 週に 2回 やると、 けがが へるよ。</p>
-  <div class="mealrow">${btn(1,msi("prep","🛡️"),"じゅんび運動を やった")}${btn(2,msi("foot","🦶"),"ぎゃく足デー")}</div>
-  <p class="muted" id="prepSum">今週: じゅんび運動 <b>${n[0]}</b> / ${PREPWEEK[0]}回 ・ ぎゃく足デー <b>${n[1]}</b> / ${PREPWEEK[1]}回${n[0]>=PREPWEEK[0]?" (じゅんび運動 クリア!)":""}</p>
+  <div class="mealrow">${btn(1,msi("prep","🛡️"),"じゅんび運動を やった")}${HIDE.off?"":btn(2,msi("foot","🦶"),"ぎゃく足デー")}</div>
+  <p class="muted" id="prepSum">今週: じゅんび運動 <b>${n[0]}</b> / ${PREPWEEK[0]}回${HIDE.off?"":` ・ ぎゃく足デー <b>${n[1]}</b> / ${PREPWEEK[1]}回`}${n[0]>=PREPWEEK[0]?" (じゅんび運動 クリア!)":""}</p>
   <details id="prepHow"><summary>やり方を 見る</summary>
   <p><b>${msi("prep","🛡️")} じゅんび運動</b> おうちの人か コーチと いっしょに、 ゆっくり ていねいに。</p>
   <ol>${PREPMOVES.map(([h,x])=>`<li><b>${h}</b>${x}</li>`).join("")}</ol>${yt}
-  <p><b>${msi("foot","🦶")} ぎゃく足デー</b> リフティング・かべ当て・わざの 練習を、 いつも 使わない 方の 足だけで 30分 くらい。 週に 1回。</p></details></section>`;}
+  ${HIDE.off?"":`<p><b>${msi("foot","🦶")} ぎゃく足デー</b> リフティング・かべ当て・わざの 練習を、 いつも 使わない 方の 足だけで 30分 くらい。 週に 1回。</p>`}</details></section>`;}
 async function setPrep(b){if(prepBusy||!loaded()||!profReady||!BODYCARE)return; b=b===1||b===2?b:0; if(!b)return;
   const p=cleanPrep(profile.prep), d=today(), v=(p[d]||0)^b; if(v)p[d]=v; else delete p[d];
   prepBusy=true; render();
@@ -3366,6 +3372,7 @@ function otterCard(g){if(!OTTER||!loaded()||!profReady||(!profile.name&&!g.es.le
   ${asa?`<button type="button" class="primary otfeed otasa" id="otAsa"${otBusy?" disabled":""}>☀️ 朝ごはんを あげる <small>(朝だけ)</small></button>`:""}
   ${otFoodBox(o)}${otSetBox(o)}${asa&&OTFOOD&&otPickOk(o)!=="fish"?`<p class="muted">朝ごはんも ${otFoodName(otPickOk(o))}を あげるよ。</p>`:""}
   <button type="button" class="primary otfeed" id="otFeed"${o.left&&!otBusy?"":" disabled"}>${OTFOOD&&otPickOk(o)!=="fish"?`${otFoodSVG(otPickOk(o))} ${otFoodName(otPickOk(o))}を あげる <small>(のこり ${o.left})</small>`:`${OTART?otIco("fish"):"🐟"} 魚を あげる <small>(のこり ${o.left}ひき)</small>`}</button>
+  ${oyBox(o,g)}
   <p class="muted" id="otHow">${OTICO&&OTART?otIco("fish"):"🐟"} ノートを 書くと 1ぴき、ミッションを すると 1ぴき もらえるよ(${OTASA?"朝ごはんも 入れて ":""}1日 ${OTDAY}びき まで)。${OTFOOD?" たくさん 食べると、 あげられる エサの しゅるいが ふえるよ。":""}${OTASA?(OTSET?" 夕方 5時から 夜までに、明日の 朝ごはんを セット できるよ(次の 日に アプリを 開くと 食べた ことに なるよ)。":" 朝 5時から 11時までは、朝ごはんを 1ぴき あげられるよ。"):""}</p>
   ${OTGROW?otPlanBox(o,g)+(OTASK?otAskBox(o):otTeachBox(o)):""}
   <details class="otd" id="otBook"${OTOPEN.otBook?" open":""}><summary>${OTICO2&&OTICO?otImg("book"):OTICO?"📓":"📖"} カワウソ まめちしき (${nf} / ${OTFACTS.length})</summary>
@@ -3495,6 +3502,7 @@ function otParent(){return `<details class="otd" id="otWhy"${OTOPEN.otWhy?" open
   ${OTGENKI?`<li>元気: 3日 ノートも 教えるのも ないと さみしそうに なりますが、 ノート 1さつか 1つ 教えるだけで すぐ 元気に もどります。 小さく なったり、 物が なくなったり、 せめる 言葉を 言ったり は しません。 強い ばつは 自分から やる 気持ちを 下げやすい ためです。 書いた 日・教えた 日は 元気 いっぱいで、 ダンスを 見せます。</li>`:""}
   ${OTFAM?`<li>家族: 魚を あげた 日の 合計が ${OTFAMD.join("・")}日に なると、 家族の カワウソが 来ます。 れんぞくでは 数えないので、 休んだ 日が あっても へりません。</li>`:""}
   ${OTTALK?`<li>一言: なでると、 時間・曜日・きせつ・今日の ノート(しあい・練習)・元気・育ち方${OTFAM?"・家族":""}に 合わせた 言葉も 言います。 言葉が ふえても、 ごほうびは 同じです。</li>`:""}
+  ${OYATSU?`<li>おやつ: ノートに スタンプか コメントを つけて くださると、 カワウソに とくべつな おやつが 1つ とどきます(ノート 1さつに 1つ)。 あげると よろこんで おどります。 魚の 数や 育ち方には 数えません。</li>`:""}
   ${OTSET?`<li>朝ごはん: 夕方 5時から 夜までに「明日の 朝ごはんを セット」すると、 次の 日に アプリを 開いた ときに 食べた ことに なります(1日 3びきの 中)。 朝に 開く 時間が なくても 安心です。</li>`:""}
   ${OTFOOD?`<li>エサ: 食べた 数が ふえると、 エビ・カニ・貝・ザリガニ・ドジョウ・アユも えらべます(本物の カワウソが 食べる もの だけ)。 どれを あげても 1ぴきと 数えるので、 1日の 数と 育ち方は 同じです。</li>`:""}
   <li>魚(ごほうび)は ふやして いません。 やくそくした ごほうびは、自分から やる 気持ちを 下げる ことが ある ためです(Deci ほか 1999)。</li></ul></details>`;}
@@ -3692,6 +3700,20 @@ function otPetIn(o){const mood=otterMood(o), gk=otGenki(o), lone=gk.s==="lonely"
   const m=lone?"hungry":gk.s==="full"&&mood==="hungry"?"ok":mood; /* full of energy today: not the sleepy picture, even with no fish for days */ return otterSVG(otFrame(o,m),"",otMoveLk(o,m));}
 function otGenkiBox(o,gk){if(!OTGENKI)return ""; return `<p class="otgenki otgenki-${gk.s}" id="otGenki">元気: ${gk.s==="full"?`<b>いっぱい!</b> <button type="button" class="ghost mini" id="otDance">元気の ダンスを 見る</button>`
   :gk.s==="lonely"?`<b>さみしそう…</b> <span class="muted">ノートを 書くか、 1つ 教えると すぐ 元気に なるよ。</span>`:`<b>ふつう</b> <span class="muted">ノートを 書いた 日や 教えた 日は 元気 いっぱいに なるよ。</span>`}</p>`;}
+// v26.25 🎁 おやつ: notes the family looked at (stamp or comment, after SHOWGATE as the ticket) less the ones given
+const oySeen=e=>OYATSU>0&&isoOr(e&&e.createdAt,"")>=SHOWGATE&&showSeen(e);
+const oyEarn=es=>(es||[]).filter(oySeen).length;
+const oyLeft=(o,es)=>OYATSU&&o?Math.max(0,oyEarn(es)-(o.o.sn||0)):0;
+function oyBox(o,g){if(!OYATSU)return ""; const n=oyLeft(o,g.es);
+  return n?`<button type="button" class="primary otfeed oyfeed" id="oyFeed"${otBusy?" disabled":""}>🎁 とくべつな おやつを あげる <small>(${n}こ)</small></button>
+  <p class="muted" id="oyWhy">👪 おうちの人に ノートを 見せたから、 おやつが とどいたよ!</p>`
+  :`<p class="muted oyhow" id="oyHow">🎁 ノートを おうちの人に 見せて、 スタンプか コメントを もらうと、 ${esc(o.name)}に とくべつな おやつが とどくよ!</p>`;}
+async function oyFeed(){if(otBusy||!OYATSU||!OTTER||!loaded()||!profReady||!lastG)return; const o=otterPass(profile,lastG.es,lastG.ms); if(!o||oyLeft(o,lastG.es)<1)return;
+  const k=OYFOODS[(o.o.sn||0)%OYFOODS.length]; if(!(await otSave({sn:(o.o.sn||0)+1})))return;
+  const n=otterPass(profile,lastG.es,lastG.ms), art=!!(OTGENKI&&OTART&&n&&otGkRow(n,false)); otShow=""; otEat=false; otPlay=""; otDance=art; otHop=!art;
+  otSay=`わあ! ノートを おうちの人に 見せて くれたんだね! とくべつな おやつ「${k[0]}」! ${k[1]} うれしくて おどっちゃう!`; render(); say(otSay); otAfter();
+  clearTimeout(otDanceT); if(art)otDanceT=setTimeout(()=>{otDance=false; const p=$("#otPet"), m=lastG&&otterPass(profile,lastG.es,lastG.ms); if(p){p.classList.remove("dance"); if(m&&p.querySelector(".otgkd"))p.innerHTML=otPetIn(m);}},1350);
+  const f=$("#oyFeed"); if(f&&!f.disabled)f.focus(); else{const p=$("#otPet"); if(p)p.focus();}}
 function otDanceGo(){const o=lastG&&otterPass(profile,lastG.es,lastG.ms); if(!o||otGenki(o).s!=="full")return; const art=!!(OTART&&otGkRow(o,false)); /* no picture for what it wears: the happy hop */ otShow=""; otDance=art; otHop=!art; otEat=false; otPlay="";
   otSay="ほら、 見て! 元気の ダンス! ノートを 書いたり 教えて くれたり すると、 元気が 出るんだ!"; render(); say(otSay); otAfter();
   clearTimeout(otDanceT); if(art)otDanceT=setTimeout(()=>{otDance=false; const p=$("#otPet"), n=lastG&&otterPass(profile,lastG.es,lastG.ms); if(p){p.classList.remove("dance"); if(n&&p.querySelector(".otgkd"))p.innerHTML=otPetIn(n);}},1350); const f=$("#otDance"); if(f)f.focus();}
@@ -4028,9 +4050,9 @@ function missionPanel(g){
   const fresh=msReady&&!g.ms.length&&!g.es.some(e=>Object.keys(jugOf(e)).length);
   return `<section class="panel ms" id="missions" aria-labelledby="msH"><h2 id="msH">ミッション${fresh?`<span class="msnew">NEW!</span>`:""}</h2>
   ${msReady&&!msErr?`<p class="muted mstk" id="msTk">${Date.now()>=Date.parse(TKFREEGATE)?`ミッションを クリアするたびに、しあいチケットが 1まい もらえるよ!`:g.mleft>0?`ミッションを クリアすると、しあいチケットを あと ${g.mleft}まい もらえるよ! (ノートを 書くと ${TKPERNOTE}まいに もどるよ)`:`${dayFull()?"明日 ":""}ノートを 書くと、ミッションで また しあいチケットを もらえるよ! (ノート 1さつで ${TKPERNOTE}まいまで)`}</p>`:""}
-  ${MSPROG&&msReady&&!msErr?(()=>{const ks=["video","learn","pro","run","home"].concat(MINI?["mini"]:[]), dn=ks.filter(k=>!missionLeft(k)).length;
+  ${MSPROG&&msReady&&!msErr?(()=>{const ks=["video","learn","pro"].concat(HIDE.run?[]:["run"],["home"]).concat(MINI?["mini"]:[]), dn=ks.filter(k=>!missionLeft(k)).length;
     return `<div class="ms-prog" id="msProg"><span>今日の ミッション <b>${dn}</b> / ${ks.length}${dn===ks.length?" 全部 クリア!":""}</span><span class="b" aria-hidden="true"><i style="width:${Math.round(dn/ks.length*100)}%"></i></span></div>`;})():""}
-  <div class="ms-grid">${mCard(g,"video")}${mCard(g,"learn")}${mCard(g,"pro")}${mCard(g,"run")}${mCard(g,"home")}${MINI?mCard(g,"mini"):""}${TEACH?mCard(g,"teach"):""}${liftTiles(g)}</div></section>`;
+  <div class="ms-grid">${mCard(g,"video")}${mCard(g,"learn")}${mCard(g,"pro")}${HIDE.run?"":mCard(g,"run")}${mCard(g,"home")}${MINI?mCard(g,"mini"):""}${TEACH?mCard(g,"teach"):""}${liftTiles(g)}</div></section>`;
 }
 // One writing card. Whether it is done today is worked out on every render, so it opens again after midnight with no message.
 const MDONE={video:"今日は できたね! 次の しあいの 動画で また やろう。",learn:"今日は できたね! 学んだ ことを ためして みよう。",pro:"今日は できたね! 見た プレーを まねして みよう。",home:"今日は できたね! 「まだ やりたい」\u2060で 終わるのが ちょうど いいよ。",run:"今日は できたね! コツを 思い出して また 走ろう。",mini:"今日は できたね! 少ない 人数で また 遊ぼう。",teach:"今日は 弟に 教えたね! 弟が できた ところを また 見て あげよう。"};
@@ -4799,7 +4821,7 @@ function viewMatch(g){
       return `<div class="step ${st}"><b>${r}</b><span>${esc(cup.teams[i][0])}</span><span class="muted">${i===game.round?`<span class="here">▶ 次の しあい</span>`:""}${i<game.round?"勝ち!":rw?"勝つと ごほうび: "+esc(ITEMS[rw].n):"強さ "+cup.teams[i][1]}</span></div>`}).join("")}</div>`:"";
   const cups=CUPS.map((c,i)=>{const won=(game.trophies||[]).includes(i);if(c.wc&&!won&&game.cup<i)return "";return `<div class="cup${won?" won":""}"${c.wc?' id="cupWC"':""}>${trophyIcon(i)}<b>${esc(c.n)}</b><span>${won?"ゆうしょう!":i===game.cup?"ちょうせん中":"これから"}</span></div>`}).join("");
   const eq=game.equip||{}, owned=(game.items||[]).filter(id=>own(ITEMS,id)).concat(GEARIDS.filter(id=>own(game.made||{},id)));
-  const items=SLOTS.map(([k,label])=>{const mine=owned.filter(id=>slotOf(id)===k);
+  const items=SLOTS.map(([k,label])=>{const mine=owned.filter(id=>slotOf(id)===k); if(HIDE.craft&&!mine.length&&(k==="boots"||k==="shin"||k==="ball"))return "";
     return `<div><span class="label">${label}</span><div class="itemrow">${mine.length?mine.map(id=>{const x=gearOf(id);return `<button type="button" class="item" data-equip="${id}" aria-pressed="${eq[k]===id}">${itemIcon(x)}${esc(x.n)}</button>`;}).join(""):`<span class="muted">${k==="boots"||k==="shin"||k==="ball"?"まだ ないよ。こうぼうで 作れる!":"まだ ないよ。大会で 勝つと もらえる!"}</span>`}</div></div>`}).join("");
   const log=(game.log||[]).slice(0,6).map(l=>`<div><span>${l.win?"○":"●"} ${esc(l.opp)}</span><span>${l.gm} - ${l.go}${l.pk?` (PK ${l.pk[0]}-${l.pk[1]})`:""}</span></div>`).join("");
   return `<section class="panel"><h2>${cup?esc(cup.n)+" "+(rn[game.round]||""):"エキシビション"}</h2>
@@ -4814,7 +4836,7 @@ function viewMatch(g){
   </section>
   <section class="panel"><h2>トロフィー</h2><div class="cups">${cups}</div></section>
   <section class="panel"><h2>そうび</h2><p class="muted">タップして つけたり 外したり できるよ。持っているだけで チームが 少し 強くなるよ。</p><div class="items">${items}</div></section>
-  ${craftPanel(g)}
+  ${HIDE.craft?"":craftPanel(g)}
   ${log?`<section class="panel"><h2>さいきんの しあい</h2><div class="loglist">${log}</div></section>`:""}`;
 }
 
@@ -4968,7 +4990,7 @@ function viewNotes(g){
       ?`${ptipBlock(e.id)}<div class="voice"><textarea id="pc-${e.id}" maxlength="300" placeholder="一言 ほめてあげてください">${esc(own(pcText,e.id)?pcText[e.id]:e.parent)}</textarea>${micBtn("pc-"+e.id)}</div><div class="row"><button class="ghost" data-pcsave="${e.id}" type="button"${pcBusy===e.id?" disabled":""}>${pcBusy===e.id?"ほぞん中…":"コメントをほぞん"}</button><button class="ghost" data-pccancel="${e.id}" type="button">${handoff===e.id?"とじる":"やめる"}</button></div>`
       :(e.parent?`<div class="parent"><span class="k">おうちの人</span>${esc(e.parent)}</div>`:`<div class="row"><button class="ghost" data-pc="${e.id}" type="button">おうちの人コメントを書く(+10 XP)</button></div>`);
     const del=confirmDel===e.id
-      ?`<div class="row"><span class="muted">このノートを消しますか? (XP と そざいも へるよ)</span><button class="ghost" data-delyes="${e.id}" type="button" style="color:var(--kick)">消す</button><button class="ghost" data-delno type="button">やめる</button></div>`
+      ?`<div class="row"><span class="muted">このノートを消しますか? (XP${HIDE.craft?"":" と そざい"}も へるよ)</span><button class="ghost" data-delyes="${e.id}" type="button" style="color:var(--kick)">消す</button><button class="ghost" data-delno type="button">やめる</button></div>`
       :`<div class="row"><button class="ghost" data-del="${e.id}" type="button" style="font-size:.8rem">消す</button></div>`;
     return `<article class="note" id="note-${esc(e.id)}" data-date="${esc(e.date)}" data-id="${esc(e.id)}" tabindex="-1"><div class="top"><span class="date">${esc(fmtDate(e.date))}<span class="tag">${kind}</span>${w||temp?`<span class="wx">${w?w[1]+" "+w[2]:""}${w&&temp?" ":""}${temp}</span>`:""}</span><span class="xp">+${g.per[e.id].sum} XP</span></div>
     ${e.place?`<p><span class="k">場所</span>${esc(e.place)}</p>`:""}
@@ -5673,8 +5695,8 @@ function hdHTML(L){const H=L.hd, sc=H.sc, who=H.who, ph=H.ph, own=sc.zone==="own
 // v25.7 live.dr = {k: "tr" | "kb", sc, who, ph, t0 (スタート), msg, bonus, badge, res, t1 (the end), sy}. tr: ph "ready" | "run" (he
 // dribbles, run ms) | "chase" (ts: the steal) | "show", el (ms to his tap). kb: ph "ready" | "look" (ms) | "turn" (t2: the ball is
 // there) | "show", see (the side he looks at now), saw {l, r}, pick ("l" | "r" | "back" | "": too late). Nothing of it is saved but the bonus.
-const trDue=L=>!!TORI&&!L.auto&&!L.trN&&(L.pl||0)>0&&L.pl>=Math.min(2,L.res.ev.filter(e=>e.play&&!e.play.coach).length);
-const kbDue=(L,p)=>!!KUBI&&!L.auto&&!L.kbN&&!p.coach&&p.kind==="sure"&&(L.rvN||0)<RECVN;
+const trDue=L=>!!TORI&&!HIDE.tori&&!L.auto&&!L.trN&&(L.pl||0)>0&&L.pl>=Math.min(2,L.res.ev.filter(e=>e.play&&!e.play.coach).length);
+const kbDue=(L,p)=>!!KUBI&&!HIDE.kubi&&!L.auto&&!L.kbN&&!p.coach&&p.kind==="sure"&&(L.rvN||0)<RECVN;
 const drStop=L=>{clearTimeout(L.drT); clearInterval(L.drTick); clearTimeout(L.kbSeeT);};
 function trStart(L){L.trN=1; const w=L.trWho||{h:{n:heroName(),hero:true},a:{n:"すけっと",helper:true},b:{n:"すけっと",helper:true}};
   return {k:"tr",sc:trScene(),who:w,ph:"ready",t0:0,run:0,ts:0,t1:0,el:0,res:"",msg:"",bonus:"",badge:null};}
@@ -5991,6 +6013,7 @@ $("#view").addEventListener("click",async e=>{
   if(b.dataset.otdeco){otterPlay(b.dataset.otdeco);return;} // v26.2
   if(b.dataset.otqz){await otQuizTap(b.dataset.otqz);return;} // v26.11
   if(b.id==="otDance"){otDanceGo();return;} // v26.12
+  if(b.id==="oyFeed"){await oyFeed();return;} // v26.25
   if(b.id==="otGoTeach"){go("otter"); const f=$("#otQ"); if(f)f.scrollIntoView({block:"start"}); return;} // v26.9
   if(b.dataset.otwaza){otWazaShow(b.dataset.otwaza);return;} // v26.7
   if(b.dataset.otshow){await otterSet({show:b.dataset.otshow});return;}
@@ -6217,8 +6240,8 @@ function celebrate(before,gain,after,ticket,handoff,opt){
   const gained=UNLOCKS.filter(x=>x[0]>before.level&&x[0]<=after.level), looks=gained.map(x=>x[1]), lookCrop=gained.some(x=>x[2]==="full")?"":"up";
   const starUp=after.stars>before.stars;
   // v13: the materials this note brought, and a piece it made possible to make.
-  const gm=gain.mat, matGot=gm&&MATS.some(([k])=>gm[k])?`<div class="matgot"><b>そざい ゲット!</b>${MATS.filter(([k])=>gm[k]).map(([k,nm])=>`<span title="${nm}">${matIcon(k)}+${gm[k]}</span>`).join("")}</div>`:"";
-  const newMake=gameReady&&!live&&before.mat?GEARIDS.filter(id=>canMake(after,id)&&!canMake(before,id)):[];
+  const gm=HIDE.craft?null:gain.mat, matGot=gm&&MATS.some(([k])=>gm[k])?`<div class="matgot"><b>そざい ゲット!</b>${MATS.filter(([k])=>gm[k]).map(([k,nm])=>`<span title="${nm}">${matIcon(k)}+${gm[k]}</span>`).join("")}</div>`:"";
+  const newMake=!HIDE.craft&&gameReady&&!live&&before.mat?GEARIDS.filter(id=>canMake(after,id)&&!canMake(before,id)):[];
   const gp=gain.pts, ptGot=gp&&PTKINDS.some(([t])=>gp[t])?`<div class="matgot ptgot"><b>練習ポイント ゲット!</b>${PTKINDS.filter(([t])=>gp[t]).map(([t,n,i])=>`<span>${i}${n} +${gp[t]}</span>`).join("")}${gameReady&&!(live&&!live.done)&&PTKINDS.some(([t])=>after.left&&after.left[t]>0)?`<button class="ghost mini" type="button" id="ovpt">使う</button>`:""}</div>`:""; // v23
   // v14 banners, right under the number because they say why it is there: a mission cleared, juggling targets, a best, first counts.
   const jc=o.note?jugOf(o.note):{}, jn=k=>(JUGS.find(x=>x[0]===k)||["",""])[1], firsts=J.first.filter(k=>jc[k]>=1), bn=[];
