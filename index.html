@@ -704,7 +704,7 @@ button.pt{min-width:48px;min-height:48px;justify-content:center;cursor:pointer;z
 .pt.opp:not(.gk)::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:50%;border:2px solid #ff6a58}
 .pt.opp:not(.gk) .ava{position:absolute;left:50%;top:50%;width:32px;height:32px;margin:-16px 0 0 -16px;border:0;border-radius:0;background:none}
 .pt.opp.gk .ava{height:32px;border-color:#e8c21a;background:linear-gradient(170deg,#8a4a44,#47201d)}
-.pt.opp.gk{z-index:3;top:53px;transform:translate(-50%,0)}
+.pt.opp.gk{z-index:3;top:53px;transform:translate(-50%,0)}.pt.opp.gk.gkp1{top:calc(53px + 5%)}.pt.opp.gk.gkp2{top:calc(53px + 10%)} /* v26.31 */
 .pd{position:absolute;transform:translate(-50%,-50%);min-width:48px;min-height:44px;border:2px dashed #1a1a22;border-radius:22px;background:#ffd34f;color:#1a1a22;font:inherit;font-size:clamp(.62rem,2.9vw,.78rem);font-weight:800;padding:0 6px;white-space:nowrap;cursor:pointer;z-index:2}
 .pball{position:absolute;width:17px;height:17px;margin:-8.5px 0 0 -8.5px;background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACIAAAAiBAMAAADIaRbxAAAAKlBMVEUAAAAMDBQrJzpEQVlfYHOHhpGgpLLDxs7h3OT6+vr8/Pz9/f39/v3+/v6o0bVYAAAAAXRSTlMAQObYZgAAAbBJREFUeNpFkj1oFFEUhb/7ZiaJf8lclGghCjGWwuyPplFZRKxEthFELESITQq3sbWyiZWVYGUhBFNEUipYRIgi+JMNmjTLboYUIhY7LwR0dJn3LGYltzhcDufCPfAJAChABoAASFz63gIGIB5LAK4Lw9Ez66qqOjmrZUaie7PvgOjq22Z5rk9rS90FnfzYvXNXwSDRhZnxXtRcIKsvN2MC5NLKA8vYlcM/fu/sDzZzQ7z6KQXYQerRkmAAZz2kExm2BXEI+Bgput8VlwKhQIDnxI2R9z2fAiaGPKP3iL/PsvQkiChw5FV+HsKHx28BqOrcRkVVVbX2pKJqIGrl9wE4+IIEQhjddrtl5TUiMLQaLptuAjSlQYBhuuiLawBcqz5mCsPqliRYQLYAMDipiQuAcOJ16awdoLd7GRittykSgj+Dcz/3VRdPzV0cmfmAY9Pg+JzyPKmOV27DtwLji+BNZ/7oofX6V0snxQpytgM3W9uLDJaJBlmA/AKOfdmAforzucEDrPwXiwELOGDA8EM8ULShXcIgQxCmoG/xFkLAw+kEipdlvT18hgCZvXWo/wAWWpMYtRpQIgAAAABJRU5ErkJggg==) center/100% 100% no-repeat;z-index:4;pointer-events:none}
 .pball.fly{width:27px;margin-left:-18.5px;background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAAiBAMAAADmLDdjAAAALVBMVEUAAAAMDBQrJzpEQVlfYHOHhpGgpLLDxs7h3OT6+vr8/Pz9/f39/v3+/v7/9v8k9INWAAAAAXRSTlMAQObYZgAAAj5JREFUeNptkz9MFEEUxn9zu8s/PdgRow0RuMPWLHcHNP4hAlbGXKHGGAtjIg2F15hQWdnYUZlQWZgQgWAusUEBgwkaE0HOfxQed7dSGKORHXKFh5fdtbgV9ozTTGa+ed/73vveCOqXMAF8BRD5HxRsYax56b3ZZAFcEmYYi67lJzbPdMznALIXxT42s/C2GBmuGLduvgSM8y/SZjjVTKFJTibnClPyyJvCjVEZznc5vmucGmgtGukpnFQ2baKFRZ5dvqNoOtf+7ddOi7ZRCes0V1ZtgB1EypgTe5zRZzbgKR/sNgeVAVMHYFIMoTTwTYRb+CrxbEAHCqyq50OWAA2fY1caXhV9G4QOxIN0UHHM4hS/H5xQnYDYlyKBw/OVk6Df7bhW32cp5dinXimllDJ5v1fKOh+MTOU2AAcfYdW0wEx7l4hB45ZXrr1axwAdPq8LfnpxyGx6Tk86C6TFYE5zIwsFLSFAAT3utvAGAS4kJoihj0A055WUDSslYdkKEKUYQe3loEBPJH1PA/S2p//OxPoBiuVhoDGVw7XCHu1W+783J6bjY6cbBl7jsRGO81izeWglWnuvw0c3zOm72mL+3tHou9QHRd5GBf1snjiUiIu+PFzNbE1TzWJUHQFEs64TiZlatwmMmMCPZfD/xhFd+tLXJQEjDcwCTtBPKPcDygQPqNbu6nzwATcHOaCzztvgj8RgW+Er9jiBfITFcY5b4D5G7c/ErJ/0bJTvjNfODqF5aXnidZfwdxKpPYg/7XPGXvKHaooAAAAASUVORK5CYII=);transform-origin:18.5px 8.5px}
@@ -718,7 +718,7 @@ button.pt{min-width:48px;min-height:48px;justify-content:center;cursor:pointer;z
   .pt.mine{transition:left .5s ease-out,top .5s ease-out} /* v21: the dribbler runs with the ball */
   .pfx.flip{animation-name:pfxm}@keyframes pfxm{from{transform:translate(-50%,-50%) scale(-.4,.4);opacity:.3}}
   .pfx.old{animation:none}
-  .pt.opp.gk{transition:left .5s ease-out}.pt.opp.gk.gkmv{animation:gkmv .45s ease-out}@keyframes gkmv{from{left:var(--gx)}} /* v26.30: the keeper goes with the ball */
+  .pt.opp.gk{transition:left .5s ease-out,top .6s ease-out}.pt.opp.gk.gkmv{animation:gkmv .45s ease-out}@keyframes gkmv{from{left:var(--gx)}} /* v26.30: the keeper goes with the ball */
   .pt.opp.gk .ava,.pkkeeper .ava{animation:gksw 1.4s ease-in-out infinite alternate}@keyframes gksw{from{transform:translateX(-3px)}to{transform:translateX(3px)}}
   .pt.opp.gk.dvl .ava{animation:none;transform:rotate(-30deg)}.pt.opp.gk.dvr .ava{animation:none;transform:rotate(30deg)}}
 /* v25.5: the dribble's dust while he runs: it grows pale and is gone (without motion it stands there for that time, then goes) */
@@ -5630,10 +5630,11 @@ function playArm(id){const L=live, S=L&&!L.done?L.scene:null; if(!S||S.busy||S.o
 const DRIBDUST=1;
 function playTap(t,to){const L=live, S=L&&!L.done?L.scene:null; if(!S||S.busy||S.over||S.lost||S.rv)return; // v22.1 S.lost: no move while he looks at a mistake (no button is on then)
   const sc=L.res.ev[S.ei].play, st=S.st, wz=t!=="shot"&&S.wz?playWaza(sc,S,playOptions(sc,st)).find(x=>x.id===S.wz&&x.grp===t)||null:null; // the chosen one, when it fits this tap
-  const r=playAct(sc,st,t,to,Math.random(),wz?wz.lv:0); if(!r)return; S.sp=null; // the sign of a pass into space goes with any other play
+  let r=playAct(sc,st,t,to,Math.random(),wz?wz.lv:0); if(!r)return; S.sp=null;
+  if(PRESS&&t==="shot"&&r.q>0&&S.pr>0){const ok=Math.random()<PRESSSHOT[S.pr][r.q===2?0:1]; r={ok,goal:ok,q:r.q,q0:r.q0,gk:!ok,pr:S.pr};} // v26.31 // the sign of a pass into space goes with any other play
   if(wz){S.wzUsed++; S.wz="";} else if(t==="pass"&&S.wz&&WZ[S.wz]&&WZ[S.wz][1]==="drib")S.wz=""; // a ドリブル わざ chosen, then a pass: the dribble is gone with the first move
-  const cn=sc.who[st.car].n, at=st.pos[st.car], aim=t==="shot"?PZ[to]:t==="drib"?sc.s:st.pos[to], end=r.ok?aim:t!=="shot"||(!r.q&&to!==sc.k)?[(at[0]+aim[0])/2,(at[1]+aim[1])/2]:to===sc.k||to==="C"?[PKX[sc.k],15]:[to==="L"?13:87,2]; // cut half way; a shot: caught by the keeper or wide of the post
-  const fxk=r.ok?(t==="shot"?"goal":""):t!=="shot"||(!r.q&&to!==sc.k)?"block":to===sc.k?"save":""; // v19: the picture at the end of the ball's way (none for a shot that missed: the words say 外れた)
+  const cn=sc.who[st.car].n, at=st.pos[st.car], aim=t==="shot"?PZ[to]:t==="drib"?sc.s:st.pos[to], end=r.ok?aim:r.gk?[typeof S.gkx==="number"?S.gkx:PKX[sc.k],15+r.pr*GKPY]:t!=="shot"||(!r.q&&to!==sc.k)?[(at[0]+aim[0])/2,(at[1]+aim[1])/2]:to===sc.k||to==="C"?[PKX[sc.k],15]:[to==="L"?13:87,2]; // cut half way; a shot: caught by the keeper or wide of the post
+  const fxk=r.ok?(t==="shot"?"goal":""):r.gk?"save":t!=="shot"||(!r.q&&to!==sc.k)?"block":to===sc.k?"save":""; // v19: the picture at the end of the ball's way (none for a shot that missed: the words say 外れた)
   S.busy=true; S.fx=null; const ofx=document.getElementById("pfx"); if(ofx)ofx.remove();
   const ball=document.getElementById("pball"); if(ball){if(t==="shot"){ball.classList.add("fly"); ball.style.transform=`rotate(${Math.round(Math.atan2(end[1]-at[1]-PLAYFEET,end[0]-at[0])*180/Math.PI)}deg)`;} // one unit is as long both ways, so this is the way it flies
     ball.style.left=end[0]+"%"; ball.style.top=(end[1]/1.15).toFixed(2)+"%";}
@@ -5738,6 +5739,7 @@ function playOver(sc,S,t,to,r,cn,wz){const from=S.st.pos[S.st.car], clear=t==="s
   const miss=(line,m)=>({goal:false,t:line,msg:m.join(" "),tip:m[1],head:m[0]});
   if(t==="pass")return miss(wz?`${cn}は ${wz.n}を 使ったけれど、相手に カットされた…`:`${cn}の パスは 相手に カットされた…`,r.q?PLAYMSG.tight:PLAYMSG.cut);
   if(t==="drib")return miss(wz?`${cn}は ${wz.n}を 使ったけれど、相手に 止められた…`:`${cn}の ドリブルは 相手に 止められた…`,r.q?PLAYMSG.tight:PLAYMSG.stop);
+  if(!r.goal&&r.gk)return miss(`${cn}の シュートは、前に 出て きた キーパーに 止められた…`,PRESSMSG.gk); // v26.31
   if(!r.goal)return miss(r.q?`${cn}の シュートは おしくも 外れた…`:to===sc.k?`${cn}の シュートは キーパーの 正面…`:`${cn}の シュートは 相手に ブロックされた…`,r.q?why:to===sc.k?PLAYMSG.keeper:PLAYMSG.block);
   const wl=wazaList(lastG).filter(x=>x.lv>0), sco=sc.who[S.st.car], pas=S.from?sc.who[S.from]:null; let line="";
   if(pas&&pas.hero){if(S.wzp&&own(WAZAAST,S.wzp))line=WAZAAST[S.wzp];} // v21: his pass is named after the わざ he chose for it (v17: one he knows, by chance)
@@ -5764,11 +5766,30 @@ function gkAt(base,b,fx){if(!GKMOVE||!b)return base; const bx=b[0];
   return Math.round(base+clamp((bx-50)*GKLEAN,-GKMAX,GKMAX));}
 // the keeper's span: o holds the x he was last drawn at (gkx), so that a redraw slides him from there once
 function gkHTML(L,o,x,fx){const was=o.gkx; o.gkx=x; const dv=GKMOVE&&fx&&fx.k==="goal"&&fx.at[0]!==x?(fx.at[0]<x?" dvl":" dvr"):"";
-  return `<span class="pt opp gk${GKMOVE&&typeof was==="number"&&was!==x?" gkmv":""}${dv}" id="pgk" style="left:${x}%${GKMOVE&&typeof was==="number"&&was!==x?`;--gx:${was}%`:""}">${OPPFIG("gk",oppRed(L))}<span class="pn">キーパー</span></span>`;}
+  return `<span class="pt opp gk${GKMOVE&&typeof was==="number"&&was!==x?" gkmv":""}${dv}${PRESS&&o.pr?" gkp"+o.pr:""}" id="pgk" style="left:${x}%${GKMOVE&&typeof was==="number"&&was!==x?`;--gx:${was}%`:""}">${OPPFIG("gk",oppRed(L))}<span class="pn">キーパー</span></span>`;}
 function gkTo(S,b){const g=document.getElementById("pgk"), L=live; if(!g||!GKMOVE||!L||L.scene!==S)return; const x=gkAt(PKX[L.res.ev[S.ei].play.k],b,null);
   g.classList.remove("gkmv","dvl","dvr"); g.style.left=x+"%"; S.gkx=x;}
+// v26.31 つめてくる: S.pms how long the chance has waited for him (ms), S.pr the pressure (0-2), S.pst the picture it was measured on
+const PRESS=1, PRESSMS=[3000,6000], PRESSSHOT=[[1,.35],[.8,.25],[.6,.15]], DFSTEP=6, GKPY=6; // GKPY: how far (units) the ball is held in front of the line, for each step out
+const PRESSMSG={up:["キーパーと 相手が つめて きた! 早く 打とう!","もっと つめて きた! 急いで!"],gk:["キーパーに 止められた…","チャンスでは、早めに シュートしよう!"],help:"ゆっくり して いると、キーパーと 相手が つめて くるよ。 "};
+function pressSync(S){if(S.pst!==S.st){S.pst=S.st; S.pms=0; S.pr=0;}}
+const pressIdle=S=>!S.busy&&!S.over&&!S.lost&&!S.rv&&!S.dash;
+// the nearest opponent steps towards the ball (playMove's step)
+function pressStep(st){const ball=st.pos[st.car], o=st.out||[]; let n=-1, nl=1e9;
+  st.d.forEach((p,i)=>{if(o.indexOf(i)>=0)return; const l=Math.hypot(ball[0]-p[0],ball[1]-p[1]); if(l<nl){nl=l;n=i;}});
+  if(n<0)return null; const p=st.d[n], go=clamp(nl-PLAYKEEP,0,DFSTEP); if(!(go>0))return null;
+  return st.d.map((q,i)=>i===n?[Math.round(p[0]+(ball[0]-p[0])/nl*go),Math.round(p[1]+(ball[1]-p[1])/nl*go)]:q);}
+let pressAt=0;
+function pressTick(){const now=Date.now(), dt=pressAt?clamp(now-pressAt,0,500):0; pressAt=now; const L=live, S=L&&!L.done?L.scene:null;
+  if(!PRESS||!S||tab!=="match"||document.hidden||!pressIdle(S)||!document.getElementById("pitch"))return;
+  pressSync(S); S.pms+=dt; const lv=S.pms>=PRESSMS[1]?2:S.pms>=PRESSMS[0]?1:0; if(lv<=S.pr)return;
+  const st=S.st, d0=st.d; S.pr=lv; const d=pressStep(st); if(d)st.d=d; // the same picture (st): its clock goes on
+  S.mv=d?{pos:st.pos,d:d0}:null; S.msg=PRESSMSG.up[lv-1]; say(S.msg);
+  const f=document.activeElement, fid=f&&f.id&&document.getElementById("pitchBox")&&document.getElementById("pitchBox").contains(f)?f.id:"";
+  renderView(); S.mv=null; if(fid){const g=document.getElementById(fid); if(g){try{g.focus({preventScroll:true});}catch(e){g.focus();}}}}
+setInterval(pressTick,250);
 const MXICON=k=>`<i class="mx mx-fx_${k} pico" aria-hidden="true"></i>`;
-function pitchHTML(L){const S=L.scene, sc=L.res.ev[S.ei].play, st=S.st, at=st.pos[st.car], ops=S.over||S.busy||S.lost||S.rv?[]:playOptions(sc,st), rv=S.rv;
+function pitchHTML(L){const S=L.scene; if(PRESS)pressSync(S); const sc=L.res.ev[S.ei].play, st=S.st, at=st.pos[st.car], ops=S.over||S.busy||S.lost||S.rv?[]:playOptions(sc,st), rv=S.rv;
   const xy=p=>`left:${p[0]}%;top:${(p[1]/1.15).toFixed(2)}%`;
   const mv=S.mv, from=(p,q)=>mv&&q&&(q[0]!==p[0]||q[1]!==p[1])?`;--fx:${q[0]}%;--fy:${(q[1]/1.15).toFixed(2)}%`:"", mc=(p,q)=>from(p,q)?" pmv":""; // v21: drawn once after a move: slides from q to p
   const face=k=>{const w=sc.who[k]; return w.hero?heroBust(lastG,"pp"+k):w.mate?pixSVG(mateOpts(w.mate),"pp"+k):`<div class="helper">?</div>`;};
@@ -5806,7 +5827,7 @@ function pitchHTML(L){const S=L.scene, sc=L.res.ev[S.ei].play, st=S.st, at=st.po
     <div class="ppitch${rv?" rv":""}" id="pitch"><svg class="plines" viewBox="0 0 100 115" preserveAspectRatio="none" aria-hidden="true"><path d="M14 0v36h72V0M0 113h100" fill="none" stroke="#e9f5ec" stroke-width=".8" opacity=".85"/><path d="M38 36a12 9 0 0 0 24 0" fill="none" stroke="#e9f5ec" stroke-width=".8" opacity=".85"/></svg>
     <div class="pgoal">${zones}</div>${rings}${spl}${opp}${dr}${back}${pl}<span class="pball" id="pball" style="${xy(bp)}"></span>${fx}${rvx}${spb}${dsx}${bdx}</div>
     <p class="pmsg" id="pmsg">${esc(S.msg||(rv?RVMSG.start:(at[1]>PLAYFAR?PLAYMSG.startFar:PLAYMSG.start)+(SPACE&&st.moves<PLAYMOVES&&!pbOf(game,"ps")?" "+SPMSG.tip:"")))}</p>${S.bonus?`<p class="pbonus" id="pbonus">${esc(S.bonus)}</p>`:""}
-    <p class="plhint">${rv?RVMSG.help:"味方を タップで パス、ゴールを タップで シュート。 "+(SPACE?SPMSG.help:"")+"赤い 丸は 相手の 足が とどく ところ。 パスや ドリブルの あとは、みんなが 動くよ。"}</p>
+    <p class="plhint">${rv?RVMSG.help:"味方を タップで パス、ゴールを タップで シュート。 "+(SPACE?SPMSG.help:"")+(PRESS?PRESSMSG.help:"")+"赤い 丸は 相手の 足が とどく ところ。 パスや ドリブルの あとは、みんなが 動くよ。"}</p>
     </div>`;}
 
 // v25.6 しかける? パス?: live.hd = {sc (the picture), who (the names of the chance that follows), ph: "ready" (the grass and what to look
