@@ -1004,6 +1004,7 @@ function bikePass(b){const n=BIKE?bikeRides(b):0, g=bikeGain(n); return {n,days:
 // v26 カワウソ: profile.otter {name, born, fed {"YYYY-MM-DD": n}}. Fish: OTSTART, and one for each note or mission record saved from born on
 // (OTDAY a day at most, by the day it was saved). What it has eaten (the sum of fed) picks its stage. Counted every time; only the feeding is saved.
 const PGATE=1, PGMIN=10, OTDROOM=1; // v26.27 大人クイズ before the family's stamps and comments (0: anyone presses them, v26.26), the minutes one answer holds; the diary in the otter's room (0: in the week only)
+const OTEATPIC=1; // v26.33 the eat pictures hold the food he gave (0: always the fish, as v26.32)
 const OTASKUP=1; // v26.32 the otter asks him to teach it in its room only (no home card), the question card right under the feed buttons (0: as v26.31)
 const OTNEAR=1; // v26.28 the feed buttons right under the room, and the room scrolled into view when he feeds it (0: as v26.27)
 const OTDIARY=1; // v26.26 the long diary of the week (0: the 4 sentences of v26.2)
@@ -1071,7 +1072,7 @@ async function otSetEat(){if(otSetGo||otBusy||!OTTER||!loaded()||!profReady||!la
     if(ch.am){const m=otterPass(profile,lastG.es,lastG.ms), up=m&&m.st>o.st, nf=m&&otFacts(m)>otFacts(o), nd=m&&OTDECO.find(x=>o.fed<x[2]&&m.fed>=x[2]), nfd=OTFOOD&&m&&OTFOODS.find(x=>o.fed<x[2]&&m.fed>=x[2]);
       otSay=up?`🎉 ${o.name}が 大きく なった! 「${OTSTAGES[m.st][1]}」に なったよ!${m.st>=4?" 友だちも 来たよ!":""}`:nd?`${OTICO?"🎉":"🎁"} 「${nd[1]}」が へやに 来たよ!`:nf?(OTICO?"📓":"📖")+" まめちしきが ふえたよ! 読んでね。"
         :`モグモグ… セット して くれた 朝ごはん${OTFOOD?`(${otFoodName(st.k)})`:""}、 おいしかったよ! ありがとう!${d===today()&&new Date().getHours()<11?" 今日も 元気に いってらっしゃい!":""}`;
-      if(nfd)otSay+=` 🎉 新しい エサ「${nfd[1]}」も あげられる ように なったよ!`; otEat=!up&&!nd; otHop=up||!!nd; {const fmn=OTFAM?otFamNew(o,m):""; if(fmn){otSay=up?otSay+" "+fmn:fmn; otHop=true; otEat=false;}}}
+      if(nfd)otSay+=` 🎉 新しい エサ「${nfd[1]}」も あげられる ように なったよ!`; otEat=!up&&!nd; otEatK=st.k||"fish"; otHop=up||!!nd; {const fmn=OTFAM?otFamNew(o,m):""; if(fmn){otSay=up?otSay+" "+fmn:fmn; otHop=true; otEat=false;}}}
     render(); if(ch.am&&tab==="otter")say(otSay); otAfter();}
   finally{otSetGo=false;}}
 async function otterSet2(on){if(otBusy||!OTSET||!OTTER||!loaded()||!profReady||!lastG)return; const o=otterPass(profile,lastG.es,lastG.ms); if(!o)return;
@@ -3255,10 +3256,24 @@ function otterSVG(f,cls,lk){if(!OTART)return otterSVG0(f,cls,lk); // no lk: the 
   return `<svg class="otsvg${cls?" "+cls:""}" viewBox="0 0 64 64" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${otSvgC[ck]}</svg>`;}
 // the friend moves: frames one after another (CSS; the first frame only with reduced motion). idle: breath, breath, blink; happy: joy; eat: eat; sleepy: breath.
 const OTFRM={idle:["breath0","breath1","breath2","breath3","breath0","breath1","breath2","breath3","blink0","blink1","blink2","blink3"],happy:["joy0","joy1","joy2","joy3"],eat:["eat0","eat1","eat2","eat3"],sleepy:["breath0","breath1","breath2","breath3"]};
-function otFriendSVG(f,cls){const fr=OTFRM[f]||OTFRM[f==="ball"||f==="stone"?"happy":"idle"], n=fr.length, ck="fr|"+fr.join();
-  if(!otSvgC[ck])otSvgC[ck]=fr.map((k,i)=>`<g class="otan otan${n}${i?"":" k0"}" style="animation-delay:${((i-n)*0.3).toFixed(1)}s">${otSvgC["fa|"+k]||(otSvgC["fa|"+k]=otRects(otRows("fa|"+k,OTPX.fa[k]),c=>c==="."?"":OTPX.p[c]))}</g>`).join("");
+function otFriendSVG(f,cls){const fr=OTFRM[f]||OTFRM[f==="ball"||f==="stone"?"happy":"idle"], n=fr.length, fk=OTEATPIC&&f==="eat"&&otEatK!=="fish"?otEatK:"", ck="fr|"+fr.join()+(fk?"|"+fk:"");
+  const fz=k=>{if(!fk)return otSvgC["fa|"+k]||(otSvgC["fa|"+k]=otRects(otRows("fa|"+k,OTPX.fa[k]),c=>c==="."?"":OTPX.p[c])); // v26.33 its food on the eat frames
+    const g=otRows("fa|"+k,OTPX.fa[k]).map(r=>r.slice()), fo=otFishSwap(g,{},50,fk,otUnder(otRows("fa|breath0",OTPX.fa.breath0),0)); return otRects(g,c=>c==="."?"":OTPX.p[c])+fo;};
+  if(!otSvgC[ck])otSvgC[ck]=fr.map((k,i)=>`<g class="otan otan${n}${i?"":" k0"}" style="animation-delay:${((i-n)*0.3).toFixed(1)}s">${fz(k)}</g>`).join("");
   return `<svg class="otsvg otfsvg${cls?" "+cls:""}" viewBox="0 0 50 50" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${otSvgC[ck]}</svg>`;}
 const otIco=k=>OTART?otDecoSVG(k).replace('class="otdsvg"','class="otdsvg ico"'):""; // v26.4
+// v26.33 what it eats now (set by a feed, a breakfast, a set breakfast); the eat frames hold this food
+let otEatK="fish";
+function otFoodG(k){if(!own(OTFOODPX.d,k))return ""; const d=OTFOODPX.d[k]; const ck="fg|"+k; if(!otSvgC[ck])otSvgC[ck]=otRects(otRows(ck,d.r),c=>c==="."?"":(d.p||OTFOODPX.p)[c]); return otSvgC[ck];}
+// removes the fish from the rows g (W wide; col: colours put over them) and gives the food's picture for where it was
+function otFishSwap(g,col,W,k,fill){if(!OTEATPIC||!k||k==="fish"||!own(OTFOODPX.d,k))return ""; const fish=new Set(OTPX.blue); let x0=W,y0=W,x1=-1,y1=-1;
+  g.forEach((row,y)=>row.forEach((c,x)=>{if(fish.has(c)){if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y;}}));
+  if(x1<0)return "";
+  g.forEach((row,y)=>row.forEach((c,x)=>{if(fish.has(c)){row[x]=fill(x,y); delete col[y*W+x];}}));
+  const d=OTFOODPX.d[k], bw=x1-x0+1, bh=y1-y0+1, up=bh>bw*1.2, L=Math.max(bw,bh)*1.05, r=d.h/d.w, hh=Math.min(L*r,L*.6), ww=hh/r, cx=(x0+x1+1)/2, cy=(y0+y1+1)/2;
+  return `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)})${up?" rotate(-70)":""}"><svg x="${(-ww/2).toFixed(1)}" y="${(-hh/2).toFixed(1)}" width="${ww.toFixed(1)}" height="${hh.toFixed(1)}" viewBox="0 0 ${d.w} ${d.h}" overflow="visible">${otFoodG(k)}</svg></g>`;}
+// the colour under the fish: the same place of a frame without it (moved by the head rows), or nothing
+const otUnder=(rows,dy)=>(x,y)=>{const r=rows[y-dy], c=r?r[x]:"."; return c&&OTPX.blue.indexOf(c)<0?c:".";};
 // v26.5 the otter moves: its frames one after another (like the friend), with its clothes on each frame.
 const OTMOVE=1;
 function otMoveFr(k,lk){const f=k.slice(k.indexOf("_")+1), g0=otRows("m|"+k,OTPX.m[k]), g=g0.map(r=>r.slice()), A=OTPX.ma[k], col={}, dress=lk.dress||"", team=lk.color||"#2f7bff", fish=new Set(OTPX.blue);
@@ -3267,12 +3282,13 @@ function otMoveFr(k,lk){const f=k.slice(k.indexOf("_")+1), g0=otRows("m|"+k,OTPX
   if(dress==="scarf")put("scarf",c=>own(OTPX.sb,c)?otShade(team,OTPX.sb[c]):OTPX.p[c]);
   if(dress==="band")put("band");
   if(lk.medal)put("medal"); // the master's eat frames have no medal: OTPX.ml.medal (only eat frames)
-  return otRects(g,(c,x,y)=>c==="."?"":col[y*50+x]||OTPX.p[c]);}
-function otMoveSVG(st,kind,lk,cls){const sn=OTSTG[st], q=OTPX.mq[sn], fr=q[kind]||q.idle, n=fr.length, sc=OTPX.mk[sn], ck="mv|"+sn+"|"+kind+"|"+(lk.dress||"")+","+(lk.color||"")+","+(lk.medal?1:0);
+  let fo=""; if(OTEATPIC&&lk.food&&f.indexOf("eat")===0){const sn=k.slice(0,k.indexOf("_")), bk=sn+"_"+OTPX.mq[sn].idle[0]; fo=otFishSwap(g,col,50,lk.food,otUnder(otRows("m|"+bk,OTPX.m[bk]),(OTPX.ma[k]|0)-(OTPX.ma[bk]|0)));} // v26.33
+  return otRects(g,(c,x,y)=>c==="."?"":col[y*50+x]||OTPX.p[c])+fo;}
+function otMoveSVG(st,kind,lk,cls){const sn=OTSTG[st], q=OTPX.mq[sn], fr=q[kind]||q.idle, n=fr.length, sc=OTPX.mk[sn], ck="mv|"+sn+"|"+kind+"|"+(lk.dress||"")+","+(lk.color||"")+","+(lk.medal?1:0)+(OTEATPIC&&lk.food?","+lk.food:"");
   if(!otSvgC[ck])otSvgC[ck]=`<g transform="translate(${sc[1]} ${sc[2]}) scale(${sc[0]})">${fr.map((f,i)=>`<g class="otan otan${n}${i?"":" k0"}" style="animation-delay:${((i-n)*0.3).toFixed(1)}s">${otMoveFr(sn+"_"+f,lk)}</g>`).join("")}</g>`;
   return `<svg class="otsvg otmove${cls?" "+cls:""}" viewBox="0 0 64 64" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${otSvgC[ck]}</svg>`;}
 // which move: a fish = eat, a pat = joy, else idle; none when hungry or playing (the still pictures)
-function otMoveLk(o,mood){const lk=otLook(o); if(OTMOVE&&OTART)lk.move=otEat?"eat":otPlay||mood==="hungry"?"":otHop?"joy":"idle"; return lk;}
+function otMoveLk(o,mood){const lk=otLook(o); if(OTMOVE&&OTART)lk.move=otEat?"eat":otPlay||mood==="hungry"?"":otHop?"joy":"idle"; if(OTEATPIC&&otEat)lk.food=otEatK; return lk;}
 function otDecoSVG(k){if(!OTART)return otDecoSVG0(k); if(!own(OTPX.d,k))return ""; const d=OTPX.d[k];
   if(!otDecoC[k])otDecoC[k]=otRects(otRows("d|"+k,d.r),c=>c==="."?"":OTPX.p[c]);
   return `<svg class="otdsvg" viewBox="0 0 ${d.w} ${d.h}" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${otDecoC[k]}</svg>`;}
@@ -3432,7 +3448,7 @@ async function otterFeed(){if(otBusy||!OTTER||!loaded()||!profReady||!lastG)retu
   if(!(await otSave(fk!=="fish"?{fed,food}:{fed})))return;
   const n=otterPass(profile,lastG.es,lastG.ms), up=n&&n.st>o.st, nf=n&&otFacts(n)>otFacts(o), nd=n&&OTDECO.find(x=>o.fed<x[2]&&n.fed>=x[2]), nfd=OTFOOD&&n&&OTFOODS.find(x=>o.fed<x[2]&&n.fed>=x[2]);
   otSay=up?`🎉 ${o.name}が 大きく なった! 「${OTSTAGES[n.st][1]}」に なったよ!${n.st>=4?" 友だちも 来たよ!":""}`:nd?`${OTICO?"🎉":"🎁"} 「${nd[1]}」が へやに 来たよ!`:nf?(OTICO?"📓":"📖")+" まめちしきが ふえたよ! 読んでね。":pr?(fk!=="fish"?otFoodLine(o,fk)+" ":"モグモグ… ")+pr:OTBEG&&OTASK&&OTGROW&&!otTaughtToday(o)?(fk!=="fish"?otFoodLine(o,fk):"モグモグ… おいしい!")+" ねえ、 サッカーの こと 動画で 調べて 教えて くれる?":fk!=="fish"?otFoodLine(o,fk):OTTALK?OTEAT[otEatI++%OTEAT.length]:"モグモグ… おいしい! ありがとう!";
-  if(nfd)otSay+=` 🎉 新しい エサ「${nfd[1]}」も あげられる ように なったよ!`; otEat=!up&&!nd; otHop=up||!!nd; otPlay=""; {const fmn=OTFAM?otFamNew(o,n):""; if(fmn){otSay=up?otSay+" "+fmn:fmn; otHop=true; otEat=false;}} render(); say(otSay); otAfter();
+  if(nfd)otSay+=` 🎉 新しい エサ「${nfd[1]}」も あげられる ように なったよ!`; otEat=!up&&!nd; otEatK=fk; otHop=up||!!nd; otPlay=""; {const fmn=OTFAM?otFamNew(o,n):""; if(fmn){otSay=up?otSay+" "+fmn:fmn; otHop=true; otEat=false;}} render(); say(otSay); otAfter();
   const f=$("#otFeed"); if(f&&!f.disabled)f.focus(); else{const p=$("#otPet"); if(p)p.focus();} otSeeRoom();}
 // v26.14 breakfast: one more fish of today, given at once
 async function otterAsa(){if(otBusy||!OTASA||!OTTER||!loaded()||!profReady||!lastG)return; otShow=""; const o=otterPass(profile,lastG.es,lastG.ms); if(!o)return;
@@ -3442,7 +3458,7 @@ async function otterAsa(){if(otBusy||!OTASA||!OTTER||!loaded()||!profReady||!las
   if(!(await otSave(fk!=="fish"?{fed,am,food}:{fed,am})))return;
   const n=otterPass(profile,lastG.es,lastG.ms), up=n&&n.st>o.st, nf=n&&otFacts(n)>otFacts(o), nd=n&&OTDECO.find(x=>o.fed<x[2]&&n.fed>=x[2]), nfd=OTFOOD&&n&&OTFOODS.find(x=>o.fed<x[2]&&n.fed>=x[2]);
   otSay=up?`🎉 ${o.name}が 大きく なった! 「${OTSTAGES[n.st][1]}」に なったよ!${n.st>=4?" 友だちも 来たよ!":""}`:nd?`${OTICO?"🎉":"🎁"} 「${nd[1]}」が へやに 来たよ!`:nf?(OTICO?"📓":"📖")+" まめちしきが ふえたよ! 読んでね。":"モグモグ… 朝ごはん おいしい! ありがとう! 今日も 元気に いってらっしゃい!";
-  if(nfd)otSay+=` 🎉 新しい エサ「${nfd[1]}」も あげられる ように なったよ!`; otEat=!up&&!nd; otHop=up||!!nd; otPlay=""; {const fmn=OTFAM?otFamNew(o,n):""; if(fmn){otSay=up?otSay+" "+fmn:fmn; otHop=true; otEat=false;}} render(); say(otSay); otAfter();
+  if(nfd)otSay+=` 🎉 新しい エサ「${nfd[1]}」も あげられる ように なったよ!`; otEat=!up&&!nd; otEatK=fk; otHop=up||!!nd; otPlay=""; {const fmn=OTFAM?otFamNew(o,n):""; if(fmn){otSay=up?otSay+" "+fmn:fmn; otHop=true; otEat=false;}} render(); say(otSay); otAfter();
   const f=$("#otFeed"); if(f&&!f.disabled)f.focus(); else{const p=$("#otPet"); if(p)p.focus();} otSeeRoom();}
 // v26.15 the family: a row in the room, the line under the bar, a pat, the news when one comes
 let otFamJoy=-1, otFamI=0;
