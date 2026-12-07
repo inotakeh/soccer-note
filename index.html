@@ -2091,6 +2091,14 @@ const hdMs=g=>Math.max(HDMS[2],HDMS[0]-HDMS[1]*pbOf(g,"hd"));
 // one picture: しかける or パス half of the time each (so that one answer every time is no way through), mirrored half of the time
 function hdScene(){const ans=Math.random()<.5?"drib":"pass", t=rnd((HDPICK&&HDDIR>1?HDT.concat(HDT2):HDT).filter(x=>x.ans===ans)), f=Math.random()<.5, fx=p=>f?[100-p[0],p[1]]:p.slice();
   return Object.assign({},t,{h:fx(t.h),a:fx(t.a),b:fx(t.b),go:fx(t.go),d:t.d.map(fx)});}
+const HDGO=1; // v26.35: after a right pick near the other goal the chance goes on from the same picture (0: a picture of its own, as v26.34)
+const HDGOMSG={sub:"しかける? パス? の つづきだよ!",bar:"シュートへ 行くよ…",drib:"ぬいた! その まま シュートまで 行こう!",pass:"パスが 通った! ",pass2:"が ボールを 持って いるよ。 シュートを ねらおう!"};
+// the chance from where the picture ended: {pic {h, a, b, d, s}, car, out}, or null (the chance as it is)
+function hdGoPlan(H){const sc=H.sc, p=H.pl; if(!HDGO||!p||p.done||p.coach||H.res!=="ok"||sc.zone!=="opp")return null;
+  const A=hdAfter(H), car=H.pick==="pass"?sc.to:"h", out=H.pick==="drib"?A.out.slice():[];
+  const pic={h:A.h.slice(),a:sc.a.slice(),b:sc.b.slice(),d:sc.d.map(q=>q.slice()),s:null}, c=Object.assign({},p,pic);
+  if(p.kind==="sure"&&(playBest(c,{car,pos:{h:c.h,a:c.a,b:c.b},d:c.d,moves:0,out})!==1||playBest(c,playStart(c))!==1))return null; // a sure chance stays sure (its retry starts from playStart)
+  return {pic,car,out};}
 const hdKind=sc=>sc.ans==="drib"?"drib":sc.zone==="own"?"own":sc.cover?"cover":"two"; // why it is the right pick
 const hdSide=s=>s<0?"l":"r";
 const hdWhy=sc=>{const w=HDMSG.why[hdKind(sc)], o=HDPICK&&HDDIR>1&&sc.ans==="drib"?hdOpen(sc):[]; return o.length===1?w+" "+HDMSG.sideN[hdSide(-o[0])]+HDMSG.whyS1+HDMSG.sideN[hdSide(o[0])]+HDMSG.whyS2:w;}; // v25.6.2: and the free side
@@ -5600,7 +5608,8 @@ function liveTick(){if(!live||live.done||live.dr)return;
     say(HDMSG.title); if(tab==="match"){renderView(); playShow();} return;}
   if(nx.play&&!nx.play.done){clearInterval(live.timer);live.timer=null;live.scene={ei:live.shown+1,st:playStart(nx.play),from:"",drib:false,msg:"",over:null,busy:false,lost:false,tries:0,ball:null,wz:"",wzUsed:0,wzd:"",wzp:"",rv:null,rvP:null,dash:null,bonus:"",badge:null,sp:null,spd:false};
     if(nx.play.kind==="sure"&&!nx.play.coach&&(live.rvN||0)<RECVN){live.rvN=(live.rvN||0)+1; const r=recvSet(nx.play); live.scene.rv={P:r.P,at:r.m,h0:r.h0,n:0,mk:null,busy:false,fr:null}; holdUntil=Date.now()+400;} // v25.1 (a tap that was on its way when the pitch came up is not his first try)
-    say(nx.play.kind==="hard"?"むずかしい チャンス!":"大チャンス!"); if(tab==="match"){renderView(); playShow();} return;}
+    if(nx.play.hgo){const g=nx.play.hgo; nx.play.hgo=null; live.scene.st.car=g.car; live.scene.st.out=g.out.slice(); live.scene.msg=g.msg; live.scene.hgo=1;} // v26.35: on from しかける? パス?
+    say((nx.play.kind==="hard"?"むずかしい チャンス!":"大チャンス!")+(live.scene.msg?" "+live.scene.msg:"")); if(tab==="match"){renderView(); playShow();} return;}
   if(nx.pk&&!live.auto&&!live.pkd){clearInterval(live.timer);live.timer=null;live.pk=pkStart(); // v22: the shoot-out of a match he plays
     say("同点! PKせん!"); if(tab==="match"){renderView(); playShow();} return;}
   live.shown++; if(tab==="match")renderView();}
@@ -5843,7 +5852,7 @@ function pitchHTML(L){const S=L.scene; if(PRESS)pressSync(S); const sc=L.res.ev[
   // never moves under his finger: the ones he cannot use now are disabled, and the line above them says where he stands.
   const mine=!sc.coach&&!S.over&&!S.lost&&!rv&&sc.who[st.car].hero, wops=S.busy?playOptions(sc,st):ops, wl=mine?playWaza(sc,S,wops):[];
   const wall=sc.coach?[]:wazaList(lastG).filter(x=>x.lv>0&&x.grp!=="shoot");
-  const ptsub=sc.coach?`${esc(sc.who.h.n)}が ボールを 持った! キーパーの 君が 声で 教えよう。`:rv?RVMSG.title:"君が ボールを 持った! どうする?"; // the title's second half: its room is kept (.pth) when the ball is lost or the chance is over
+  const ptsub=sc.coach?`${esc(sc.who.h.n)}が ボールを 持った! キーパーの 君が 声で 教えよう。`:rv?RVMSG.title:S.hgo?HDGOMSG.sub:"君が ボールを 持った! どうする?"; // the title's second half: its room is kept (.pth) when the ball is lost or the chance is over
   const wzt=S.wzUsed>=PLAYWAZA?PLAYMSG.wzUsed:wl.length||S.over||S.lost?`わざを 使う(1つの チャンスで ${PLAYWAZA}回)`:PLAYMSG.wzNot;
   const wzbox=sc.coach?"":wall.length?`<div class="pwzbox" id="pwz"><p class="pwzt" id="pwzt">${wzt}</p><div class="chips pwz${MOREWAZA&&wall.length>8?" many":""}">${wall.map(x=>{const on=!S.busy&&wl.some(y=>y.id===x.id);
       return `<button type="button" data-wz="${x.id}" aria-pressed="${on&&x.id===S.wz}"${on?"":" disabled"} aria-label="${x.grp==="drib"?"ドリブル":"パス"}の わざ ${esc(x.n)}${x.lv===2?" ゴールド":""}"><small>${x.grp==="drib"?"ドリブル":"パス"}</small>${esc(x.n)}${x.lv===2?" ★":""}</button>`;}).join("")}</div></div>`
@@ -5860,7 +5869,7 @@ function pitchHTML(L){const S=L.scene; if(PRESS)pressSync(S); const sc=L.res.ev[
 // at) | "think" (the clock runs) | "show" (what his pick did, and why), ms (his clock), t0 (when it started), t1 (when it ended), pick,
 // res: "ok" | "ng" | "late", msg, bonus, badge, sy}. Nothing of it is saved but the bonus (playGot).
 const hdDue=(L,p)=>!!HANDAN&&!L.auto&&!L.hdN&&!p.coach&&!(p.kind==="sure"&&(L.rvN||0)<RECVN);
-function hdStart(L,p){L.hdN=1; return {sc:hdScene(),who:p.who,ph:"ready",ms:hdMs(L.base),t0:0,t1:0,pick:"",res:"",msg:"",bonus:"",badge:null};}
+function hdStart(L,p){L.hdN=1; return {pl:p,sc:hdScene(),who:p.who,ph:"ready",ms:hdMs(L.base),t0:0,t1:0,pick:"",res:"",msg:"",bonus:"",badge:null};}
 function hdTap(k,kb){const L=live, H=L&&!L.done?L.hd:null; if(!H)return;
   if(k==="start"){if(H.ph!=="ready")return; H.ph="think"; H.t0=Date.now(); if(HDPICK)holdUntil=H.t0+HDTAP; H.msg=HDPICK?(HDDIR?HDMSG.think2:HDMSG.think1):HDMSG.think; say(H.msg+" "+HDMSG.left+" "+H.ms/1000+HDMSG.sec);
     if(tab==="match"){renderView(); if(kb){const f=document.getElementById(HDPICK&&HDDIR?"hdd-l":"hdDrib"); if(f){try{f.focus({preventScroll:true});}catch(e){f.focus();}}}}
@@ -5871,13 +5880,14 @@ function hdTap(k,kb){const L=live, H=L&&!L.done?L.hd:null; if(!H)return;
   if(/^drib:[lr]$/.test(k)){if(H.ph!=="think"||Date.now()<holdUntil)return; H.side=k==="drib:l"?-1:1; k="drib";} // v25.6.2: the way he tapped
   if(/^pass:[ab]$/.test(k)){if(H.ph!=="think"||Date.now()<holdUntil)return; H.to=k.slice(5); k="pass";} else if(k==="pass"&&H.ph==="think")H.to=H.sc.ans==="pass"?H.sc.to:""; // v25.6.1: the mate he tapped (the old button: the free one)
   if(k==="drib"||k==="pass"){if(H.ph!=="think")return; clearTimeout(L.ptimer); hdOver(L,H,Date.now()-H.t0>=H.ms?"":k); return;} // a pick after the clock ran out is too late (a timer of a page in the background can come late)
-  if(k==="next"){if(H.ph!=="show"||Date.now()-H.t1<HDHOLD)return; const sy=H.sy; clearInterval(L.hdTick); L.hd=null; holdUntil=Date.now()+400; liveTick(); // the chance comes up where the picture was, under his finger: a second tap is none of its buttons
+  if(k==="next"){if(H.ph!=="show"||Date.now()-H.t1<HDHOLD)return; const sy=H.sy; clearInterval(L.hdTick); L.hd=null; if(H.go&&!H.pl.done){Object.assign(H.pl,H.go.pic); H.pl.hgo={car:H.go.car,out:H.go.out,msg:H.go.car==="h"?HDGOMSG.drib:HDGOMSG.pass+H.pl.who[H.go.car].n+HDGOMSG.pass2};} /* v26.35 */ holdUntil=Date.now()+400; liveTick(); // the chance comes up where the picture was, under his finger: a second tap is none of its buttons
     if(live===L&&L.scene&&typeof sy==="number")L.scene.sy=sy;}} // where the page stood before the picture
 // his pick (k: "drib" | "pass"), or the clock ran out (k ""): right picks in time bring the bonus
 function hdOver(L,H,k){if(live!==L||L.hd!==H||H.ph!=="think")return; clearInterval(L.hdTick);
   const sc=H.sc; H.ph="show"; H.t1=Date.now(); H.pick=k; H.res=!k?"late":k===sc.ans&&(k!=="pass"||!H.to||H.to===sc.to)&&(k!=="drib"||!H.side||HDDIR<2||hdBlock(sc,H.side)<0)?"ok":"ng";
   H.msg=H.res==="late"?HDMSG.late:H.res==="ok"?HDMSG.ok[k]:k==="pass"?(sc.ans==="pass"?HDMSG.mark:HDMSG.ng.pass):sc.ans==="drib"?HDMSG.sideNg:HDMSG.ng[hdKind(sc)==="cover"?"drib":hdKind(sc)];
   if(NEXTGO)(L.did=L.did||[]).push(["hd",H.res,sc.ans]); // v25.8
+  H.go=hdGoPlan(H); // v26.35
   const got=H.res==="ok"&&playGot(H,"hd"); say(H.msg+" "+hdWhy(sc)+(got?" "+H.bonus:""));
   if(HDAUTO){clearTimeout(L.ptimer); L.ptimer=setTimeout(()=>{if(live===L&&L.hd===H&&H.ph==="show")hdTap("next");},HDAUTO);} // v26.29
   if(tab==="match"){renderView(); const f=document.getElementById(HDAUTO?"hdMsg":"hdNext"); if(f){try{f.focus({preventScroll:true});}catch(e){f.focus();}}}} // the pick he pressed is gone: the next button has the focus
@@ -5920,7 +5930,7 @@ function hdHTML(L){const H=L.hd, sc=H.sc, who=H.who, ph=H.ph, own=sc.zone==="own
     <div class="ppitch hdp${own?" own":""}" id="hdPitch"><svg class="plines" viewBox="0 0 100 115" preserveAspectRatio="none" aria-hidden="true">${ph==="ready"?"":lines}</svg>${pitch}</div>
     ${time}${HDPICK&&HDDIR?"":HDPICK?`<div class="hdpick one"><button type="button" class="hdb drib${H.pick==="drib"?" on":""}" id="hdDrib" data-hd="drib"${think?"":" disabled"}>${HDMSG.drib1}<small>${HDMSG.dribS1}</small></button></div>`:`<div class="hdpick">${pick("drib")}${pick("pass")}</div>`}
     <p class="pmsg" id="hdMsg" tabindex="-1">${esc(H.msg||HDMSG.go)}</p>${H.bonus?`<p class="pbonus" id="hdBonus">${esc(H.bonus)}</p>`:""}${chk}
-    ${ph==="show"&&HDAUTO?`<div class="hdtime on drauto" id="hdAuto"><i style="animation-duration:${HDAUTO}ms;animation-delay:-${clamp(Date.now()-H.t1,0,HDAUTO)}ms" aria-hidden="true"></i><b>${KBMSG.go}</b></div>`
+    ${ph==="show"&&HDAUTO?`<div class="hdtime on drauto" id="hdAuto"><i style="animation-duration:${HDAUTO}ms;animation-delay:-${clamp(Date.now()-H.t1,0,HDAUTO)}ms" aria-hidden="true"></i><b>${H.go?HDGOMSG.bar:KBMSG.go}</b></div>`
      :ph==="show"?`<button type="button" class="primary" id="hdNext" data-hd="next">${HDMSG.next}</button>`:`<p class="plhint">${HDPICK?(HDDIR?HDMSG.help2:HDMSG.help1):HDMSG.help}</p>`}
     </div>`;}
 
