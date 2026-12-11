@@ -630,6 +630,20 @@ details.wz p{margin:0 0 8px;line-height:1.6} details.wz p b{display:block;font-s
 .otter .otplan,.otter .otteach{border:2px solid var(--rule);border-radius:12px;padding:8px 12px;margin:8px 0 0}
 .otter .otplan p{margin:4px 0}.otter .otplan-h{font-weight:800}.otter .otteach label{font-weight:800}
 .otter .otplan-t{font-size:1.1rem}.otbeg .otbeg-t{margin:0 0 6px;font-size:1.05rem}.otbeg .row{flex-wrap:wrap;gap:6px}.otter .otask-yt{margin:4px 0}.othead{width:1.6em;height:1.2em;display:inline-block;vertical-align:-.15em;image-rendering:pixelated}nav .othead.ottab{width:28px;height:22px}
+.otfcgo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px}.otfcgo .primary{flex:none}.anm-i{font-size:1.15em}
+.otfc .fchead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.otfc .fchead h2{margin:0}
+.otfc .fcme{display:flex;align-items:center;gap:10px;margin:10px 0}.otfc .fcme .otbub{flex:1;margin:0}
+.otpl{display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(170deg,#8fd3ff,#3a86c8)}.otpl .othead{width:90%;height:90%;vertical-align:top}
+.otpl.big{width:56px;height:56px;border-radius:12px;flex:none}.otpl.big.hop{animation:fchop .45s ease-out 2}@keyframes fchop{50%{transform:translateY(-8px)}}
+.ava.anm{display:grid;place-items:center;background:none!important;border:0}.ava.anm i{font-style:normal;font-size:26px;line-height:1}.pkkeeper .ava.anm i{font-size:30px}
+.otfc .fcmatch{border:2px solid var(--rule);border-radius:12px;padding:8px 12px;margin:8px 0}.otfc .fcnext{margin:0 0 6px}
+.otfc .fcareas{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin:6px 0}
+.fcarea{display:grid;grid-template-columns:1fr auto;gap:2px 6px;align-items:center;text-align:left;padding:6px 8px;border-radius:10px;border:2px solid var(--rule);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.fcarea[aria-pressed="true"]{border-color:#ffd34f;box-shadow:0 0 0 2px #ffd34f inset}.fcarea:disabled{opacity:.6;cursor:default}
+.fcarea .fclv{grid-column:1/3;height:6px;border-radius:3px;background:rgba(127,127,127,.3);overflow:hidden;display:block}.fcarea .fclv i{display:block;height:100%;background:#2fbf7a}
+.otfc .fcmem{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}.otfc .fcm{display:flex;flex-direction:column;align-items:center;font-size:.8rem;text-align:center}
+.otfc .fcm .otpl{width:44px;height:44px;border-radius:10px}.otfc .fcm b{word-break:break-all}
+.otfc .fclg{margin:6px 0;padding-left:1.6em}.otfc .fclg li{margin:3px 0}.otfc .fclg li.done{opacity:.65}.otfc .fclg li.now{font-weight:800}
 .otter .otwaza{border:2px solid var(--rule);border-radius:12px;padding:8px 12px;margin:8px 0 0}.otter .otwaza-h{margin:0 0 4px;font-weight:800}.otter .otwaza p.muted{margin:4px 0 0}
 .otroom #otPet{position:relative}.otroom .otshow{position:absolute;left:43px;bottom:0;width:26px;height:26px;pointer-events:none;z-index:2}.otroom .otshow .otdsvg{width:26px;height:26px;display:block}
 @media (prefers-reduced-motion:no-preference){.otroom .otshow-lift{animation:otwlift .46s ease-in-out 3}.otroom .otshow-drib{animation:otwdrib .7s ease-in-out 2}
@@ -1008,6 +1022,23 @@ function bikePass(b){const n=BIKE?bikeRides(b):0, g=bikeGain(n); return {n,days:
 const PGATE=1, PGMIN=10, OTDROOM=1; // v26.27 大人クイズ before the family's stamps and comments (0: anyone presses them, v26.26), the minutes one answer holds; the diary in the otter's room (0: in the week only)
 const OYGPIC=1, OYKEYS=["salmon","hotate","amaebi"], OYPX={"d":{"salmon":{"w":56,"h":40,"r":[".37r3qr2q2.11",".32q2r2sr5q5.9",".27qs2rq2i2j6i2a2qrs2.7",".25s2q2p2od4e2gj3id2hpsrq2.5",".24qr3qhcb8i2j4c2hq3.5",".21sq3b5gi3g5aij6cboqs.4",".18qrs2oba5g4aig5b2cj8sr2.2",".16q4rb4a4g3d6g4ebfj7q3.",".15sqohadi3b6g9bg3db3c3b2cqs2",".14s2phcbgi3cb6g8bg2fcb8cor2",".12s3qibi5bij3eb3g9b4n2l6orq",".11qrhfjbj2igfafg6cbafg2db4mk2n2emk2l3orq",".10q2ej3bg4fafg3ag3eb3acdn3e2k3emnkenloq2",".9q2di3cig3fbf3eag3eb3cglme2n2iek2emn2ekloqr",".8s2hi3fbg2egfag2f2egd2c2gfdl2ifeln2ek2emn2ekloqr",".7s2oej2gdbf2abebg3f2edbcmlmdlmi2ek3enkemn2enloq2",".6q2dbj2gb2gfa2b2g5ea2k2n2idnmi2en2kelkemk2enlpq2",".5q2hdbj2gb2f2afcbg3fdbgkf3nldnmi2ele2n2ejk2ejlqsq.",".5qfbdj2fgb2g2f2b2g3bdikf4nld2ilik2e2n2elnkelqrs.2",".4sriadjf2db2g3cdf2gbfk4fgjl2dmi2nkeik2nen2lq4.3",".3s2pjbdjf2d2fg3bef2d2gn2k3jnl2dln4ek3g2o2qrqp.4",".3qpj2bdjf2df2g3befeakfgn3kl2n2dmkn3el2kenq2s2r.5",".3qgj2bdjf2bf3g2cefbk3men2k3eldchklen4q4.8",".qrqj3bdj2gbf5cb2ek5e3knk2c2hl4qs3.11",".qpcj3bdj3bfgfgfacn2enk4n5lc3doq4.13","srb2j3bdj3bg4c2mkn2gn2k4n3d3oqpq3.14","rqocij2bdj3bmjg2bdk3ngmn2k4nmd2os2q2.16","q2ogaj2bdj3bmj2gck5ngin2k3ldos3r.18","qrhfaj2bdj3bmj2akemk4nie3dh2q3.21","rqhebgjbdj3bmibk2nfek4n4r2q2.23","q2hebgjbdj3bmibnkn2mekl4r2sq.25","q3hef2bdj3b2cenk2n2ie2mnpqs2.26",".r2qe2fbdgj2baefk3n3e2opqp.28",".3q2efbdf2jbmkjekn5sq2p.29",".3q2sgbcf2jbk4d2o2s4.31",".5srhe3afn2k2lpq2r.34",".6q3hd2efmoq3p.36",".6q4d2h2opsq2.37",".8qr2q4r2.39",".10rq4.41"],"p":{"a":"#fed2c0","b":"#fec3aa","c":"#fdb28b","d":"#fb9660","e":"#ff8539","f":"#fe7e2d","g":"#fe7926","h":"#f47f39","i":"#fe6b13","j":"#ff6105","k":"#ff5503","l":"#fe4e02","m":"#fd5d0c","n":"#fc4f01","o":"#d64b0f","p":"#3a1115","q":"#2c1309","r":"#271207","s":"#250f07"}},"hotate":{"w":45,"h":56,"r":[".19r2s4r.19",".14r2s2rn7rs4.14",".11s2r2pn2a3ma5n2pr3s.11",".9r2spokm2cf3mc2d2fcm2ln2s2r.9",".8r2nlb2dmgd4md4fdfmb2domr2.8",".7s2lmb2cgm2d4mdfd4gmfdc3prs.7",".6s2icmaf2ghmld3mfd5hng2fabmos2.6",".5roebhmg2fg2lmd2fmd6jhe2fenlcgqr.5",".4sqnaeghnhgf2lmdf2md4fm2g2eg2nheaoqr.4",".3s2pmf2egnhg2flmd3md4fm2g5mfebl2s2.3",".2r2ogbmg2fme2g2lmd3md5m2g4mfegelmosr.2",".2rmc2hjg3fmeg2lmd3md5m2g3fmeg2nhdbnr.2",".2smg3hng2emg2ej3dfmd4lhg3f2mg2h3d2nr.2",".s2bdeg2mg3nge2gjld2mfd3mhg2efmhg2nhgecbrs.","r2pmg5mg2hmeg2hmd2mdf2dmhg2efmhgmh2g2daps2","rphmjg3fmg3mg3hmf2md2f2mhg3mhg2mg2hg2mnsr","smbhlg4hkg2nhg2hmf2md3fnhg2hnhgkhg3h2m2r2","smbg2jg4mhgj2fehmd2mfd3khg2hnhgmg5khbnr","rnbeg2mhg2hng2mhe2jf2md3mg4hlghjg2hgjgebks","snaeg2hmgh2mgemhe2gkfmdf2ng3hme2mh2ghmhgeaks","smag3hmkhg2ng2mhgjncmgfdnhg2hmgmgh3mh3gbks","rm2h2g2hng3nhgpjhknknk3nkhjmghng3nhg3h2jr","rnhmhgh2gmhghngpljknknk2n2k2lphnh3mgh3g2mnr","s2mglm2g2hnghpk2mnknknk2nk4nknghnhg2hjm2ls2",".rnh4mhghmk2nkn2knknk2nk2mnknk2ngh2m2khjpr.",".r2phg2hm2jnk2nk2ln4k2nk2n2knknkjgmhgh2psr.",".2srng3jmlknk2nk2n4k2nk2mn2lnk2n2hg3nrs.2",".3r3pk6nk4np7k2lmnkjnlkj3r3.3",".4rs2pk9mlp7l4k2lnjk3r4.3",".6srplk6npia7ion2k2nkj2ps2.6",".7rsrnjk3npia9bp2k2jknr3.7",".9r2pk3pia11ipk3pr2.9",".10s2pjpia13iplpr2.10",".11rp3a14ip3r.11",".8rs2pcfpia13ipj2sr2.9",".6s2rnjgdnpia12i2p2j2ps2.8",".5r2n2dc2kp2i2a10i3p2j2eknr2.6",".4r2cfedcjnp2i3a6i6plnjc3nrs.5",".3src4dmnlnpi14jpnlmc3enrs.4",".2r2fdc2ghm2kn2pji11jon2jlh2dc2qs.4",".r2bcf2gm2cdln3pi11ponmjcm2fc2jr2.3",".rnkfknlc4pmn3pli6l2pon2kndc2m2hmor.3",".rn3hcdc3mjn5p2l5p2n3k2dmc2d2lmor.3",".smbc4demc2kn6p5n4mkc2dnec3jos.3",".srbc2d2cmdc2k2pn12mgmc2d2mc2aps2.3",".2rmbcem2d3cmfknp9lhcdenc4mbjqr2.3",".2r2bclc4dnfc3mnkcfpdcmgdc2dfmc3flpqr.4",".3rsjb2c3mndc3dmc2fndc2lc3dfmc3bkpr2.4",".4sra2bc2mgd2c3lc2dmc3mfc3dgmcajos2.5",".5r2mdcmgc4dldc3mc3dkc4dnhqr3.6",".6rsolmbc4lmdc3mc3dmlc2bdnlsr2.7",".7s2rkabc3lmc4mc4m2c2a2ms2.9",".9r3b3l2c4dmc4lmbior3.10",".10r2sr2pla3bfmba3lr3s2.12",".12sr18s.13",".15r14.16"],"p":{"a":"#fceee1","b":"#fee3c4","c":"#ffdeb8","d":"#feddb3","e":"#ffdab0","f":"#fedbb0","g":"#ffd8ab","h":"#ffd5a7","i":"#f5d6ba","j":"#fec592","k":"#febf89","l":"#f9b886","m":"#fead76","n":"#fea66b","o":"#f6a870","p":"#e9905a","q":"#6a3c28","r":"#2c1308","s":"#280e0a"}},"amaebi":{"w":56,"h":47,"r":[".31m2n4.19",".24nm2np2m2n2m2n2m2n.15",".20lmop2nmn4d2edbde2hpo2pl.11",".20mk9le2cb3de2k3m2.11",".16p2nmkb3de3cdseb2a5eie2dk2.10",".13m3pde3da7efsb3ea3fa2b4mnp.7",".9np2nkb3de2a4b3c4frice2cefa5ceop2.6",".po2m6h2pnkhc3ae3c8fr2ec3efib2a3e2opq.5",".m2k4mkjhgknkhecbacd2c8fr2e2cb2fibc2a2e3op.5","omhdbce2c2g2kpjpdc5dc8fr2fdeab2rbc2ea2c2bm.5",".3n2if4bclp2nc15fr2fbade2rdc2e2ab3kml.3",".3ne2cb2ce3cb2c14f2r2fb3efgedc3b3igmo.3",".3pm2f6ecbc14f2shf6ic6befrep3.2",".3pnmjsi3f2e5c6e4f3sf6ifec6fhe2hop.2",".5lmp2nmhf7e3cef6isif4rf3c2bcefieae2k2.2",".9m4n3m2nof9s2m2npokhf4cb2fre2a2bkmk.",".11n4m.3jm2s7iqh.npi2kmkf4r2ceda2bkmk.",".10l.5lk3hfs2i2lksip.mji2lsihkr2ifb2c3ab2km2",".9lm.4pnkjhi2s2ispksjoqji2sji2jkrifecb3cac2dn2",".9l.5p2hg2iksripnijq.pi3kgisnpf3e2cb3ae2in2",".7q2.5m2hjon2i3krikm2.ph2jihk2iqf4c3ba3i2nm",".6kl.6keopqpi2jk.hkj.3mh2mhrl2f.of3c2ec2ai2rn2",".5l.7lhkq.2phkl2khmp.4lkmimjlmkmrf3ebei2abimn",".5m.7pjm.3ngmp.mjhj.5mj2sjmom2rhr3iha3b2mn",".5q.6p3.4kejo.2qhk2.6milkl.pf2r3iba3cdm2",".5o.5mh2o.4kgs2.3m3.7o2.3of4ceba3d2ml",".11km2k.5qhjk.17kf3ece3abknq.",".21m2k.16k2f2gc3e2abk2.2",".22o.17osrfec4abjm2.2",".40pr3ec3baep2n.2",".38p3fr3fbcb3n.4",".38omf4cri4k2.4",".38jsf2e2cab2ik2.5",".37mkf2e3a2b2k3.5",".36pof3b2a3emk2.6",".30k3m2nphf2cba3ep3.7",".25mnpn2kg4smf2e2a3bkn.9",".23mnphg2hr4s4re3jk3.10",".21k3h2r6srh2rs2km2nml2.10",".21m2kghr5s2ig2rskmno2p.12",".21n2kr5s2h2ir3k3m.15",".23mks4g2r5k3.17",".25omhg2r5nk2.18",".24n2r8opo.19",".24mkjr6lpo.20",".25lmnkr2k3l.21",".26onm3kl.23"],"p":{"a":"#feaab7","b":"#fd7188","c":"#ff6c85","d":"#fc6c84","e":"#ff677f","f":"#fe3c62","g":"#fc4061","h":"#e74556","i":"#e3192e","j":"#671322","k":"#311409","l":"#31100c","m":"#2c1308","n":"#271207","o":"#281008","p":"#231006","q":"#250d08","r":"#db0311","s":"#77021b"}}}}; // v26.34 the pictures of the おやつ (in the order of OYFOODS; 0: no pictures, the dance only, as v26.33)
 const OTEATPIC=1; // v26.33 the eat pictures hold the food he gave (0: always the fish, as v26.32)
+const OTFC=1; // v26.38 カワウソFC: the otter's team, taught by him, plays animal teams with the same match (0: as v26.37)
+// [id, name, icon, the otter's question, YouTube words, what the team does with it in a match]
+const OTFCA=[["sh","シュート","🥅","シュートが なかなか 決まらないの。 コツを 教えて!","サッカー シュート コツ 小学生","シュート! ゴール!!"],
+  ["pa","パス","🤝","パスが ずれちゃうの。 コツを 教えて!","サッカー パス コツ 小学生","パスが 通った!"],
+  ["dr","ドリブル","👟","ドリブルで すぐ 取られちゃう。 コツを 教えて!","サッカー ドリブル コツ 小学生","ドリブルで 前へ!"],
+  ["tr","トラップ","🧲","ボールが はねて 止まらないの。 コツを 教えて!","サッカー トラップ コツ 小学生","ボールを ぴたっと 止めた!"],
+  ["df","ディフェンス","🛡","相手の ボールを 取る コツを 教えて!","サッカー ディフェンス コツ 小学生","ボールを 取りかえした!"],
+  ["gk","キーパー","🧤","キーパーは どう 守れば いい? 教えて!","サッカー キーパー コツ 小学生","ナイス セーブ!"]];
+const OTFCDAY=2, OTFCMAX=10, OTFCKEEP=600, OTFCBASE=10, OTFCPER=.8; // lessons a day, the top level of an area, lessons kept, the power to start with, power a level
+// どうぶつリーグ: [emoji, name, power, what they are good at]
+const OTLG=[["🐢","のんびりカメFC",12,"こうらの ように かたい 守り"],["🐰","ぴょんぴょんウサギーズ",15,"ジャンプして ヘディング"],
+  ["🐿️","どんぐりリスFC",18,"すばしっこい ドリブル"],["🦝","ぽんぽこタヌキFC",22,"びっくりする フェイント"],["🐧","ペンギン ユナイテッド",26,"すべる ような スライディング"],
+  ["🦊","コンコン キツネFC",30,"かしこい パス回し"],["🦫","ビーバー ビルダーズ",34,"かべの ような 守り"],["🐵","ウッキー モンキーズ",39,"木のぼりで きたえた ジャンプ"],
+  ["🐺","とおぼえ オオカミFC",44,"みんなで かこむ プレス"],["🐻","森の クマFC",50,"パワフルな シュート"],["🦍","ゴリラ パワーズ",56,"どっしり 強い 体"],
+  ["🦁","サバンナ ライオンズ",63,"王さまの ような スピード"]];
+const OTEXBASE=66; // どうぶつ オールスターズ after the league: +2 a win
+const OTRIVER=["カワ太","ナミ","ポチャ","ソラ","ミズ","コタ","リバ","チャプ"];
 const OTDF=1; // v26.36 🛡 1対1 とっくん: teach the otter how to defend 1-on-1, a special おやつ as thanks (0: as v26.35)
 const OTASKUP=1; // v26.32 the otter asks him to teach it in its room only (no home card), the question card right under the feed buttons (0: as v26.31)
 const OTNEAR=1; // v26.28 the feed buttons right under the room, and the room scrolled into view when he feeds it (0: as v26.27)
@@ -1104,6 +1135,7 @@ function cleanOtter(x){if(!x||typeof x!=="object"||Array.isArray(x))return null;
   if(OYATSU&&Number.isInteger(x.sn)&&x.sn>0&&x.sn<=99999)o.sn=x.sn; // v26.25 おやつ given
   if(OTFOOD&&x.food&&typeof x.food==="object"&&!Array.isArray(x.food)){const fd={}; OTFOODS.slice(1).forEach(f=>{const v=x.food[f[0]]; if(Number.isInteger(v)&&v>0&&v<=300000)fd[f[0]]=v;}); if(Object.keys(fd).length)o.food=fd;} // v26.17
   if(OTDF&&x.df&&typeof x.df==="object"&&!Array.isArray(x.df)){const df={}; ["1","2","3"].forEach(k=>{const y=x.df[k], t=y&&otTipText(y.t), at=y&&isoOr(y.at,""); if(!t||!at)return; const n={at,t}; if(typeof y.r==="string"&&/^(ok|bit|no)$/.test(y.r)){n.r=y.r; if(typeof y.rd==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(y.rd))n.rd=y.rd;} df[k]=n;}); if(Object.keys(df).length)o.df=df;} // v26.36
+  if(OTFC&&Array.isArray(x.fc)){const f=[]; x.fc.forEach(y=>{const k=y&&y.k, t=y&&otTipText(y.t), at=y&&isoOr(y.at,""); if(typeof k==="string"&&OTFCA.some(a=>a[0]===k)&&t&&at)f.push({k,t,at});}); if(f.length)o.fc=f.slice(-OTFCKEEP);} // v26.38
   return o;}
 function otterEarn(es,ms,born,am){const per={}; (es||[]).concat((ms||[]).filter(m=>!m||m.kind!=="teach")).forEach(r=>{if(!r)return; const at=isoOr(r.createdAt,""); if(!at||at<born)return; const d=wday(r); per[d]=(per[d]||0)+1;});
   if(OTASA)(am||[]).forEach(d=>{per[d]=(per[d]||0)+1;}); // v26.14
@@ -1592,7 +1624,7 @@ const HELPER=13;
 // stronger, up to MXCAP. The line-up is chosen without it, so it is who it was and the team is 0.7 × that stronger. Nothing new is
 // stored and the matches played before count. While a match is played back it is as at kick-off. MATEXP=0 gives the page before.
 const MATEXP=1, MXCAP=100;
-const mxOf=x=>{const u=+((x&&x.used)||0); return MATEXP>0&&Number.isFinite(u)?Math.min(MXCAP,Math.max(0,Math.floor(u*MATEXP))):0;};
+const mxOf=x=>{const u=+((x&&x.used)||0)-(OTFC?otlOf(x).n:0); /* v26.38: the otters' matches are not his team's */ return MATEXP>0&&Number.isFinite(u)?Math.min(MXCAP,Math.max(0,Math.floor(u*MATEXP))):0;};
 const mateExp=()=>{let x=null; try{x=live&&!live.done?live.base:game;}catch(e){} return mxOf(x);};
 const mxLine=()=>{if(!(MATEXP>0))return ""; const x=mateExp(); return `<p class="muted" id="mxNote"><b>しあいの けいけん +${x}${x>=MXCAP?" MAX!":""}</b> しあいを 1回 すると、なかま みんなの 強さが +${MATEXP} (+${MXCAP} まで)。 すけっとも 強く なるよ。 リベンジは 数えないよ。</p>`;};
 const MATES=[
@@ -2224,7 +2256,7 @@ const DASHMSG={go:"こぼれ球だ! すぐ「ダッシュ!」\u2060を タップ
 // a scene for one chance: a picture (mirrored half of the time) and who stands in it. The ball starts with him; when he is the keeper it
 // starts with a teammate and he calls the play from the back (coach).
 function playScene(kind,lu,hero){const t=rnd(PLAYT[kind]), sc=Object.assign({kind},Math.random()<.5?playFlip(t):{h:t.h,a:t.a,b:t.b,s:t.s,d:t.d,k:t.k});
-  const nm=x=>x.who.hero?{n:hero,hero:true}:x.who.mate?{n:x.who.mate.n,mate:x.who.mate}:{n:"すけっと",helper:true};
+  const nm=x=>x.who.ot?{n:x.who.n,ot:1}:x.who.hero?{n:hero,hero:true}:x.who.mate?{n:x.who.mate.n,mate:x.who.mate}:{n:"すけっと",helper:true};
   const field=lu.filter(x=>x.pos!=="GK"), me=field.find(x=>x.who.hero), ord=["FW","MF","DF"];
   const rest=shuffle(field.filter(x=>x!==me)).sort((x,y)=>ord.indexOf(x.pos)-ord.indexOf(y.pos)), first=me||rest.shift();
   sc.who={h:nm(first),a:nm(rest[0]),b:nm(rest[1]),p:rest[2]?nm(rest[2]):{n:"すけっと",helper:true}}; sc.coach=!me; sc.done=false; return sc;}
@@ -2701,6 +2733,7 @@ function cleanGame(x){
   g.trophies=(Array.isArray(x.trophies)?x.trophies:[]).filter((t,i,a)=>Number.isInteger(t)&&t>=0&&t<CUPS.length&&a.indexOf(t)===i);
   g.log=(Array.isArray(x.log)?x.log:[]).filter(l=>l&&typeof l==="object").slice(0,12).map(l=>{const k=v=>Number.isInteger(v)&&v>=0&&v<100?v:0;
     return {t:Number.isFinite(l.t)?l.t:0,opp:typeof l.opp==="string"?l.opp.slice(0,30):"",gm:k(l.gm),go:k(l.go),pk:Array.isArray(l.pk)&&l.pk.length===2?[k(l.pk[0]),k(l.pk[1])]:null,win:l.win===true};});
+  if(OTFC&&x.otl&&typeof x.otl==="object"&&!Array.isArray(x.otl)){const l=otlOf(x); if(l.n||l.i||l.ex||l.log.length)g.otl=l;} // v26.38
   return g;
 }
 function cleanBackupProfile(x){const s=(v,n)=>typeof v==="string"?v.trim().slice(0,n):"";
@@ -2741,6 +2774,7 @@ function bkPlan(d){
   else if(bo&&po){const f=Object.assign({},po.fed); Object.keys(bo.fed).forEach(k=>{if((f[k]||0)<bo.fed[k]){f[k]=bo.fed[k]; addOtter=true;}});
     const born=bo.born<po.born?bo.born:po.born; if(born!==po.born)addOtter=true; otter={name:po.name,born,fed:f}; if(OTASA){const am=(po.am||[]).slice(); (bo.am||[]).forEach(d=>{if(!am.includes(d)){am.push(d); addOtter=true;}}); if(am.length)otter.am=am.sort().slice(-3000);} if(OTFAM){const fm=Object.assign({},bo.fam,po.fam); if(Object.keys(fm).length){otter.fam=fm; if(Object.keys(fm).length>Object.keys(po.fam||{}).length)addOtter=true;}} if(OTSET){if(po.set)otter.set=po.set; else if(bo.set&&!(otter.am||[]).includes(bo.set.d)){otter.set=bo.set; addOtter=true;}} if(OTFOOD){const fd=Object.assign({},bo.food); Object.keys(po.food||{}).forEach(k=>{fd[k]=Math.max(fd[k]||0,po.food[k]);}); if(Object.keys(fd).length){otter.food=fd; if(Object.keys(fd).some(k=>fd[k]>((po.food||{})[k]||0)))addOtter=true;}} if(po.mk)otter.mk=po.mk; if(po.hide)otter.hide=po.hide; if(po.dress)otter.dress=po.dress; if(po.fname)otter.fname=po.fname; else if(bo.fname){otter.fname=bo.fname; addOtter=true;} if(OYATSU){const sn=Math.max(po.sn||0,bo.sn||0); if(sn){otter.sn=sn; if(sn>(po.sn||0))addOtter=true;}} // v26.25
     if(OTDF){const df=Object.assign({},bo.df,po.df); Object.keys(po.df||{}).forEach(k=>{const b=bo.df&&bo.df[k]; if(b&&b.r&&!po.df[k].r)df[k]=Object.assign({},po.df[k],{r:b.r,rd:b.rd});}); if(Object.keys(df).length){otter.df=df; if(Object.keys(df).length>Object.keys(po.df||{}).length||Object.keys(df).some(k=>df[k].r&&!((po.df||{})[k]||{}).r))addOtter=true;}} // v26.36
+    if(OTFC){const fc=(po.fc||[]).slice(); (bo.fc||[]).forEach(y=>{if(!fc.some(z=>z.k===y.k&&z.t===y.t)){fc.push(y); addOtter=true;}}); if(fc.length)otter.fc=fc.sort((a,b)=>a.at.localeCompare(b.at)).slice(-OTFCKEEP);} // v26.38
     if(po.plan){otter.plan=po.plan; const pc=Object.assign({},bo.plan&&bo.plan.at===po.plan.at?bo.pchk:{},po.pchk); if(Object.keys(pc).length){otter.pchk=pc; if(Object.keys(pc).length>Object.keys(po.pchk||{}).length)addOtter=true;}} // v26.3
     else if(bo.plan){otter.plan=bo.plan; if(bo.pchk)otter.pchk=bo.pchk; addOtter=true;}
     const tp=(po.tips||[]).slice(); (bo.tips||[]).forEach(t=>{if(!tp.some(x=>x.t===t.t))tp.push(t);}); if(tp.length){otter.tips=tp.sort((a,b)=>a.at.localeCompare(b.at)).slice(-30); if(otter.tips.some(t=>!(po.tips||[]).some(x=>x.t===t.t)))addOtter=true;}}
@@ -2757,6 +2791,7 @@ function bkGame(p,d){
   ptPut(g,ptStateOf(p.usePt?d.game:game)); // v23
   const lp=Math.max(lpOf(d.game),lpOf(game)); if(lp)g.lp=lp; else delete g.lp; // v23.3
   Object.keys(PLAYBONUS).forEach(k=>{const v=Math.max(pbOf(d.game,k),pbOf(game,k)); if(v)g[k]=v; else delete g[k];}); // v25.1
+  if(OTFC){const a=otlOf(d.game), b=otlOf(game), ah=a.i>b.i||a.i===b.i&&(a.ex>b.ex||a.ex===b.ex&&a.n>b.n), w=ah?a:b; if(w.n||w.i||w.ex||w.log.length)g.otl=w; else delete g.otl;} // v26.38 the league that is further on
   return g;
 }
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -3351,7 +3386,7 @@ function otTalk(o){const c=otTalkI++; if(!c)return OTPET[0]; const sd=otDayN(tod
 let otBusy=false, otEdit=false, otSay="", otHop=false, otPetI=0, otEat=false;
 const otDays=(a,b)=>Math.round((Date.parse(b+"T00:00:00Z")-Date.parse(a+"T00:00:00Z"))/864e5);
 function otterMood(o){const t=today(); if(o.o.fed[t])return "full"; const last=o.last||wday({createdAt:o.born,date:t}); return otDays(last,t)>=OTHUNGRY?"hungry":"ok";}
-function viewOtter(g){const c=otterCard(g); return c||`<section class="panel otter empty"><h2>${otH2()}カワウソの へや</h2><p class="muted">${profReady?"せんしゅの 名前を 入れるか、ノートを 1さつ 書くと、カワウソの あかちゃんが やって 来るよ!":"読みこみ中…"}</p></section>`;}
+function viewOtter(g){if(OTFC&&otView==="fc"){const o=lastG&&otterPass(profile,lastG.es,lastG.ms); if(o)return otFcView(g,o);} const c=otterCard(g); return c?(OTFC?otFcGo(g):"")+c:`<section class="panel otter empty"><h2>${otH2()}カワウソの へや</h2><p class="muted">${profReady?"せんしゅの 名前を 入れるか、ノートを 1さつ 書くと、カワウソの あかちゃんが やって 来るよ!":"読みこみ中…"}</p></section>`;}
 // v26.2 the things of the room: [id, name, fish eaten to open it, what the otter says when he taps it, the frame it plays with]
 const OTDECO=[["stone","きらきら石",3,"石あそび! コロコロ… 石を 転がすのが 大すき!","stone"],["ball","ボール",8,"リフティング! ポン、ポン!","ball"],
   ["river","小さな 川",12,"スイスイ〜! 泳ぐのが 大すき!","happy"],["flower","お花",18,"いい におい! きれいだね。","happy"],
@@ -3671,7 +3706,7 @@ function otParent(){return `<details class="otd" id="otWhy"${OTOPEN.otWhy?" open
   ${OTGENKI?`${OTKIND?`<li>元気: 書いた 日・教えた 日は 元気 いっぱいで、 ダンスを 見せます。 休んだ 日数で 元気が 下がる ことは ありません。 何日か 休んだ あとに 開いた ときも「あっ、 来て くれた!」と うれしい 一言を 言い、 せめる・さみしがる・ねだる 言葉は 言いません。 書く 理由が「カワウソが かわいそう」に ならない ための しくみです。</li>`:`<li>元気: 3日 ノートも 教えるのも ないと さみしそうに なりますが、 ノート 1さつか 1つ 教えるだけで すぐ 元気に もどります。 小さく なったり、 物が なくなったり、 せめる 言葉を 言ったり は しません。 強い ばつは 自分から やる 気持ちを 下げやすい ためです。 書いた 日・教えた 日は 元気 いっぱいで、 ダンスを 見せます。</li>`}`:""}
   ${OTFAM?`<li>家族: 魚を あげた 日の 合計が ${OTFAMD.join("・")}日に なると、 家族の カワウソが 来ます。 れんぞくでは 数えないので、 休んだ 日が あっても へりません。</li>`:""}
   ${OTTALK?`<li>一言: なでると、 時間・曜日・きせつ・今日の ノート(しあい・練習)・元気・育ち方${OTFAM?"・家族":""}に 合わせた 言葉も 言います。 言葉が ふえても、 ごほうびは 同じです。</li>`:""}
-  ${OTDF?`<li>1対1 とっくん: カワウソが「すぐ 足を 出して ぬかれる」と こまって います。 動画などで 調べ、 5つの 中から 正しい コツを えらび(2つは ちがう もの)、 自分の 言葉で 教えると、 お礼に とくべつな おやつを 食べます(1日 1つ、 全部で 3回)。 ちがう ものを えらんでも 何も へりません。 次の 日からは「ためせた?」と 聞きます(きろくだけ)。 中身は JFA の トレセンの 練習メニュー(かまえ・間合い、 ドリブルが 大きく なった ときに 体を 入れて 取る、 スピードを 落として おくらせる)と、 子ども向けの コーチの 本や サイト(速く 近づいて 近くで ゆっくり 止まる、 ひざを 曲げて ななめに かまえる、 味方が 来るまで おくらせる)に そって います。</li>`:""}
+  ${OTFC?`<li>カワウソFC: へやの 上の「⚽ カワウソFC」から 入ります。 カワウソたちの チームに、 シュート・パス などの コツを 自分の 言葉で 教えると(1日 ${OTFCDAY}回まで)、 その のうりょくが 上がり、 動物の チームと しあいが できます。 しあいは いつもと 同じ しくみで、 しあいチケットを 1まい 使います。 自分の チームの きろく・のうりょくは かわりません。 教える ことが 自分の 学びに なる(教えて 学ぶ)ための しくみです。</li>`:""}${OTDF?`<li>1対1 とっくん: カワウソが「すぐ 足を 出して ぬかれる」と こまって います。 動画などで 調べ、 5つの 中から 正しい コツを えらび(2つは ちがう もの)、 自分の 言葉で 教えると、 お礼に とくべつな おやつを 食べます(1日 1つ、 全部で 3回)。 ちがう ものを えらんでも 何も へりません。 次の 日からは「ためせた?」と 聞きます(きろくだけ)。 中身は JFA の トレセンの 練習メニュー(かまえ・間合い、 ドリブルが 大きく なった ときに 体を 入れて 取る、 スピードを 落として おくらせる)と、 子ども向けの コーチの 本や サイト(速く 近づいて 近くで ゆっくり 止まる、 ひざを 曲げて ななめに かまえる、 味方が 来るまで おくらせる)に そって います。</li>`:""}
   ${OYATSU?`<li>おやつ: ノートに スタンプか コメントを つけて くださると、 カワウソに とくべつな おやつが 1つ とどきます(ノート 1さつに 1つ)。 あげると よろこんで おどります。 魚の 数や 育ち方には 数えません。</li>`:""}
   ${OTSET?`<li>朝ごはん: 夕方 5時から 夜までに「明日の 朝ごはんを セット」すると、 次の 日に アプリを 開いた ときに 食べた ことに なります(1日 3びきの 中)。 朝に 開く 時間が なくても 安心です。</li>`:""}
   ${OTFOOD?`<li>エサ: 食べた 数が ふえると、 エビ・カニ・貝・ザリガニ・ドジョウ・アユも えらべます(本物の カワウソが 食べる もの だけ)。 どれを あげても 1ぴきと 数えるので、 1日の 数と 育ち方は 同じです。</li>`:""}
@@ -3938,6 +3973,103 @@ function dfBox(o){if(!OTDF)return ""; const s=dfState(o); {const lk=s.done?"":DF
   <div class="row"><button type="submit" class="primary"${otBusy?" disabled":""}>🛡 教える</button></div>
   <p class="muted">ちゃんと 教えて もらえたら、 お礼に とくべつな おやつを 食べるよ。</p>
   ${tryQ}${list}</form>`;}
+/* ---------- v26.38 カワウソFC ---------- */
+let otView="", fcArea="", fcMsg=""; // otView "fc": the team's page in the otter tab; fcArea: the area he picked to teach
+Object.assign(OTOPEN,{fcPow:false,fcLeague:false,fcLog:false});
+const otlOf=x=>{const y=x&&x.otl&&typeof x.otl==="object"&&!Array.isArray(x.otl)?x.otl:{}, n=(v,hi)=>Number.isInteger(v)&&v>=0&&v<=hi?v:0, k=v=>Number.isInteger(v)&&v>=0&&v<100?v:0;
+  return {i:n(y.i,OTLG.length),ex:n(y.ex,1e6),n:n(y.n,1e6),log:(Array.isArray(y.log)?y.log:[]).filter(l=>l&&typeof l==="object").slice(0,8).map(l=>({t:Number.isFinite(l.t)?l.t:0,opp:typeof l.opp==="string"?l.opp.slice(0,30):"",e:typeof l.e==="string"?l.e.slice(0,8):"",gm:k(l.gm),go:k(l.go),pk:Array.isArray(l.pk)&&l.pk.length===2?[k(l.pk[0]),k(l.pk[1])]:null,win:l.win===true}))};};
+function otFcLv(o){const L={}; OTFCA.forEach(a=>{L[a[0]]=0;}); (o.o.fc||[]).forEach(x=>{if(own(L,x.k))L[x.k]++;}); Object.keys(L).forEach(k=>{L[k]=Math.min(OTFCMAX,L[k]);}); return L;}
+const otFcToday=o=>(o.o.fc||[]).filter(x=>otDay(x.at)===today()).length;
+function otPower(o){const lv=otFcLv(o), sum=Object.keys(lv).reduce((a,k)=>a+lv[k],0), les=fr1(sum*OTFCPER), tips=Math.min(6,fr1((o.o.tips||[]).length*.2)), df=Object.keys(o.o.df||{}).length,
+  st=fr1(o.st*.5), ex=Math.min(8,fr1(otlOf(game).n*.2)); return {lv,sum,les,tips,df,st,ex,total:OTFCBASE+les+tips+df+st+ex};}
+const otStats=o=>({stats:{brave:otFcLv(o).sh*8}}), otTeamName=o=>o.name+"FC", fr1=x=>Math.round(x*10)/10;
+// the 8 of the team: the otter (FW), its friend, its family, then river otters
+function otTeam(o){const ns=[o.name]; if(o.st>=4)ns.push(o.o.fname||"コツメ"); for(let i=0;i<otFamCount(o);i++)ns.push(otFamName(o,i)); OTRIVER.forEach(n=>ns.push(n));
+  const u=ns.filter((n,i)=>ns.indexOf(n)===i).slice(0,8); return ["FW","FW","MF","MF","MF","DF","DF","GK"].map((pos,i)=>({pos,who:{ot:1,n:u[i],cap:i===0}}));}
+function otOpp(){const l=otlOf(game); if(l.i<OTLG.length){const t=OTLG[l.i]; return {e:t[0],n:t[1],r:t[2],f:t[3],ot:1,i:l.i};}
+  return {e:"🐘",n:"どうぶつ オールスターズ",r:OTEXBASE+2*l.ex,f:"いろいろな 動物の 力を 合わせた プレー",ot:1,ex:1};}
+const otPlFace=()=>`<span class="otpl">${otHead("otplh")||"🦦"}</span>`;
+const otAnFig=(op,k)=>`<span class="ava anm${k==="gk"?" gk":""}"><i aria-hidden="true">${op&&op.e||"🐾"}</i></span>`;
+// the weakest area (for the line after a loss)
+function otWeak(o){const lv=otFcLv(o); return OTFCA.slice().sort((a,b)=>lv[a[0]]-lv[b[0]])[0];}
+// the match, as simulate() has it, with the otters, the animals and the words he taught
+function otSim(g,opp,play,o){const tp=otPower(o), ratio=tp.total/opp.r, lu=otTeam(o), coach=profile.name||"君";
+  const gm=Math.min(7,poisson(clamp(1.5*Math.pow(ratio,1.5),.25,4.5))), go=Math.min(7,poisson(clamp(1.5*Math.pow(1/ratio,1.5),.25,4.5)));
+  const players=lu.map(s=>({n:s.who.n,pos:s.pos})), W={FW:3,MF:1.7,DF:.6,GK:.05};
+  const pick=not=>{const c=players.filter(p=>p!==not); let r=Math.random()*c.reduce((a,p)=>a+W[p.pos],0); for(const p of c){r-=W[p.pos]; if(r<=0)return p;} return c[c.length-1];};
+  const ev=[], add=(m,t,x)=>ev.push(Object.assign({m,t},x||{})), minute=()=>1+Math.floor(Math.random()*30), fc=o.o.fc||[], said=fc.filter(x=>x.k==="sh");
+  for(let i=0;i<gm;i++){const sc=pick(null), as=pick(sc), w=said.length&&Math.random()<.4?rnd(said):null;
+    add(minute(),w?`${sc.n}が 教わった「${w.t}」で シュート! ゴール!!`:`${as.n}から ${sc.n}へ! シュートが 決まった!`,{side:"me",goal:1});}
+  for(let i=0;i<go;i++)add(minute(),rnd([`${opp.n}の シュートが 決まって しまった…`,`${opp.n}の カウンターから しってん…`,`${opp.n}に コーナーキックから 決められた…`]),{side:"opp",goal:1});
+  shuffle(fc.filter(x=>x.k!=="sh")).slice(0,3).forEach(x=>{const a=OTFCA.find(y=>y[0]===x.k); add(minute(),`【${a[1]}】 ${rnd(players).n}「${x.t}」! ${a[5]}`,{skill:1});});
+  add(minute(),`${opp.e} ${opp.n}の ${opp.f}!`);
+  if(fc.length)add(minute(),`${coach}コーチの 声で、 みんなが 動いた!`,{skill:1});
+  if(ev.length<3)add(minute(),"みんなで ボールを 追いかける!"),add(minute(),"声を かけあって 守る!");
+  if(play){shuffle(ev.filter(e=>e.goal&&e.side==="me")).slice(0,PLAYSURE).forEach(e=>{e.play=playScene("sure",lu,"");});
+    for(let i=0;i<PLAYHARD;i++)add(minute(),PLAYAUTO,{side:"me",play:playScene("hard",lu,"")});}
+  ev.sort((a,b)=>a.m-b.m); const half=ev.filter(e=>e.m<=15).length;
+  ev.splice(half,0,{m:15,t:"ハーフタイム",mark:1}); ev.unshift({m:0,t:`キックオフ! 相手は ${opp.e} ${opp.n}`,mark:1}); ev.push({m:30,t:"しあい しゅうりょう!",mark:1});
+  let pk=null, win=gm>go; if(gm===go){const r=pkShoot(otStats(o),ev); pk=r[0]; win=r[1];}
+  return {gm,go,win,pk,ev,power:tp.total};}
+// what a match of the otters brings: a ticket used, the league moved on (a win), the log of the team. His own team's game is as it was.
+function otSettle(base,res,c){const next=JSON.parse(JSON.stringify(base)), l=otlOf(base); next.used=(next.used||0)+1; l.n++;
+  if(res.win){if(c.opp.ex)l.ex++; else if(l.i===c.opp.i)l.i++;}
+  l.log=[{t:c.t,opp:c.opp.n,e:c.opp.e,gm:res.gm,go:res.go,pk:res.pk,win:res.win}].concat(l.log).slice(0,8); next.otl=l;
+  return {next,rewards:[],cupWon:false,keep:false};}
+function otKick(auto){const g=lastG, o=g&&otterPass(profile,g.es,g.ms); if(!OTFC||live||!o||!gameReady||!loaded()||tickets(g)<1)return;
+  if(crafting||bkBusy||ptBusy){flash(crafting?SAVEWAIT:ptBusy?PTWAIT:BKWAIT); return;}
+  const opp=otOpp(), lu=otTeam(o), res=otSim(g,opp,!auto,o), base=JSON.parse(JSON.stringify(game)), ctx={opp,ot:1,t:Date.now(),rev:false}, sv=settle(base,res,ctx), wk=otWeak(o);
+  live={res,opp,base,ctx,auto:!!auto,pk:null,pkd:false,scene:null,ptimer:null,shown:0,done:false,prevEquip:Object.assign({},game.equip||{}),prevLoss:game.lossStreak||0,prevItems:(game.items||[]).length,prevMade:madeCount(game.made),
+    rewards:[],cupWon:false,keep:false,hint:`${o.name}たちに「${wk[1]}」の コツを 教えると、 もっと 強く なるよ!`,rev:false,
+    cupName:opp.ex?"エキシビション":"どうぶつリーグ",roundName:opp.ex?"":`${opp.i+1}しあいめ`,timer:null,ot:{team:otTeamName(o),st:otStats(o),pk:lu.slice().sort((a,b)=>["FW","MF","DF","GK"].indexOf(a.pos)-["FW","MF","DF","GK"].indexOf(b.pos)).map(x=>x.who.n)}};
+  game=sv.next; store.setGame().catch(()=>flash("しあいの きろくを ほぞんできませんでした。"));
+  shopSheet=null; shopTry=null; gearMenu=null; tab="match"; render(); window.scrollTo(0,0); live.timer=setInterval(liveTick,1200);}
+function otResLine(L){const b=otlOf(L.base), n=otlOf(game), op=L.opp;
+  if(!L.res.win)return `ナイス チャレンジ! 負けても なにも へらないよ。 また ちょうせん しよう!`;
+  if(op.ex)return `${op.n}に 勝った! 次は 相手も もっと 強く なるよ!`;
+  if(n.i>b.i&&n.i>=OTLG.length)return `どうぶつリーグ 全部 勝った! チャンピオンだ! これからは どうぶつ オールスターズと エキシビションだよ。`;
+  const nx=OTLG[n.i]; return `${op.n}に 勝った! 次の 相手は ${nx[0]} ${nx[1]}!`;}
+// the way in, at the top of the room
+function otFcGo(g){const o=g&&otterPass(profile,g.es,g.ms); if(!o)return ""; const tp=otPower(o), op=otOpp();
+  return `<section class="panel otfcgo" id="otFcGo"><button type="button" class="primary" id="fcOpen">⚽ ${esc(otTeamName(o))}</button><span class="muted">チーム力 <b>${Math.round(tp.total)}</b> ・ 次の 相手 <span class="anm-i">${op.e}</span> ${esc(op.n)}</span></section>`;}
+function fcTell(m){fcMsg=m; const p=$("#fcMsg"); if(p)p.textContent=m; say(m);}
+async function fcTeach(v){if(otBusy||!OTFC||!OTTER||!loaded()||!profReady||!lastG)return; const o=otterPass(profile,lastG.es,lastG.ms); if(!o)return;
+  if(otFcToday(o)>=OTFCDAY){render(); return;} const A=OTFCA.find(a=>a[0]===fcArea); if(!A){fcTell("教える ことを 上から えらんでね!"); return;}
+  const lv0=otFcLv(o)[A[0]]; if(lv0>=OTFCMAX){fcTell(`${A[1]}は もう Lv.${OTFCMAX}! ほかの ことを 教えてね。`); return;}
+  const t=otTipText(v); if(Array.from(t||"").length<2){fcTell("コツを 自分の 言葉で 書いてね!"); const f=$("#fc-t"); if(f)f.focus(); return;}
+  if((o.o.fc||[]).some(x=>x.k===A[0]&&x.t===t)){fcTell(`「${t}」は もう 教わったよ! べつの コツも 教えてね。`); return;}
+  const fc=(o.o.fc||[]).concat([{k:A[0],t,at:new Date().toISOString()}]).slice(-OTFCKEEP); if(!(await otSave({fc})))return;
+  const el=$("#fc-t"); if(el)el.value=""; fcMsg=""; otSay=`なるほど!「${t}」だね! ${A[1]}の 練習、 がんばるよ! ${A[1]}が Lv.${lv0+1}に 上がった!`; otHop=true;
+  if(otFcToday(otterPass(profile,lastG.es,lastG.ms))>=OTFCDAY)fcArea=""; render(); say(otSay); setTimeout(()=>{otHop=false; const p=$("#fcFace"); if(p)p.classList.remove("hop");},900);
+  const f=$("#fcBub"); if(f&&f.scrollIntoView)f.scrollIntoView({block:"nearest"});}
+function otFcView(g,o){const lv=otFcLv(o), tp=otPower(o), l=otlOf(game), op=otOpp(), me=Math.round(tp.total), mx=Math.max(me,op.r), tk=tickets(g), nm=esc(o.name), done=otFcToday(o), A=OTFCA.find(a=>a[0]===fcArea&&lv[a[0]]<OTFCMAX);
+  const bub=otSay||(done>=OTFCDAY?"今日も 教えて くれて ありがとう! しあいで ためして みるね!":"コーチ! サッカーを 教えて! 教えて もらうと、 ぼくたち 強く なれるんだ!");
+  const vs=`<div class="vs"><span>${esc(otTeamName(o))}</span><span class="b"><i style="width:${Math.round(me/mx*100)}%"></i></span><em>${me}</em>
+      <span>${esc(op.n)}</span><span class="b opp"><i style="width:${Math.round(op.r/mx*100)}%"></i></span><em>${op.r}</em></div>`;
+  const kick=tk?`<div class="kickrow"><button class="primary" id="fcKick" type="button">${MXICON("whistle")}キックオフ!</button><p class="muted">チャンスでは、 コーチの 君が タップして カワウソたちを 動かすよ。</p><button class="ghost" id="fcKickAuto" type="button">見るだけで しあいを する</button></div>`
+    :`<button class="primary" data-go="write" type="button">ノートを 書いて チケットを もらう</button>`;
+  const areas=OTFCA.map(a=>{const v=lv[a[0]], top=v>=OTFCMAX; return `<button type="button" class="fcarea" data-fca="${a[0]}" aria-pressed="${!!A&&A[0]===a[0]}"${top||done>=OTFCDAY?" disabled":""}><span>${a[2]} ${a[1]}</span><b>Lv.${top?"MAX":v}</b><i class="fclv" aria-hidden="true"><i style="width:${v*100/OTFCMAX}%"></i></i></button>`;}).join("");
+  const ask=done>=OTFCDAY?`<p class="muted" id="fcDone">今日は もう ${OTFCDAY}回 教えて くれたね! 明日 また 教えてね。</p>`
+    :A?`<p class="dfq" id="fcQ"><b>${nm}の しつもん</b><br>「${esc(A[3])}」</p><p class="otask-yt">${otQLink(A[4])} <small class="muted">動画で 調べて みよう!</small></p>
+  <label for="fc-t">✏ わかった コツを、 自分の 言葉で 教えて あげよう</label>
+  <input id="fc-t" type="text" maxlength="60" placeholder="れい: ゴールの すみを ねらう" enterkeyhint="done" spellcheck="false">
+  <p class="dfmsg" id="fcMsg" role="status" aria-live="polite">${esc(fcMsg)}</p>
+  <div class="row"><button type="submit" class="primary"${otBusy?" disabled":""}>📣 教える</button></div>`
+      :OTFCA.every(a=>lv[a[0]]>=OTFCMAX)?`<p class="muted" id="fcPick">全部 Lv.MAX! ${nm}たちは もう サッカー名人だよ。 しあいで 力を ためそう!</p>`
+    :`<p class="muted" id="fcPick">上から 教える ことを えらんでね。 教えると その のうりょくが 上がって、 チームが 強く なるよ!</p><p class="dfmsg" id="fcMsg" role="status" aria-live="polite">${esc(fcMsg)}</p>`;
+  const mem=otTeam(o).map(x=>`<div class="fcm">${otPlFace()}<b>${esc(x.who.n)}</b><small>${x.pos}${x.who.cap?" ・ キャプテン":""}</small></div>`).join("");
+  const lg=OTLG.map((t,i)=>`<li class="${i<l.i?"done":i===l.i?"now":""}"><span class="anm-i">${t[0]}</span> <span>${esc(t[1])}</span> <small>${i<l.i?"勝ち!":i===l.i?"▶ 次の 相手":"強さ "+t[2]}</small></li>`).join("");
+  const log=l.log.map(x=>`<div><span>${x.win?"○":"●"} ${esc(x.e)} ${esc(x.opp)}</span><span>${x.gm} - ${x.go}${x.pk?` (PK ${x.pk[0]}-${x.pk[1]})`:""}</span></div>`).join("");
+  return `<section class="panel otter otfc" id="otFc"><div class="fchead"><h2>⚽ ${esc(otTeamName(o))}</h2><button type="button" class="ghost mini" id="fcBack">${otH2()}へやに もどる</button></div>
+  <div class="fcme"><span class="otpl big${otHop?" hop":""}" id="fcFace">${otHead("otplh")||"🦦"}</span><p class="otbub" id="fcBub">${esc(bub)}</p></div>
+  <div class="fcmatch" id="fcMatch"><p class="fcnext"><b>${op.ex?"エキシビション":`どうぶつリーグ ${op.i+1}しあいめ`}</b> 相手: <span class="anm-i">${op.e}</span> <b>${esc(op.n)}</b></p>${vs}
+  <div class="ticket"><div><span class="label">しあいチケット</span><b>× ${tk}</b></div><span class="muted">君の チームと 同じ チケットを 1まい 使うよ</span></div>${kick}</div>
+  <form class="otteach fcteach mname" id="fcForm" autocomplete="off"><p class="dfme">📣 ${nm}たちに サッカーを 教える <small>(今日 ${Math.min(done,OTFCDAY)}/${OTFCDAY})</small></p>
+  <div class="fcareas" role="group" aria-label="教える こと">${areas}</div>${ask}</form>
+  <div class="fcteam" id="fcTeam"><p class="label">チームの みんな</p><div class="fcmem">${mem}</div></div>
+  <details class="otd" id="fcPow"${OTOPEN.fcPow?" open":""}><summary>チーム力 ${me} の 中身</summary><ul class="otfacts"><li>はじめの 力: ${OTFCBASE}</li><li>教えた 練習(Lv. 合計 ${tp.sum}): +${tp.les}</li><li>へやで 教えた コツ: +${tp.tips}</li><li>1対1 とっくん: +${tp.df}</li><li>${nm}の 大きさ: +${tp.st}</li><li>しあいの けいけん: +${tp.ex}</li></ul></details>
+  <details class="otd" id="fcLeague"${OTOPEN.fcLeague?" open":""}><summary>🏆 どうぶつリーグ (${l.i} / ${OTLG.length} 勝ち)</summary><ol class="fclg">${lg}</ol>${l.i>=OTLG.length?`<p class="muted">チャンピオン! オールスターズに ${l.ex}回 勝ったよ。</p>`:""}</details>
+  ${log?`<details class="otd" id="fcLog"${OTOPEN.fcLog?" open":""}><summary>さいきんの しあい</summary><div class="loglist">${log}</div></details>`:""}</section>`;}
 function dfPickTap(j){if(!OTDF)return; j=+j; dfPick=dfPick.includes(j)?dfPick.filter(x=>x!==j):dfPick.concat([j]); const b=document.querySelector(`[data-dfc="${j}"]`); if(b)b.setAttribute("aria-pressed",String(dfPick.includes(j))); dfMsg=""; const m=$("#dfMsg"); if(m)m.textContent="";}
 function dfTell(m){dfMsg=m; const p=$("#dfMsg"); if(p)p.textContent=m; const bb=$("#otBub"); if(bb)bb.textContent=m; say(m);}
 async function dfTeach(v){if(otBusy||!OTDF||!OTTER||!loaded()||!profReady||!lastG)return; const o=otterPass(profile,lastG.es,lastG.ms); if(!o)return; const s=dfState(o); if(s.done||s.lock){render(); return;}
@@ -5047,7 +5179,7 @@ function currentOpp(){
   if(game.cup>=CUPS.length)return {n:"レジェンドオールスターズ",r:EXBASE+(game.exWins||0)*3,ex:true};
   const t=CUPS[game.cup].teams[game.round]||CUPS[game.cup].teams[0]; return {n:t[0],r:t[1]};
 }
-const myTeam=()=>profile.team||"マイチーム";
+const myTeam=()=>OTFC&&live&&live.ot?live.ot.team:profile.team||"マイチーム";
 function viewLive(){
   const L=live, evs=L.res.ev.slice(0,L.shown+1), last=evs[evs.length-1];
   const sm=evs.filter(e=>e.goal&&e.side==="me").length, so=evs.filter(e=>e.goal&&e.side==="opp").length;
@@ -5058,12 +5190,12 @@ function viewLive(){
       +(L.keep?`<p class="muted keepmsg">作った スパイクを はいて いるので、そのままに したよ。もらった スパイクは「そうび」で はけるよ。</p>`:"");
     result=`<div class="result"><div class="big${L.res.win?" win":""}">${L.res.win?(L.cupWon?"ゆうしょう!!":"勝った!"):"ナイスチャレンジ!"}</div>
       ${L.cupWon?`<div class="got">${trophyIcon(L.ctx?L.ctx.cupI:4).replace("<svg",'<svg style="width:36px;height:36px"')}${esc(L.cupName)}の トロフィー</div>`:""}${got}
-      ${mxOf(game)>mxOf(L.base)?`<div class="matgot" id="mxUp"><b>なかまが 強く なった!</b><span>しあいの けいけん みんな +${mxOf(game)-mxOf(L.base)}</span></div>`:""}
-      ${!L.res.win&&lpOf(game)>lpOf(L.base)?`<div class="matgot ptgot" id="lossPt"><b>練習ポイント ゲット!</b>${PTKINDS.filter(([t])=>LOSSPT[t]).map(([t,n,i])=>`<span>${i}${n} +${LOSSPT[t]}</span>`).join("")}</div>`:""}
-      ${L.ctx&&L.ctx.got&&Object.keys(PLAYBONUS).some(k=>L.ctx.got[k])?`<div class="matgot ptgot" id="playPt"><b>ナイス プレー ボーナス!</b>${Object.keys(PLAYBONUS).filter(k=>L.ctx.got[k]).map(k=>{const q=PLAYBONUS[k], x=PTKINDS.find(y=>y[0]===q[0]); return `<span>${x[2]}${x[1]} +${q[1]}</span>`;}).join("")}</div>`:""}
-      <p class="muted">${L.res.win?(L.cupWon?(L.ctx&&L.ctx.cupI===REDEYE-1?"世界一だ! でも まだ 先が ある… 赤い 目の 強い 相手が 待つ「うら世界大会」\u2060が 始まるよ!":L.ctx&&isWC(L.ctx.cupI+1)?"レジェンドカップで ゆうしょう! ワールドカップへの 道が 開いたよ。 まずは アジアよせんだ!":L.ctx&&isWC(L.ctx.cupI)?"ワールドカップで ゆうしょう! 本当の 世界一だ! さいきょうチームが 君を 待って いるよ!":L.ctx&&L.ctx.cupI===CUPS.length-1?"全部の 大会で ゆうしょうだ! さいきょうチームが 君を 待って いるよ!":"次の 大会に 進めるよ。"):"次の しあいに 進めるよ。"):lpOf(game)>lpOf(L.base)?"負けても だいじょうぶ。 ポイントで のうりょくを 上げよう! 次は「くやしさパワー」\u2060でも 少し 強くなるよ。":"負けても だいじょうぶ。次は「くやしさパワー」\u2060で 少し 強くなるよ。"}</p>
+      ${!L.ot&&mxOf(game)>mxOf(L.base)?`<div class="matgot" id="mxUp"><b>なかまが 強く なった!</b><span>しあいの けいけん みんな +${mxOf(game)-mxOf(L.base)}</span></div>`:""}
+      ${!L.ot&&!L.res.win&&lpOf(game)>lpOf(L.base)?`<div class="matgot ptgot" id="lossPt"><b>練習ポイント ゲット!</b>${PTKINDS.filter(([t])=>LOSSPT[t]).map(([t,n,i])=>`<span>${i}${n} +${LOSSPT[t]}</span>`).join("")}</div>`:""}
+      ${!L.ot&&L.ctx&&L.ctx.got&&Object.keys(PLAYBONUS).some(k=>L.ctx.got[k])?`<div class="matgot ptgot" id="playPt"><b>ナイス プレー ボーナス!</b>${Object.keys(PLAYBONUS).filter(k=>L.ctx.got[k]).map(k=>{const q=PLAYBONUS[k], x=PTKINDS.find(y=>y[0]===q[0]); return `<span>${x[2]}${x[1]} +${q[1]}</span>`;}).join("")}</div>`:""}
+      <p class="muted">${L.ot?otResLine(L):L.res.win?(L.cupWon?(L.ctx&&L.ctx.cupI===REDEYE-1?"世界一だ! でも まだ 先が ある… 赤い 目の 強い 相手が 待つ「うら世界大会」\u2060が 始まるよ!":L.ctx&&isWC(L.ctx.cupI+1)?"レジェンドカップで ゆうしょう! ワールドカップへの 道が 開いたよ。 まずは アジアよせんだ!":L.ctx&&isWC(L.ctx.cupI)?"ワールドカップで ゆうしょう! 本当の 世界一だ! さいきょうチームが 君を 待って いるよ!":L.ctx&&L.ctx.cupI===CUPS.length-1?"全部の 大会で ゆうしょうだ! さいきょうチームが 君を 待って いるよ!":"次の 大会に 進めるよ。"):"次の しあいに 進めるよ。"):lpOf(game)>lpOf(L.base)?"負けても だいじょうぶ。 ポイントで のうりょくを 上げよう! 次は「くやしさパワー」\u2060でも 少し 強くなるよ。":"負けても だいじょうぶ。次は「くやしさパワー」\u2060で 少し 強くなるよ。"}</p>
       ${L.res.win?"":`<p><b>${esc(L.hint)}</b></p>`}
-      ${L.res.win?"":revOpen(game)?`<div class="revbox" id="revBox"><b>🔥 リベンジ チャンス!</b><span>チケット なしで、もう 一度 できるよ!</span>
+      ${L.res.win||L.ot?"":revOpen(game)?`<div class="revbox" id="revBox"><b>🔥 リベンジ チャンス!</b><span>チケット なしで、もう 一度 できるよ!</span>
         <button class="primary" id="revGo" type="button">${MXICON("whistle")}リベンジする!</button></div>`:`<p class="muted" id="revDone">今日の リベンジは もう 使ったよ(1日 1回)。ノートを 書いて また ちょうせんしよう!</p>`}
       ${NEXTGO&&L.ng?ngHTML(L.ng):""}
       <button class="primary" id="closeLive" type="button" style="align-self:stretch">次へ</button></div>`;
@@ -5605,7 +5737,7 @@ function kbFile(){const o={}; [LS,MS].forEach(k=>{if(own(kbRaw,k))o[k]=kbRaw[k];
 function renderView(g){
   g=g||lastG;
   const ae=document.activeElement, active=ae&&ae.id, sg=!active&&ae&&ae.dataset&&ae.dataset.v!==undefined&&ae.parentElement&&ae.parentElement.dataset.seg?[ae.parentElement.dataset.seg,ae.dataset.v]:null;
-  const keep={};document.querySelectorAll('#view [id^="pgin-"],#view [id^="pc-"],#view #s-name,#view #s-num,#view #s-team,#view #bk-code,#view #wx-q,#view #gc-in,#view #mn-in,#view #ot-in,#view #ot-tip,#view #df-t').forEach(el=>keep[el.id]=el.value);
+  const keep={};document.querySelectorAll('#view [id^="pgin-"],#view [id^="pc-"],#view #s-name,#view #s-num,#view #s-team,#view #bk-code,#view #wx-q,#view #gc-in,#view #mn-in,#view #ot-in,#view #ot-tip,#view #df-t,#view #fc-t').forEach(el=>keep[el.id]=el.value);
   const mf=document.querySelector("#view #mnForm"), km=mf?mf.dataset.mate:null; // a name being typed belongs to one teammate
   const wait=!loaded()&&(tab==="team"||tab==="notes"||tab==="otter");
   if(BIGP)bigPitch(); // v25.8
@@ -5663,7 +5795,7 @@ function go(t){stopVoice();const mk=missionOpen;closeMission();liftNote="";if(t=
 // base: the game before the match, c: {opp, ex, cupI, round, t}.
 // v22.3 リベンジ: the newest match was lost and was the first loss of its day (read from the log, nothing saved)
 function revOpen(g){const L=g&&Array.isArray(g.log)?g.log:[], l=L[0]; if(!l||l.win)return false; const d=localDay(l.t); return !L.slice(1).some(x=>!x.win&&localDay(x.t)===d);}
-function settle(base,res,c){const opp=c.opp, ex=c.ex, cupI=c.cupI, round=c.round, rewards=[]; let cupWon=false, keep=false;
+function settle(base,res,c){if(c.ot)return otSettle(base,res,c); const opp=c.opp, ex=c.ex, cupI=c.cupI, round=c.round, rewards=[]; let cupWon=false, keep=false;
   const next=JSON.parse(JSON.stringify(base)); next.used=(next.used||0)+(c.rev?0:1);
   if(res.win){
     next.lossStreak=0;
@@ -5738,7 +5870,7 @@ function ngHTML(n){if(n.st==="no")return "";
 // that number is kept.)
 function liveSettle(){const L=live, R=L.res, gm=R.ev.filter(e=>e.goal&&e.side==="me").length; if(gm===R.gm)return;
   const ev=R.ev.filter(e=>!e.pk); let pk=null, win=gm>R.go;
-  if(gm===R.go){const r=pkShoot(lastG,ev); pk=r[0]; win=r[1];}
+  if(gm===R.go){const r=pkShoot(L.ot?L.ot.st:lastG,ev); pk=r[0]; win=r[1];}
   L.res=Object.assign({},R,{gm,win,pk,ev});
   const sv=settle(L.base,L.res,L.ctx); sv.next.used=game.used;
   game=sv.next; L.rewards=sv.rewards; L.cupWon=sv.cupWon; L.keep=sv.keep;
@@ -5835,7 +5967,7 @@ function playRescue(sc,st,fast){const ks=["a","b","h"].filter(k=>!sc.who[k].hero
 // v25.1 a bonus of his moves: once a match each (L.ctx.got), saved at once, and its words under the message. The count is the one
 // settle gives (the match's start + 1; a later liveSettle counts it again from L.base and ends with the same number); nothing else
 // of the game is touched.
-function playGot(S,k){const L=live; if(!L||L.done||!L.ctx||!PLAYBONUS[k])return; L.ctx.got=L.ctx.got||{}; if(L.ctx.got[k])return; L.ctx.got[k]=1;
+function playGot(S,k){const L=live; if(!L||L.done||!L.ctx||L.ctx.ot||!PLAYBONUS[k])return; L.ctx.got=L.ctx.got||{}; if(L.ctx.got[k])return; L.ctx.got[k]=1;
   game[k]=pbOf(L.base,k)+1; store.setGame().catch(()=>flash("しあいの きろくを ほぞんできませんでした。"));
   const q=PLAYBONUS[k], x=PTKINDS.find(y=>y[0]===q[0]); S.bonus=`${x[2]} 練習ポイント ${x[1]} +${q[1]} ゲット!`; S.badge={t:`${x[2]}${x[1]} +${q[1]}`,at:Date.now()}; return true;} // S.badge: on the pitch for PBADGEMS
 // v25.1 こぼれ球ダッシュ: the ball bounces a little off where his play ended and lies there for DASHMS
@@ -5892,7 +6024,7 @@ function playEnd(){const L=live, S=L&&!L.done?L.scene:null; if(!S)return; clearT
 // the pitch of the scene being played
 // v19: the other team's faces are pictures (MXOPP: one for each of up to four players, "gk" their keeper), as are the ball, the goal,
 // the grass and the small picture that shows where a play ended (S.fx = {k: goal | save | block | dribble, at: the spot, m: mirrored}).
-const MXOPP=["a","b","c","d"], OPPFIG=(k,r)=>`<span class="ava"><i class="mx mx-opp_${k}${r?"r":""}" aria-hidden="true"></i></span>`;
+const MXOPP=["a","b","c","d"], OPPFIG=(k,r)=>OTFC&&live&&live.ot?otAnFig(live.opp,k):`<span class="ava"><i class="mx mx-opp_${k}${r?"r":""}" aria-hidden="true"></i></span>`;
 const oppRed=L=>!!(L&&L.ctx&&(L.ctx.ex||(L.ctx.cupI>=REDEYE&&!(CUPS[L.ctx.cupI]||{}).fair))); // v24 赤い 目
 const GKMOVE=1, GKLEAN=.3, GKMAX=7, GKDIVE=.5, GKDIVEMAX=12; // v26.30 the keeper moves (0: he stands in the middle of his part)
 function gkAt(base,b,fx){if(!GKMOVE||!b)return base; const bx=b[0];
@@ -5927,7 +6059,7 @@ const MXICON=k=>`<i class="mx mx-fx_${k} pico" aria-hidden="true"></i>`;
 function pitchHTML(L){const S=L.scene; if(PRESS)pressSync(S); const sc=L.res.ev[S.ei].play, st=S.st, at=st.pos[st.car], ops=S.over||S.busy||S.lost||S.rv?[]:playOptions(sc,st), rv=S.rv;
   const xy=p=>`left:${p[0]}%;top:${(p[1]/1.15).toFixed(2)}%`;
   const mv=S.mv, from=(p,q)=>mv&&q&&(q[0]!==p[0]||q[1]!==p[1])?`;--fx:${q[0]}%;--fy:${(q[1]/1.15).toFixed(2)}%`:"", mc=(p,q)=>from(p,q)?" pmv":""; // v21: drawn once after a move: slides from q to p
-  const face=k=>{const w=sc.who[k]; return w.hero?heroBust(lastG,"pp"+k):w.mate?pixSVG(mateOpts(w.mate),"pp"+k):`<div class="helper">?</div>`;};
+  const face=k=>{const w=sc.who[k]; return w.ot?otPlFace():w.hero?heroBust(lastG,"pp"+k):w.mate?pixSVG(mateOpts(w.mate),"pp"+k):`<div class="helper">?</div>`;};
   const rvp=(k,p,c,fr)=>`<span class="pt mine${c}${fr?" pmv":""}" style="${xy(p)}${fr?`;--fx:${fr[0]}%;--fy:${(fr[1]/1.15).toFixed(2)}%`:""}"><span class="ava">${face(k)}</span><span class="pn">${esc(sc.who[k].n)}</span></span>`;
   const back=!rv&&S.rvP?`<span class="pt mine back" aria-hidden="true" style="${xy(S.rvP)}"><span class="ava">${face("p")}</span></span>`:""; // the mate who passed to him
   const pl=rv?rvp("p",rv.P," has","")+rvp("a",st.pos.a,"","")+rvp("b",st.pos.b,"","")+rvp("h",rv.at," me",rv.fr):["h","a","b"].map(k=>{const w=sc.who[k], inner=`<span class="ava">${face(k)}</span><span class="pn">${esc(w.n)}</span>`;
@@ -5952,7 +6084,7 @@ function pitchHTML(L){const S=L.scene; if(PRESS)pressSync(S); const sc=L.res.ev[
   // never moves under his finger: the ones he cannot use now are disabled, and the line above them says where he stands.
   const mine=!sc.coach&&!S.over&&!S.lost&&!rv&&sc.who[st.car].hero, wops=S.busy?playOptions(sc,st):ops, wl=mine?playWaza(sc,S,wops):[];
   const wall=sc.coach?[]:wazaList(lastG).filter(x=>x.lv>0&&x.grp!=="shoot");
-  const ptsub=sc.coach?`${esc(sc.who.h.n)}が ボールを 持った! キーパーの 君が 声で 教えよう。`:rv?RVMSG.title:S.hgo?HDGOMSG.sub:"君が ボールを 持った! どうする?"; // the title's second half: its room is kept (.pth) when the ball is lost or the chance is over
+  const ptsub=sc.coach?`${esc(sc.who.h.n)}が ボールを 持った! ${live&&live.ot?"コーチ":"キーパー"}の 君が 声で 教えよう。`:rv?RVMSG.title:S.hgo?HDGOMSG.sub:"君が ボールを 持った! どうする?"; // the title's second half: its room is kept (.pth) when the ball is lost or the chance is over
   const wzt=S.wzUsed>=PLAYWAZA?PLAYMSG.wzUsed:wl.length||S.over||S.lost?`わざを 使う(1つの チャンスで ${PLAYWAZA}回)`:PLAYMSG.wzNot;
   const wzbox=sc.coach?"":wall.length?`<div class="pwzbox" id="pwz"><p class="pwzt" id="pwzt">${wzt}</p><div class="chips pwz${MOREWAZA&&wall.length>8?" many":""}">${wall.map(x=>{const on=!S.busy&&wl.some(y=>y.id===x.id);
       return `<button type="button" data-wz="${x.id}" aria-pressed="${on&&x.id===S.wz}"${on?"":" disabled"} aria-label="${x.grp==="drib"?"ドリブル":"パス"}の わざ ${esc(x.n)}${x.lv===2?" ゴールド":""}"><small>${x.grp==="drib"?"ドリブル":"パス"}</small>${esc(x.n)}${x.lv===2?" ★":""}</button>`;}).join("")}</div></div>`
@@ -6005,7 +6137,7 @@ function hdArrow(sc,s){const e=hdEnd(sc,s), p=[sc.h[0]+s*HDARW[0],sc.h[1]+HDARW[
   return `<button type="button" class="hdarw" id="hdd-${k}" data-hd="drib:${k}" style="left:${p[0]}%;top:${(p[1]/1.15).toFixed(2)}%" aria-label="${HDMSG.arw[k]}"><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${deg}deg)"><path d="M12 2l9 10h-5.5v10h-7V12H3z"/></svg></button>`;}
 function hdHTML(L){const H=L.hd, sc=H.sc, who=H.who, ph=H.ph, own=sc.zone==="own", xy=p=>`left:${p[0]}%;top:${(p[1]/1.15).toFixed(2)}%`;
   const A=hdAfter(H), mv=(p,q)=>p[0]!==q[0]||p[1]!==q[1]?` pmv" style="${xy(p)};--fx:${q[0]}%;--fy:${(q[1]/1.15).toFixed(2)}%`:`" style="${xy(p)}`;
-  const face=k=>{const w=who[k]; return w.hero?heroBust(lastG,"hd"+k):w.mate?pixSVG(mateOpts(w.mate),"hd"+k):`<div class="helper">?</div>`;};
+  const face=k=>{const w=who[k]; return w.ot?otPlFace():w.hero?heroBust(lastG,"hd"+k):w.mate?pixSVG(mateOpts(w.mate),"hd"+k):`<div class="helper">?</div>`;};
   const me=(k,p,q,has)=>HDPICK&&ph==="think"&&k!=="h"?`<button type="button" class="pt mine${mv(p,q)}" id="hdp-${k}" data-hd="pass:${k}" aria-label="${esc(who[k].n)}に パス"><span class="ava">${face(k)}</span><span class="pn">${esc(who[k].n)}</span></button>`
     :`<span class="pt mine${has?" has":""}${mv(p,q)}"><span class="ava">${face(k)}</span><span class="pn">${esc(who[k].n)}</span></span>`;
   const lines=own?`<path d="M14 115v-36h72V115M0 2h100" fill="none" stroke="#e9f5ec" stroke-width=".8" opacity=".85"/><path d="M38 79a12 9 0 0 1 24 0M38 2a12 12 0 0 0 24 0" fill="none" stroke="#e9f5ec" stroke-width=".8" opacity=".85"/>`
@@ -6093,7 +6225,7 @@ function drArw(id,dk,p,deg,label){return `<button type="button" class="hdarw" id
 function drHTML(L){const H=L.dr, sc=H.sc, who=H.who, ph=H.ph, tr=H.k==="tr", M=tr?TRMSG:KBMSG, now=Date.now(), F=PLAYFEET, xy=p=>`left:${p[0]}%;top:${(p[1]/1.15).toFixed(2)}%`;
   const mv=(p,q,ms,el)=>`style="${xy(q)};--ax:${p[0]}%;--ay:${(p[1]/1.15).toFixed(2)}%;--bx:${q[0]}%;--by:${(q[1]/1.15).toFixed(2)}%;animation-duration:${ms}ms;animation-delay:-${clamp(el,0,ms)}ms"`;
   const jump=(p,q)=>p[0]!==q[0]||p[1]!==q[1]?` pmv" style="${xy(q)};--fx:${p[0]}%;--fy:${(p[1]/1.15).toFixed(2)}%`:`" style="${xy(q)}`; // drawn once: slides from p to q
-  const face=k=>{const w=who[k]||{n:"すけっと",helper:true}; return w.hero?heroBust(lastG,"dr"+k):w.mate?pixSVG(mateOpts(w.mate),"dr"+k):`<div class="helper">?</div>`;};
+  const face=k=>{const w=who[k]||{n:"すけっと",helper:true}; return w.ot?otPlFace():w.hero?heroBust(lastG,"dr"+k):w.mate?pixSVG(mateOpts(w.mate),"dr"+k):`<div class="helper">?</div>`;};
   const nm=k=>esc((who[k]||{n:"すけっと"}).n);
   const opp=(i,p,c)=>`<span class="pt opp${c||""}" style="${xy(p)}">${OPPFIG(MXOPP[i%MXOPP.length],oppRed(L))}</span>`, ring=(p,c)=>`<i class="reach${c||""}" style="${xy(p)}"></i><i class="reach in${c||""}" style="${xy(p)}"></i>`;
   const bdAge=H.badge?now-H.badge.at:0, bdx=H.badge&&bdAge>=0&&bdAge<PBADGEMS?`<i class="pbadge" style="animation-delay:-${bdAge}ms" aria-hidden="true">${esc(H.badge.t)}</i>`:"";
@@ -6167,7 +6299,7 @@ const PKMSG={start:"ねらう ところを タップ! 黄色い 丸の どこか
   hint:"ゴールを タップして ねらいを 決めて、「ける!」\u2060を おしてね。 こい 赤は キーパーに 止められる、うすい 赤は 入る ことも あるよ。 ゴールの わくから はみ出ると 外れるよ。"};
 function pkStart(){const g=lastG, hero=heroName(), O={FW:0,MF:1,DF:2,GK:3};
   const who=teamPower(g).lu.map((x,i)=>({n:x.who.hero?hero:x.who.mate?x.who.mate.n:"すけっと",o:(x.who.hero?-1:O[x.pos]===undefined?2:O[x.pos])*100+i})).sort((p,q)=>p.o-q.o).map(x=>x.n);
-  return {a:[],b:[],who:who.length?who:[hero],s:pkSpread((g.stats||{}).brave),kp:pkKeeper(Math.random()),aim:null,phase:"aim",msg:"",land:null,k:"",kd:null,started:false,fxOld:false};}
+  return {a:[],b:[],who:live&&live.ot?live.ot.pk.slice():who.length?who:[hero],s:pkSpread(((live&&live.ot?live.ot.st:g).stats||{}).brave),kp:pkKeeper(Math.random()),aim:null,phase:"aim",msg:"",land:null,k:"",kd:null,started:false,fxOld:false};}
 // the words of an aim: how likely a goal is (PKTIER), and for the two lower steps what is in the way (a part of PKWARN or more of the yellow circle)
 const PKTIER=[.8,.62,.45], PKWARN=.15;
 const pkWords=r=>r.p>=PKTIER[0]?PKMSG.clear:r.p>=PKTIER[1]?PKMSG.good:(r.p>=PKTIER[2]?PKMSG.soso:PKMSG.bad)+[r.in+r.ring>=PKWARN?" "+PKMSG.wKeep:"",r.out>=PKWARN?" "+PKMSG.wOut:""].join("");
@@ -6280,6 +6412,7 @@ async function setMateName(id,v){
   mateEdit=null; render(); const f=document.querySelector(`[data-mname="${id}"]`); if(f)f.focus();
 }
 $("#view").addEventListener("toggle",e=>{const d=e.target; if(d&&d.id&&OTOPEN.hasOwnProperty(d.id))OTOPEN[d.id]=d.open;},true); // v26.2 the open parts of the room stay open
+$("#view").addEventListener("submit",e=>{if(e.target.id!=="fcForm")return; e.preventDefault(); const el=$("#fc-t"); fcTeach(el?el.value:"");}); // v26.38
 $("#view").addEventListener("submit",e=>{if(e.target.id!=="dfForm")return; e.preventDefault(); const el=$("#df-t"); dfTeach(el?el.value:"");}); // v26.36
 $("#view").addEventListener("submit",e=>{if(e.target.id!=="otTeachForm")return; e.preventDefault(); const el=$("#ot-tip"); otTeach(el?el.value:"");}); // v26.3
 $("#view").addEventListener("submit",e=>{const f=e.target; if(!f||!f.classList||!f.classList.contains("pgbox"))return; e.preventDefault(); const el=f.querySelector("input"); pgTry(f.dataset.pg,el?el.value:"",+f.dataset.w);}); // v26.27
@@ -6363,6 +6496,12 @@ $("#view").addEventListener("click",async e=>{
   if(b.id==="otDance"){otDanceGo();return;} // v26.12
   if(b.id==="oyFeed"){await oyFeed();return;} // v26.25
   if(b.id==="otGoTeach"){go("otter"); const f=$("#otQ"); if(f)f.scrollIntoView({block:"start"}); return;} // v26.9
+  if(OTFC){ // v26.38
+    if(b.id==="fcOpen"){otView="fc"; otSay=""; fcMsg=""; render(); window.scrollTo(0,0); const f=$("#fcBack"); if(f)f.focus({preventScroll:true}); return;}
+    if(b.id==="fcBack"){otView=""; otSay=""; render(); window.scrollTo(0,0); const f=$("#fcOpen"); if(f)f.focus({preventScroll:true}); return;}
+    if(b.id==="fcKick"||b.id==="fcKickAuto"){otKick(b.id==="fcKickAuto"); return;}
+    if(b.dataset.fca){fcArea=b.dataset.fca; fcMsg=""; otSay=""; render(); const f=$("#fc-t"); if(f)f.focus({preventScroll:true}); return;}
+  }
   if(b.dataset.otwaza){otWazaShow(b.dataset.otwaza);return;} // v26.7
   if(b.dataset.otshow){await otterSet({show:b.dataset.otshow});return;}
   if(OTFOOD&&b.dataset.otfood!==undefined){if(otBusy)return; otPick=b.dataset.otfood; otSay=""; render(); const f=document.querySelector(`[data-otfood="${otPick}"]`); if(f)f.focus(); return;} // v26.17
@@ -6394,7 +6533,7 @@ $("#view").addEventListener("click",async e=>{
   if(b.id==="ngYes"&&live&&live.ng){const L=live, n=L.ng; if(n.busy)return; n.busy=true; const ok=await setChal(n.t,true); n.busy=false; if(live!==L)return; // v25.8
     if(ok){n.st="set"; n.err=""; say("めあてに したよ!");} else n.err="ほぞんできませんでした。 もう一度 おしてね。"; renderView(); const f=$(ok?"#closeLive":"#ngYes"); if(f){try{f.focus({preventScroll:true});}catch(err){f.focus();}} return;}
   if(b.id==="ngNo"&&live&&live.ng){live.ng.st="no"; renderView(); const f=$("#closeLive"); if(f){try{f.focus({preventScroll:true});}catch(err){f.focus();}} return;} // v25.8
-  if(b.id==="closeLive"){live=null;render();window.scrollTo(0,0);return;}
+  if(b.id==="closeLive"){if(live&&live.ot){tab="otter"; otView="fc";} live=null;render();window.scrollTo(0,0);return;}
   if(b.id==="revGo"){if(!live||!live.done||!revOpen(game))return; live=null; kickoff(false); return;} // v22.3
   if(b.id==="bk-file"){bkSaveFile();return;} // share and clipboard calls need the tap itself, so these come before any await
   if(b.id==="bk-copy"){bkCopy();return;}
