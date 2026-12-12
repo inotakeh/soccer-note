@@ -647,6 +647,7 @@ details.wz p{margin:0 0 8px;line-height:1.6} details.wz p b{display:block;font-s
 .otfc .fcmem{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}.otfc .fcm{display:flex;flex-direction:column;align-items:center;font-size:.8rem;text-align:center}
 .otfc .fcm .otpl{width:44px;height:44px;border-radius:10px}.otfc .fcm b{word-break:break-all}
 .otfc .fclg{margin:6px 0;padding-left:1.6em}.otfc .fclg li{margin:3px 0}.otfc .fclg li.done{opacity:.65}.otfc .fclg li.now{font-weight:800}
+.otter .otmv{border:2px dashed var(--rule);border-radius:12px;padding:8px 10px;margin:8px 0}.otter .otmv .row{display:flex;flex-wrap:wrap;gap:6px}.otter .otmv p{margin:4px 0}
 .otter .otwaza{border:2px solid var(--rule);border-radius:12px;padding:8px 12px;margin:8px 0 0}.otter .otwaza-h{margin:0 0 4px;font-weight:800}.otter .otwaza p.muted{margin:4px 0 0}
 .otroom #otPet{position:relative}.otroom .otshow{position:absolute;left:43px;bottom:0;width:26px;height:26px;pointer-events:none;z-index:2}.otroom .otshow .otdsvg{width:26px;height:26px;display:block}
 @media (prefers-reduced-motion:no-preference){.otroom .otshow-lift{animation:otwlift .46s ease-in-out 3}.otroom .otshow-drib{animation:otwdrib .7s ease-in-out 2}
@@ -3363,6 +3364,14 @@ const OTPET2=["サッカーボールって、 丸くて すてきだね!","ぼ�
 const OTKIND=1; // v26.37 no guilt: never lonely, a happy hello after days away, the hungry lines ask about soccer instead of begging (0: as v26.36)
 const OTHI=["あっ、 来て くれた! 今日は 川で 石を ならべて 遊んでたよ。","あっ、 来て くれた! ぼくは 川で 葉っぱの 船を うかべて 遊んでたよ。","やあ! 来て くれて うれしい! さっき 川で 大きな ジャンプが できたんだ!","あっ、 君だ! ぼくは 小石で ドリブルの 練習を してたよ。","わーい、 来て くれた! 川で ぷかぷか、 お日さまが 気持ちいいよ。","あっ、 来て くれた! ほら、 きれいな 丸い 石を 見つけたよ!"];
 const OTASKL=["今日は どんな 練習 した?","ノートの 話、 聞かせて くれる?","今日は どんな 一日 だった?","サッカーで 楽しかった こと、 あった?","今日は ボールに さわった?","今日の めあては 何に する?"];
+const MOVIEFISH=1; // v26.42 a sick day: the otter tells that learning from videos brings fish too (0: as v26.41)
+const OTMV=["サッカーが できない 日は、 動画で 勉強するのも りっぱな 練習だよ! 「調べて 学ぶ」や 「プロの しあいを 見る」でも 魚が もらえるんだ。",
+  "体の 調子が よくない 日や 雨の 日は、 動画で サッカーを 勉強しよう! 「調べて 学ぶ」や 「プロの しあいを 見る」でも 魚が もらえるよ。",
+  "体を 休める 日も 大切だよ。 うまい 人の プレーを 動画で 見るのも 練習に なるんだ! 見たら ミッションに 書いてね。 魚も もらえるよ。"];
+// records and notes of today that bring a fish (as otAsaCan counts them)
+function otTodayN(o,es,ms){const t=today(); let n=0; (es||[]).concat((ms||[]).filter(m=>!m||m.kind!=="teach")).forEach(r=>{if(r&&isoOr(r.createdAt,"")>=o.born&&wday(r)===t)n++;}); return n;}
+function otMvBox(o){const k=[["learn","🔍","調べて 学ぶ"],["pro","🌟","プロの しあいを 見る"]].map(([id,e,n])=>{const ok=missionLeft(id); return `<button type="button" class="ghost" data-otmv="${id}"${ok?"":" disabled"}>${e} ${n}${ok?"":" (今日は できた)"}</button>`;}).join("");
+  return `<div class="otmv" id="otMv"><p class="otmvsay"><b>${esc(o.name)}</b>: サッカーが できない 日は、 動画で 勉強しても 魚が もらえるよ!</p><div class="row">${k}</div><p class="muted">見て 学んだ ことを 書くと 魚 1ぴき(ノートと 合わせて 1日 ${OTDAY}びき まで)。</p></div>`;}
 const otKindL=(L,k)=>L[(+today().slice(8)+(k|0))%L.length]; // one line a day, the same all day
 const OTHUNG=OTKIND?["なでて くれて うれしい! 今日は どんな 練習 した?","キュッ! ノートの 話、 聞かせて くれる?","キュ〜! 川で 魚と おにごっこ する ゆめを 見たよ!"]:["なでて くれて うれしい! でも おなかが すいたな…","おなかが グーって 鳴ってるよ… 魚、 あるかな?","キュ〜… 魚の ゆめを 見ちゃった!"];
 const OTEAT=["モグモグ… おいしい! ありがとう!","モグモグ… おいしい! しっぽまで 全部 食べちゃった!","モグモグ… おいしい! 力が わいて きたよ!","パクッ! モグモグ… おいしい〜!","モグモグ… おいしい! この 魚、 ピチピチだね!"];
@@ -3445,7 +3454,8 @@ function otterCard(g){if(!OTTER||!loaded()||!profReady||(!profile.name&&!g.es.le
   <p class="muted">ノートや ミッションで もらえる 🐟 魚を あげると、大きく 育つよ。</p></section>`;
   const gk=otGenki(o), lone=gk.s==="lonely", petIn=otPetIn(o), asa=OTASA&&otAsaCan(o,g.es,g.ms); /* before the class below: otPetIn ends a dance that an action cut short */
   const mood=otterMood(o), stn=OTSTAGES[o.st][1], nx=OTSTAGES[o.st+1], hide=o.o.hide||[], fname=o.o.fname||"コツメ";
-  const line=otSay||(lone?OTLONELY:gk.back?OTBACK+(mood==="hungry"&&o.left&&!OTKIND?" おなかも すいたなあ。 魚を ちょうだい!":""):OTKIND&&gk.away?otKindL(OTHI):asa?(OTKIND?"おはよう! 朝ごはん、 いっしょに 食べよう!":"おはよう! おなか すいたなあ。 朝ごはん ちょうだい!"):mood==="hungry"?(OTKIND?(o.left?OTFISHL:otKindL(OTASKL)):o.left?"おなか すいたなあ… 魚を ちょうだい!":"おなか すいたなあ… ノートを 書いて 魚を もって来てね!")
+  const mv=MOVIEFISH&&!o.left&&otTodayN(o,g.es,g.ms)===0;
+  const line=otSay||(lone?OTLONELY:gk.back?OTBACK+(mood==="hungry"&&o.left&&!OTKIND?" おなかも すいたなあ。 魚を ちょうだい!":"")+(mv?" "+otKindL(OTMV):""):OTKIND&&gk.away?otKindL(OTHI)+(mv?" "+otKindL(OTMV):""):asa?(OTKIND?"おはよう! 朝ごはん、 いっしょに 食べよう!":"おはよう! おなか すいたなあ。 朝ごはん ちょうだい!"):mood==="hungry"?(mv?otKindL(OTMV):OTKIND?(o.left?OTFISHL:otKindL(OTASKL)):o.left?"おなか すいたなあ… 魚を ちょうだい!":"おなか すいたなあ… ノートを 書いて 魚を もって来てね!")
     :o.left?(OTKIND?OTFISHL:"魚の においが する! ちょうだい!"):OTMORE&&otQuizPick(o)?(otQuizPick(o).k==="rec"?"この前 教えて くれた こと、 思い出したいな… 下の カードを 見てね!":"ねえ、 たしかめたい ことが あるんだ。 下の カードを 見てね!"):OTBEG&&OTASK&&OTGROW&&!otTaughtToday(o)?otBegLine(o,+today().slice(8)):OTSET&&otSetCan(o)&&!o.left?`${otSetDay()===today()?"次の":"明日の"} 朝ごはん、 セット して くれる? 朝に 開かなくても 食べられるよ!`:mood==="full"?"おなか いっぱい! 今日も サッカー がんばってね!":OTKIND?otKindL(OTASKL,3):"ノートを 書いたら 魚を もって来てね!");
   const pct=nx?Math.round((o.fed-OTSTAGES[o.st][0])/(nx[0]-OTSTAGES[o.st][0])*100):100;
   const open=OTDECO.filter(d=>o.fed>=d[2]), shown=open.filter(d=>!hide.includes(d[0])), nf=otFacts(o);
@@ -3455,7 +3465,7 @@ function otterCard(g){if(!OTTER||!loaded()||!profReady||(!profile.name&&!g.es.le
   <div class="otroom${shown.some(d=>d[0]==="river")?" river":""}"><button type="button" class="otpic st${o.st}${otHop?" hop":""}${OTGENKI&&otDance?" dance":""}" id="otPet" aria-label="${esc(o.name)}を なでる">${petIn}${OTWAZA&&otShow?`<span class="otshow otshow-${otShow}" aria-hidden="true">${otDecoSVG("ball")}</span>`:""}</button>
   ${o.st>=4?`<button type="button" class="otpic otfr" id="otFriend" aria-label="友だちの ${esc(fname)}を なでる">${otterSVG(otFrJoy?"happy":otEat?"eat":mood==="hungry"?"sleepy":"idle","",otLook(o,true))}</button>`:""}
   <p class="otbub" id="otBub">${esc(line)}</p>${decos?`<div class="otdecos">${decos}</div>`:""}${OTFAM?otFamRow(o):""}</div>
-  ${OTNEAR?otFeedRow(o,g,asa):""}
+  ${OTNEAR?otFeedRow(o,g,asa):""}${mv?otMvBox(o):""}
   ${OTDF?dfBox(o):""}
   ${OTASKUP&&OTGROW&&OTASK?otAskBox(o):""}
   ${otGenkiBox(o,gk)}<p class="otstat"><b>${esc(o.name)}</b> (${o.st>=4?otIco("medal"):""}${stn}) ・ 食べた ${OTFOOD?"エサ":"魚"}: <b>${o.fed}</b>ひき${o.st>=4?` ・ 友だち: <b>${esc(fname)}</b>`:""}</p>
@@ -6584,6 +6594,7 @@ $("#view").addEventListener("click",async e=>{
     render();store.setGame().catch(()=>flash("ほぞんできませんでした。"));return;}
   // v14 missions: the cards on home, the three forms (each chip ends with missionChanged, so the draft is kept at once), the links in the list
   if(b.dataset.mopen){openMission(b.dataset.mopen);return;}
+  if(MOVIEFISH&&b.dataset.otmv){const k=b.dataset.otmv; go("home"); openMission(k); return;}
   if(b.id==="weekGo"){holdUntil=Date.now()+400;go("notes");const h=$("#wkH");if(h){const p=$("#week");if(p&&p.scrollIntoView)p.scrollIntoView({block:"start"});try{h.focus({preventScroll:true});}catch(err){h.focus();}}return;} // v22.4 📅
   if(b.id==="growGo"){holdUntil=Date.now()+400;go("notes");const h=$("#grH");if(h){const p=$("#growth");if(p&&p.scrollIntoView)p.scrollIntoView({block:"start"});try{h.focus({preventScroll:true});}catch(err){h.focus();}}return;} // v15 📈
   if(b.id==="jugBack"){const k=((draft&&jugBig(draft,lastG)[0])||["r"])[0], f=$("#f-jug-"+k); if(f){foldShow(f);f.scrollIntoView({block:"center"});try{f.focus({preventScroll:true});}catch(err){f.focus();}}return;} // v14
