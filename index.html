@@ -544,6 +544,7 @@ details.wz summary{cursor:pointer;min-height:44px;padding:8px 0;line-height:1.5}
 details.wz p{margin:0 0 8px;line-height:1.6} details.wz p b{display:block;font-size:.85rem;color:var(--muted)}
 #wazaField,#mhWaza,#wazaBook{word-break:keep-all;overflow-wrap:break-word;overflow-wrap:anywhere;line-break:strict}
 /* v17: the pitch of a chance he plays himself. The pitch is a picture: its colours are the same in light and dark. */
+.pkcall{margin:0;padding:6px 10px;border-radius:10px;background:#fff3d6;color:#8a3b00;font-weight:800;text-align:center}
 .pkscore{display:grid;grid-template-columns:minmax(0,1fr) auto 1.4em;gap:2px 10px;align-items:center;font-weight:700;font-size:.9rem;margin:0}
 .pkscore .pkn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .pkscore .pkm{font-size:1.1rem;line-height:1.2;letter-spacing:.12em;white-space:nowrap} .pkscore b{text-align:right;font-size:1.05rem}
 .pkbox .ptitle span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2348,9 +2349,10 @@ const PLAYMSG={cut:["相手に カットされた…","赤い 丸に かから�
 function poisson(l){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random();}while(p>L);return k-1;}
 // v22: the PK shoot-out he plays. The goal is seen from the front; one unit is a hundredth of its width.
 // (0,0) is the top corner inside the left post, (100,PKH) the foot of the right post. Read by p_v22.py and by the checks in node.
-const PKH=44, PKN=5, PKOPP=.7, PKLUCK=.35;          // the goal is 100 wide and PKH high; kicks each; the other team scores this often (as pkShoot had it); a ball inside the outer circle only
-const PKKY=27, PKRIN=17, PKROUT=33, PKOFF=9;       // the keeper: how high his middle is, his two circles (inner: he holds it, outer: he may reach it), how far from the middle he may stand
-const PKS0=15, PKS1=10, PKSB=80;                    // the yellow circle (where the ball may fly): its radius with brave 0, and with brave PKSB or more
+const PKFIN=1; // v26.46 he kicks only the kick that decides the shoot-out, the rest go by themselves; a harder goal (0: as v26.45)
+const PKH=44, PKN=5, PKOPP=.7, PKLUCK=PKFIN?.25:.35;          // the goal is 100 wide and PKH high; kicks each; the other team scores this often (as pkShoot had it); a ball inside the outer circle only
+const PKKY=27, PKRIN=PKFIN?20:17, PKROUT=PKFIN?37:33, PKOFF=9;       // the keeper: how high his middle is, his two circles (inner: he holds it, outer: he may reach it), how far from the middle he may stand
+const PKS0=PKFIN?19:15, PKS1=PKFIN?14:10, PKSB=80;                    // the yellow circle (where the ball may fly): its radius with brave 0, and with brave PKSB or more
 const PKV=[-12,-14,124,76];                         // what the picture shows: left, top, width, height (the goal and some room round it)
 const pkSpread=brave=>PKS0+(PKS1-PKS0)*Math.max(0,Math.min(1,(brave||0)/PKSB));
 const pkKeeper=r=>({x:Math.round(50+(r*2-1)*PKOFF),y:PKKY,ri:PKRIN,ro:PKROUT}); // r: a number from 0 to 1
@@ -5995,7 +5997,8 @@ function liveTick(){if(!live||live.done||live.dr)return;
     if(nx.play.hgo){const g=nx.play.hgo; nx.play.hgo=null; live.scene.st.car=g.car; live.scene.st.out=g.out.slice(); live.scene.msg=g.msg; live.scene.hgo=1;} // v26.35: on from しかける? パス?
     say((nx.play.kind==="hard"?"むずかしい チャンス!":"大チャンス!")+(live.scene.msg?" "+live.scene.msg:"")); if(tab==="match"){renderView(); playShow();} return;}
   if(nx.pk&&!live.auto&&!live.pkd){clearInterval(live.timer);live.timer=null;live.pk=pkStart(); // v22: the shoot-out of a match he plays
-    say("同点! PKせん!"); if(tab==="match"){renderView(); playShow();} return;}
+    if(PKFIN)pkFinGo(live,live.pk,1); // v26.46
+    say(PKFIN?"同点! "+(live.pk.phase==="over"?live.pk.msg:"PKせん! "+live.pk.call+" "+PKMSG.start):"同点! PKせん!"); if(tab==="match"){renderView(); playShow();} return;}
   live.shown++; if(tab==="match")renderView();}
 function finishLive(){if(!live||live.done)return; clearInterval(live.timer); clearTimeout(live.ptimer); live.timer=null;
   if(live.scene&&live.scene.over)playApply(live.res.ev[live.scene.ei],live.scene.over); // a scene that has ended counts
@@ -6450,12 +6453,33 @@ const PKMSG={start:"ねらう ところを タップ! 黄色い 丸の どこか
   goal:"ゴール!! キーパーの とどかない コースに 決まった!",graze:"ゴール!! キーパーの 手を かすめて 入った!",tip:"キーパーに はじかれた… 赤い 丸から なるべく はなして ねらおう。",
   save:"キーパーに 止められた… 赤い 丸から なるべく はなして ねらおう。",out:"おしい! ゴールの 外へ 外れた… 黄色い 丸が なるべく はみ出ない ように ねらおう。",
   oppGoal:"相手の キックは ゴール…",oppMiss:"相手の キックは 外れた! チャンス!",oppMissEnd:"相手の キックは 外れた!",win:"勝った!! よく ねらったね!",lose:"負けた… さいごまで よく ねらったね。",
+  fWin:"決めれば 勝ち!",fLose:"外すと 負け! 決めて つなごう!",fSo:"ここまで",fOppG:"相手の キックは ゴール…",fOppM:"相手の キックは 外れた!",autoWin:"勝った!!",autoLose:"負けた… 次は 勝とう!",
   hint:"ゴールを タップして ねらいを 決めて、「ける!」\u2060を おしてね。 こい 赤は キーパーに 止められる、うすい 赤は 入る ことも あるよ。 ゴールの わくから はみ出ると 外れるよ。"};
 function pkStart(){const g=lastG, hero=heroName(), O={FW:0,MF:1,DF:2,GK:3};
   const who=teamPower(g).lu.map((x,i)=>({n:x.who.hero?hero:x.who.mate?x.who.mate.n:"すけっと",o:(x.who.hero?-1:O[x.pos]===undefined?2:O[x.pos])*100+i})).sort((p,q)=>p.o-q.o).map(x=>x.n);
-  return {a:[],b:[],who:live&&live.ot?live.ot.pk.slice():who.length?who:[hero],s:pkSpread(((live&&live.ot?live.ot.st:g).stats||{}).brave),kp:pkKeeper(Math.random()),aim:null,phase:"aim",msg:"",land:null,k:"",kd:null,started:false,fxOld:false};}
+  return {a:[],b:[],who:live&&live.ot?live.ot.pk.slice():who.length?who:[hero],s:pkSpread(((live&&live.ot?live.ot.st:g).stats||{}).brave),kp:pkKeeper(Math.random()),aim:null,phase:"aim",msg:"",land:null,k:"",kd:null,started:!!PKFIN,fxOld:false,
+    pm:clamp(.68+(((live&&live.ot?live.ot.st:g).stats||{}).brave||0)/400,.5,.88),call:"",mine:0};}
+// v26.46: the kicks that do not decide it go by themselves, at once (the other team first). Stops before a kick of his team
+// that decides it (a goal wins or a miss loses: true) or at the end (false).
+function pkFinRun(P){for(let g=0;g<400&&!pkDecided(P.a,P.b);g++){
+    if(P.b.length===P.a.length){P.b.push(Math.random()<PKOPP); continue;}
+    const w=pkDecided(P.a.concat([true]),P.b), l=pkDecided(P.a.concat([false]),P.b);
+    if(w||l){P.fw=!!w; P.fl=!!l; return true;}
+    P.a.push(Math.random()<P.pm);}
+  return false;}
+// v26.46: on to his next kick that decides it, or the end. quiet: the first time (the caller says and draws)
+function pkFinGo(L,P,quiet){const nb=P.b.length, his=pkFinRun(P), d=pkDecided(P.a,P.b), ga=P.a.filter(Boolean).length, gb=P.b.filter(Boolean).length;
+  if(!his&&d){if(!P.saved){P.saved=true; pkSettle(d[0],d[1]);}
+    P.phase="over"; P.msg=`PKせん ${d[0]} - ${d[1]}! ${d[0]>d[1]?(P.mine?PKMSG.win:PKMSG.autoWin):(P.mine?PKMSG.lose:PKMSG.autoLose)}`; if(!quiet){say(P.msg); if(tab==="match")renderView();}
+    L.ptimer=setTimeout(()=>{if(live===L&&L.pk===P)pkEnd();},PKWAIT+600); return;}
+  const opp=P.mine&&P.b.length>nb?(P.b[P.b.length-1]?PKMSG.fOppG:PKMSG.fOppM)+" ":"";
+  P.call=`${opp}${PKMSG.fSo} ${ga} - ${gb}。 ${P.fw?PKMSG.fWin:PKMSG.fLose}`;
+  if(P.fl)pkSettle(ga,gb); // a miss loses: kept as lost until he kicks (a page closed now does not keep the win drawn at the kick-off)
+  P.phase="aim"; P.aim=null; P.land=null; P.k=""; P.kd=null; P.kp=pkKeeper(Math.random()); P.msg=""; if(quiet)return;
+  say(P.call+" "+PKMSG.start); if(tab==="match"){renderView();
+    if(P.kb&&(!document.activeElement||document.activeElement===document.body)){const v=document.getElementById("pkView"); if(v)v.focus({preventScroll:true});}}}
 // the words of an aim: how likely a goal is (PKTIER), and for the two lower steps what is in the way (a part of PKWARN or more of the yellow circle)
-const PKTIER=[.8,.62,.45], PKWARN=.15;
+const PKTIER=PKFIN?[.7,.55,.4]:[.8,.62,.45], PKWARN=.15;
 const pkWords=r=>r.p>=PKTIER[0]?PKMSG.clear:r.p>=PKTIER[1]?PKMSG.good:(r.p>=PKTIER[2]?PKMSG.soso:PKMSG.bad)+[r.in+r.ring>=PKWARN?" "+PKMSG.wKeep:"",r.out>=PKWARN?" "+PKMSG.wOut:""].join("");
 // he aims (a tap in the picture, or the arrow keys): the point is kept inside the goal, and the words say how the yellow circle lies
 function pkAim(x,y){const L=live, P=L&&!L.done?L.pk:null; if(!P||P.phase!=="aim"||!isFinite(x)||!isFinite(y))return;
@@ -6471,10 +6495,11 @@ function pkGo(){const L=live, P=L&&!L.done?L.pk:null; if(!P||P.phase!=="aim"||!P
   if(v)v.classList.add("kicked"); if(ball){ball.style.left=px(P.land[0]); ball.style.top=py(P.land[1]);} if(ke){ke.style.left=px(P.kd[0]); ke.style.top=py(P.kd[1]);}
   document.querySelectorAll("#pkBox button,#skipLive").forEach(x=>{x.disabled=true;});
   clearTimeout(L.ptimer); L.ptimer=setTimeout(()=>{if(live!==L||L.pk!==P||L.done)return;
-    P.a.push(r.goal); P.phase="mine"; P.msg=PKMSG[r.k]; say(P.msg); if(tab==="match")renderView(); pkNext(L,P);},PKFLY);}
+    P.a.push(r.goal); P.mine++; P.phase="mine"; P.msg=PKMSG[r.k]; say(P.msg); if(tab==="match")renderView(); pkNext(L,P);},PKFLY);}
 // after a kick has been shown: the end, the other team's kick (as the match that is only watched draws it), or his next kick
 function pkNext(L,P){const d=pkDecided(P.a,P.b); if(d&&!P.saved){P.saved=true; pkSettle(d[0],d[1]);} // saved as soon as it is decided (he may close the page on the last goal)
   L.ptimer=setTimeout(()=>{if(live!==L||L.pk!==P||L.done)return;
+    if(PKFIN){pkFinGo(L,P); return;} // v26.46: the end too
     if(d){P.phase="over"; P.msg=`PKせん ${d[0]} - ${d[1]}! ${d[0]>d[1]?PKMSG.win:PKMSG.lose}`; say(P.msg); if(tab==="match")renderView();
       L.ptimer=setTimeout(()=>{if(live===L&&L.pk===P)pkEnd();},PKWAIT+600); return;}
     if(P.b.length<P.a.length){const g=Math.random()<PKOPP; P.b.push(g); P.phase="opp"; P.msg=g?PKMSG.oppGoal:pkDecided(P.a,P.b)?PKMSG.oppMissEnd:PKMSG.oppMiss; say(P.msg); if(tab==="match")renderView(); pkNext(L,P); return;}
@@ -6492,7 +6517,7 @@ function pkEnd(){const L=live, P=L&&!L.done?L.pk:null; if(!P)return; clearTimeou
 function pkHTML(L){const P=L.pk, V=PKV, n=P.a.length, ga=P.a.filter(Boolean).length, gb=P.b.filter(Boolean).length;
   const px=x=>((x-V[0])/V[2]*100).toFixed(2), py=y=>((y-V[1])/V[3]*100).toFixed(2), at=p=>`left:${px(p[0])}%;top:${py(p[1])}%`, circ=r=>{const w=(2*r/V[2]*100).toFixed(2); return `width:${w}%;padding-top:${w}%`;};
   const cols=Math.max(PKN,P.a.length,P.b.length), marks=l=>{let t=""; for(let i=0;i<cols;i++)t+=i<l.length?(l[i]?"○":"×"):"・"; return cols>7?"…"+t.slice(cols-6):t;}; // a long sudden death: the last six
-  const aiming=P.phase==="aim", shown=P.phase==="fly"||P.phase==="mine", kn=aiming||P.phase==="fly"?n+1:n, who=P.who[(Math.max(1,kn)-1)%P.who.length];
+  const aiming=P.phase==="aim", shown=P.phase==="fly"||P.phase==="mine", kn=aiming||P.phase==="fly"?n+1:n, who=PKFIN?P.who[0]:P.who[(Math.max(1,kn)-1)%P.who.length];
   const sub=P.phase==="over"?"しゅうりょう!":P.phase==="opp"?`相手の ${P.b.length}本目`:`${kn>PKN?"サドンデス ":""}${kn}本目: ${esc(who)}の キック`;
   const fxk=P.phase==="mine"?(P.k==="goal"||P.k==="graze"?"goal":P.k==="save"||P.k==="tip"?"save":""):"";
   const fx=fxk?`<i class="pfx pkfx-${fxk} mx mx-fx_${fxk}${P.fxOld?" old":""}" id="pkFx" style="${at(P.land)}" aria-hidden="true"></i>`:""; if(fxk)P.fxOld=true;
@@ -6504,6 +6529,7 @@ function pkHTML(L){const P=L.pk, V=PKV, n=P.a.length, ga=P.a.filter(Boolean).len
     :`<p class="pkover">${P.phase==="over"?`PKせん ${ga} - ${gb}<small>${ga>gb?"勝った!!":"負けた…"}</small>`:`相手の キック<small>${P.b[P.b.length-1]?"ゴール…":"外れた!"}</small>`}</p>`;
   return `<div class="pitchbox pkbox" id="pkBox"><p class="ptitle"><b>PKせん!</b><span>${sub}</span></p>
     <div class="pkscore" id="pkScore" role="img" aria-label="${esc(myTeam())} ${ga}点、${esc(L.opp.n)} ${gb}点"><span class="pkn">${esc(myTeam())}</span><span class="pkm">${marks(P.a)}</span><b>${ga}</b><span class="pkn">${esc(L.opp.n)}</span><span class="pkm">${marks(P.b)}</span><b>${gb}</b></div>
+    ${PKFIN&&P.call&&(aiming||P.phase==="fly")?`<p class="pkcall" id="pkCall">${esc(P.call)}</p>`:""}
     <div class="pkview${shown?" kicked":""}" id="pkView" tabindex="0" role="group" aria-label="ゴール。 タップか やじるしキーで ねらう ところを 決める"><div class="pkgoal" style="left:${px(0)}%;top:${py(0)}%;width:${(100/V[2]*100).toFixed(2)}%;height:${(PKH/V[3]*100).toFixed(2)}%"></div>
       ${inner}</div>
     <button type="button" class="primary pkgo" id="pkGo"${aiming&&P.aim?"":" disabled"}>ける!</button>
