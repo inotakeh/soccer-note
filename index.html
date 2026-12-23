@@ -831,6 +831,11 @@ button.pt{min-width:48px;min-height:48px;justify-content:center;cursor:pointer;z
 .parban{display:flex;flex-direction:column;gap:2px;border-radius:14px;padding:8px 12px;background:var(--msn-soft);border:2px solid var(--msn)} .parban b{color:var(--msn)}
 .parban,.msc .vpar{word-break:keep-all;overflow-wrap:break-word;overflow-wrap:anywhere;line-break:strict}
 .otimg{width:1.3em;height:1.3em;object-fit:contain;image-rendering:auto;display:inline-block;vertical-align:-.28em;margin-right:.15em}img.othead{width:1.5em;height:1.5em;vertical-align:-.35em;image-rendering:auto}nav img.othead.ottab{width:26px;height:26px;margin:0}.otter .otquiz{border:2px solid var(--accent,#2f7bff);border-radius:12px;padding:8px 12px;margin:8px 0 0}.otter .otquiz p{margin:4px 0}.otter .otquiz-h{font-weight:700}.otter .otquiz-t{font-size:1.02rem;overflow-wrap:anywhere}.otter .otquiz-m{font-weight:700}.otter .otquiz-c{display:grid;gap:6px;margin:6px 0}.otter .otquiz-c button{text-align:left;white-space:normal}.otq-lead{font-size:.9em;color:var(--muted)}.otter .otgenki{margin:6px 0 2px;font-size:.95rem}.otter .otgenki-full b{color:var(--good)}.otter .otgenki-lonely b{color:var(--muted)}.otter .otpic .otgk{display:block;max-width:112px;height:auto;image-rendering:auto;pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.otter .otpic .otgkd{position:relative;display:block}.otter .otgkd .f0,.otter .otgkd .f1{position:absolute;left:0;bottom:0;opacity:0}@media (prefers-reduced-motion:no-preference){.otter .otgkd .f0{animation:otgk0 1.3s steps(1,end) 1 both}.otter .otgkd .f1{animation:otgk1 1.3s steps(1,end) 1 both}.otter .otgkd .f2{animation:otgk2 1.3s steps(1,end) 1 both}@keyframes otgk0{0%{opacity:1}25%{opacity:0}50%{opacity:1}75%,100%{opacity:0}}@keyframes otgk1{0%{opacity:0}25%{opacity:1}50%,100%{opacity:0}}@keyframes otgk2{0%{opacity:0}75%,100%{opacity:1}}}.otter .otfeedrow{margin-top:10px}
+.gocard{border:2px solid #e8a317;border-radius:14px;padding:10px 12px;margin:10px 0;background:rgba(253,201,31,.12);word-break:keep-all;overflow-wrap:anywhere}.gocard.both{background:rgba(253,201,31,.26)}
+.gocard .goh{display:flex;align-items:center;gap:10px}.gocard .goh small,.gorow small{display:block;font-weight:400;line-height:1.45}.gopic{width:72px;height:62px;flex:none}.gorow{display:flex;align-items:center;gap:10px;padding:8px 0 0}.gorow .gotx{flex:1;min-width:0}.gorow button{flex:none;min-height:44px;min-width:64px;margin:0}
+.gock{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid #b87a00;display:grid;place-items:center;font-weight:800}.gorow.ok .gock{background:#2f9e44;border-color:#2f9e44;color:#fff}.gocard>p.muted{margin:8px 0 0}.gocard>.primary{width:100%;margin:10px 0 0;min-height:48px}
+.gotm{border:2px solid #e8a317;border-radius:14px;padding:12px;margin:10px 0;text-align:center;background:rgba(253,201,31,.12)}.gotm p{margin:6px 0}.gotm.ok{border-color:#2f9e44;background:rgba(47,158,68,.14)}.gotm button{min-height:48px;min-width:180px;margin:4px 0 0}.goclock{font-size:3.4rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}.gomsg{font-weight:800}
+.gogot{word-break:keep-all;overflow-wrap:anywhere}.otfeed .gopic{width:44px;height:38px;vertical-align:middle}.gogot .gopic{width:52px;height:45px;vertical-align:middle}
 .otfeed .otdsvg.oyico{width:28px;height:26px}
 </style>
 <script>if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
@@ -1104,7 +1109,7 @@ const OTDSEE=1;
 const OTNEAR=1;
 const OTDIARY=1;
 const HIDE={bike:1,meal:1,run:1,off:1,kubi:1,tori:1,craft:1};
-const SAFE=1, NIGHT=1, ONEWAY=1, APPVER="26.51", APPDAY="12月22日";
+const SAFE=1, NIGHT=1, ONEWAY=1, APPVER="26.52", APPDAY="12月24日";
 const HARDSAVE=1, KEEPTXT=1, SAVEUI=1, EDITN=1, WORDMAX=KEEPTXT?60:30, TIPKEEP=KEEPTXT?300:30;
 const BED21=1;
 const BEDS=[19,20,21,22,0], BEDDEF=BED21?21:20;
@@ -1193,7 +1198,7 @@ function cleanOtter(x){if(!x||typeof x!=="object"||Array.isArray(x))return null;
   if(OTASA&&Array.isArray(x.am)){const a=x.am.filter((d,i,b)=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&b.indexOf(d)===i).sort().slice(-3000); if(a.length)o.am=a;}
   if(OTFAM&&x.fam&&typeof x.fam==="object"&&!Array.isArray(x.fam)){const fm={}; OTFAMN.forEach((d,i)=>{const v=otName(x.fam["m"+i]); if(v)fm["m"+i]=v;}); if(Object.keys(fm).length)o.fam=fm;}
   if(OTSET&&x.set&&typeof x.set==="object"&&typeof x.set.d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.set.d)&&typeof x.set.k==="string"&&OTFOODS.some(f=>f[0]===x.set.k))o.set={d:x.set.d,k:x.set.k,at:isoOr(x.set.at,"")};
-  if(OYATSU&&Number.isInteger(x.sn)&&x.sn>0&&x.sn<=99999)o.sn=x.sn;
+  if(OYATSU&&Number.isInteger(x.sn)&&x.sn>0&&x.sn<=99999)o.sn=x.sn; if(GOCHI&&Number.isInteger(x.gf)&&x.gf>0&&x.gf<=99999)o.gf=x.gf;
   if(OTFOOD&&x.food&&typeof x.food==="object"&&!Array.isArray(x.food)){const fd={}; OTFOODS.slice(1).forEach(f=>{const v=x.food[f[0]]; if(Number.isInteger(v)&&v>0&&v<=300000)fd[f[0]]=v;}); if(Object.keys(fd).length)o.food=fd;}
   if(OTDF&&x.df&&typeof x.df==="object"&&!Array.isArray(x.df)){const df={}; ["1","2","3"].forEach(k=>{const y=x.df[k], t=y&&otTipText(y.t), at=y&&isoOr(y.at,""); if(!t||!at)return; const n={at,t}; if(typeof y.r==="string"&&/^(ok|bit|no)$/.test(y.r)){n.r=y.r; if(typeof y.rd==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(y.rd))n.rd=y.rd;} df[k]=n;}); if(Object.keys(df).length)o.df=df;}
   if(OTFC&&Array.isArray(x.fc)){const f=[]; x.fc.forEach(y=>{const k=y&&y.k, t=y&&otTipText(y.t), at=y&&isoOr(y.at,""); if(typeof k==="string"&&OTFCA.some(a=>a[0]===k)&&t&&at)f.push({k,t,at});}); if(f.length)o.fc=f.slice(-OTFCKEEP);}
@@ -2421,7 +2426,7 @@ function cleanMission(x){
   if(x.kind==="video"){m.good=s(x.good,300);m.fix=s(x.fix,200);m.fun=[1,2,3,4,5].includes(x.fun)?x.fun:0;
     m.vdate=isDay(x.vdate)&&x.vdate<=x.date?x.vdate:"";m.vtext=m.vdate?"":s(x.vtext,20);}
   else if(x.kind==="pro"){m.how=PROHOW.some(c=>c[0]===x.how)?x.how:"";m.match=s(x.match,30);m.look=s(x.look,40);m.wow=s(x.wow,300);}
-  else if(x.kind==="home"){m.menu=homeMenu(x);m.mins=homeMins(x.mins);m.memo=s(x.memo,60);const wz=wazaOf(x);if(wz.length)m.waza=wz;const st=homeStep(Object.assign({},x,{menu:m.menu}));if(st)m.step=st;Object.assign(m,duelOf(Object.assign({},x,{menu:m.menu})));const br=broOf(Object.assign({},x,{menu:m.menu}));if(br)m.bro=br;}
+  else if(x.kind==="home"){m.menu=homeMenu(x);m.mins=homeMins(x.mins);m.memo=s(x.memo,60);const wz=wazaOf(x);if(wz.length)m.waza=wz;const st=homeStep(Object.assign({},x,{menu:m.menu}));if(st)m.step=st;Object.assign(m,duelOf(Object.assign({},x,{menu:m.menu})));const br=broOf(Object.assign({},x,{menu:m.menu}));if(br)m.bro=br;if(GOCHI&&x.tm===1)m.tm=1;}
   else if(x.kind==="run"){m.menu=runMenu(x);m.memo=s(x.memo,60);}
   else if(x.kind==="mini"){m.shape=miniShape(x.shape);m.get=miniCount(x.get);m.loose=miniCount(x.loose);m.memo=s(x.memo,60);}
   else if(x.kind==="teach"){m.tw=teachOk(x.tw)?x.tw:"";m.memo=s(x.memo,60);}
@@ -2479,7 +2484,7 @@ function bkPlan(d){
   const bo=cleanOtter(d.profile&&d.profile.otter), po=cleanOtter(profile.otter); let otter=po, addOtter=false;
   if(bo&&!po){otter=bo; addOtter=true;}
   else if(bo&&po){const f=Object.assign({},po.fed); Object.keys(bo.fed).forEach(k=>{if((f[k]||0)<bo.fed[k]){f[k]=bo.fed[k]; addOtter=true;}});
-    const born=bo.born<po.born?bo.born:po.born; if(born!==po.born)addOtter=true; otter={name:po.name,born,fed:f}; if(OTASA){const am=(po.am||[]).slice(); (bo.am||[]).forEach(d=>{if(!am.includes(d)){am.push(d); addOtter=true;}}); if(am.length)otter.am=am.sort().slice(-3000);} if(OTFAM){const fm=Object.assign({},bo.fam,po.fam); if(Object.keys(fm).length){otter.fam=fm; if(Object.keys(fm).length>Object.keys(po.fam||{}).length)addOtter=true;}} if(OTSET){if(po.set)otter.set=po.set; else if(bo.set&&!(otter.am||[]).includes(bo.set.d)){otter.set=bo.set; addOtter=true;}} if(OTFOOD){const fd=Object.assign({},bo.food); Object.keys(po.food||{}).forEach(k=>{fd[k]=Math.max(fd[k]||0,po.food[k]);}); if(Object.keys(fd).length){otter.food=fd; if(Object.keys(fd).some(k=>fd[k]>((po.food||{})[k]||0)))addOtter=true;}} if(po.mk)otter.mk=po.mk; if(po.hide)otter.hide=po.hide; if(po.dress)otter.dress=po.dress; if(po.fname)otter.fname=po.fname; else if(bo.fname){otter.fname=bo.fname; addOtter=true;} if(OYATSU){const sn=Math.max(po.sn||0,bo.sn||0); if(sn){otter.sn=sn; if(sn>(po.sn||0))addOtter=true;}}
+    const born=bo.born<po.born?bo.born:po.born; if(born!==po.born)addOtter=true; otter={name:po.name,born,fed:f}; if(OTASA){const am=(po.am||[]).slice(); (bo.am||[]).forEach(d=>{if(!am.includes(d)){am.push(d); addOtter=true;}}); if(am.length)otter.am=am.sort().slice(-3000);} if(OTFAM){const fm=Object.assign({},bo.fam,po.fam); if(Object.keys(fm).length){otter.fam=fm; if(Object.keys(fm).length>Object.keys(po.fam||{}).length)addOtter=true;}} if(OTSET){if(po.set)otter.set=po.set; else if(bo.set&&!(otter.am||[]).includes(bo.set.d)){otter.set=bo.set; addOtter=true;}} if(OTFOOD){const fd=Object.assign({},bo.food); Object.keys(po.food||{}).forEach(k=>{fd[k]=Math.max(fd[k]||0,po.food[k]);}); if(Object.keys(fd).length){otter.food=fd; if(Object.keys(fd).some(k=>fd[k]>((po.food||{})[k]||0)))addOtter=true;}} if(po.mk)otter.mk=po.mk; if(po.hide)otter.hide=po.hide; if(po.dress)otter.dress=po.dress; if(po.fname)otter.fname=po.fname; else if(bo.fname){otter.fname=bo.fname; addOtter=true;} if(GOCHI){const gf=Math.max(po.gf||0,bo.gf||0); if(gf){otter.gf=gf; if(gf>(po.gf||0))addOtter=true;}} if(OYATSU){const sn=Math.max(po.sn||0,bo.sn||0); if(sn){otter.sn=sn; if(sn>(po.sn||0))addOtter=true;}}
     if(OTDF){const df=Object.assign({},bo.df,po.df); Object.keys(po.df||{}).forEach(k=>{const b=bo.df&&bo.df[k]; if(b&&b.r&&!po.df[k].r)df[k]=Object.assign({},po.df[k],{r:b.r,rd:b.rd});}); if(Object.keys(df).length){otter.df=df; if(Object.keys(df).length>Object.keys(po.df||{}).length||Object.keys(df).some(k=>df[k].r&&!((po.df||{})[k]||{}).r))addOtter=true;}}
     if(OTFC){const fc=(po.fc||[]).slice(); (bo.fc||[]).forEach(y=>{if(!fc.some(z=>z.k===y.k&&z.t===y.t)){fc.push(y); addOtter=true;}}); if(fc.length)otter.fc=fc.sort((a,b)=>a.at.localeCompare(b.at)).slice(-OTFCKEEP);}
     if(po.plan){otter.plan=po.plan; const pc=Object.assign({},bo.plan&&bo.plan.at===po.plan.at?bo.pchk:{},po.pchk); if(Object.keys(pc).length){otter.pchk=pc; if(Object.keys(pc).length>Object.keys(po.pchk||{}).length)addOtter=true;}}
@@ -2773,7 +2778,7 @@ function checkKept(){
 }
 let keptMCheck=true;
 function checkKeptM(){if(!keptMCheck||!msReady||msErr)return; keptMCheck=false; let drop=false;
-  MKINDS.forEach(([kind])=>{const d=mdraft[kind]; if(d&&missions.some(m=>m.id===d.id)){mdraft[kind]=null; drop=true; if(missionOpen===kind)missionOpen=null;}});
+  MKINDS.forEach(([kind])=>{const d=mdraft[kind]; if(d&&!d.re&&missions.some(m=>m.id===d.id)){mdraft[kind]=null; drop=true; if(missionOpen===kind)missionOpen=null;}});
   if(drop)keepMission();}
 const heroName=()=>profile.name||"君";
 const look=()=>settingsOpen&&sdraft?Object.assign({},profile,sdraft):profile;
@@ -2802,7 +2807,7 @@ function renderCard(g){
   document.querySelector(".card").style.setProperty("--team",kitColor(L.color||TEAMCOLORS[0]));
   const nx=UNLOCKS.find(u=>u[0]>g.level); $("#unlock").innerHTML=nx?`Lv.${nx[0]} で <b>${esc(nx[1])}</b>`:`全部 かいほう ずみ!${g.stars?" ★×"+g.stars:""}`;
   const tk=gameReady?tickets(g):0, dot=$("#tkdot"); dot.hidden=!tk; dot.textContent=tk;
-  const otb=$("#otTab"), otd=$("#otdot"); if(otb){otb.hidden=!(OTTER&&OTTAB); const op=OTTER&&OTTAB&&profReady&&loaded()?otterPass(profile,g.es,g.ms):null; const otn=op&&!(NIGHT&&nightNow())?oyLeft(op,g.es)+op.left+(OTASA&&(otAsaCan(op,g.es,g.ms)||(OTSET&&otSetCan(op)))?1:0):0;  otd.hidden=!otn; otd.textContent=otn?otn:"";}
+  const otb=$("#otTab"), otd=$("#otdot"); if(otb){otb.hidden=!(OTTER&&OTTAB); const op=OTTER&&OTTAB&&profReady&&loaded()?otterPass(profile,g.es,g.ms):null; const otn=op&&!(NIGHT&&nightNow())?oyLeft(op,g.es)+goLeft(op,g.ms)+op.left+(OTASA&&(otAsaCan(op,g.es,g.ms)||(OTSET&&otSetCan(op)))?1:0):0;  otd.hidden=!otn; otd.textContent=otn?otn:"";}
   fitCard();
 }
 function fitCard(){const c=document.querySelector(".card"), w=c.querySelector(".who"); if(BIGP&&!w.offsetHeight)return; c.style.setProperty("--whoh",w.offsetHeight+"px");}
@@ -3125,7 +3130,7 @@ function otterCard(g){if(!OTTER||!loaded()||!profReady||(!profile.name&&!g.es.le
   <p class="otbub" id="otBub">${esc(line)}</p>${decos?`<div class="otdecos">${decos}</div>`:""}${OTFAM?otFamRow(o):""}</div>
   ${OTNEAR?otFeedRow(o,g,asa):""}${mv?otMvBox(o):""}
   ${OTDF?dfBox(o):""}
-  ${OTASKUP&&OTGROW&&OTASK?otAskBox(o):""}
+  ${OTASKUP&&OTGROW&&OTASK?otAskBox(o):""}${goCard(g,true)}
   ${otGenkiBox(o,gk)}<p class="otstat"><b>${esc(o.name)}</b> (${o.st>=4?otIco("medal"):""}${stn}) ・ 食べた ${OTFOOD?"エサ":"魚"}: <b>${o.fed}</b>ひき${o.st>=4?` ・ 友だち: <b>${esc(fname)}</b>`:""}</p>
   <div class="otbar" aria-hidden="true"><i style="width:${pct}%"></i></div>
   <p class="muted" id="otNext">${nx?`次の すがた(${nx[1]})まで あと ${o.next}ひき`:"一番 大きく なったよ! これからも 魚を あげてね。"}${nextD?` ・ 次の もようがえ(${nextD[1]})まで あと ${nextD[2]-o.fed}ひき`:""}</p>
@@ -3150,7 +3155,7 @@ function otFeedRow(o,g,asa){return `<div class="otfeedrow" id="otFeedRow">
   ${asa?`<button type="button" class="primary otfeed otasa" id="otAsa"${otBusy?" disabled":""}>☀️ 朝ごはんを あげる <small>(朝だけ)</small></button>`:""}
   ${otFoodBox(o)}${otSetBox(o)}${asa&&OTFOOD&&otPickOk(o)!=="fish"?`<p class="muted">朝ごはんも ${otFoodName(otPickOk(o))}を あげるよ。</p>`:""}
   <button type="button" class="primary otfeed" id="otFeed"${o.left&&!otBusy?"":" disabled"}>${OTFOOD&&otPickOk(o)!=="fish"?`${otFoodSVG(otPickOk(o))} ${otFoodName(otPickOk(o))}を あげる <small>(のこり ${o.left})</small>`:`${OTART?otIco("fish"):"🐟"} 魚を あげる <small>(のこり ${o.left}ひき)</small>`}</button>
-  ${oyBox(o,g)}</div>`;}
+  ${GOCHI?goBox(o,g):""}${oyBox(o,g)}</div>`;}
 function otSeeRoom(){if(!OTNEAR)return false; const r=document.querySelector("#otterCard .otroom"); if(!r||!r.getClientRects().length)return false;
   const a=r.getBoundingClientRect(), nav=document.querySelector("nav.tabs"), bot=nav&&nav.getClientRects().length?nav.getBoundingClientRect().top:innerHeight, top=28;
   if(a.top>=top&&a.bottom<=bot-4)return false;
@@ -3363,6 +3368,7 @@ function otParent(){return `<details class="otd" id="otWhy"${OTOPEN.otWhy?" open
   ${OTFAM?`<li>家族: 魚を あげた 日の 合計が ${OTFAMD.join("・")}日に なると、 家族の カワウソが 来ます。 れんぞくでは 数えないので、 休んだ 日が あっても へりません。</li>`:""}
   ${OTTALK?`<li>一言: なでると、 時間・曜日・きせつ・今日の ノート(しあい・練習)・元気・育ち方${OTFAM?"・家族":""}に 合わせた 言葉も 言います。 言葉が ふえても、 ごほうびは 同じです。</li>`:""}
   ${OTFC?`<li>カワウソFC: へやの 上の「⚽ カワウソFC」から 入ります。 カワウソたちの チームに、 シュート・パス などの コツを 自分の 言葉で 教えると(1日 ${OTFCDAY}回まで)、 その のうりょくが 上がり、 動物の チームと しあいが できます。 しあいは いつもと 同じ しくみで、 しあいチケットを 1まい 使います。 自分の チームの きろく・のうりょくは かわりません。 教える ことが 自分の 学びに なる(教えて 学ぶ)ための しくみです。</li>`:""}${OTDF?`<li>1対1 とっくん: カワウソが「すぐ 足を 出して ぬかれる」と こまって います。 動画などで 調べ、 5つの 中から 正しい コツを えらび(2つは ちがう もの)、 自分の 言葉で 教えると、 お礼に とくべつな おやつを 食べます(1日 1つ、 全部で 3回)。 ちがう ものを えらんでも 何も へりません。 次の 日からは「ためせた?」と 聞きます(きろくだけ)。 中身は JFA の トレセンの 練習メニュー(かまえ・間合い、 ドリブルが 大きく なった ときに 体を 入れて 取る、 スピードを 落として おくらせる)と、 子ども向けの コーチの 本や サイト(速く 近づいて 近くで ゆっくり 止まる、 ひざを 曲げて ななめに かまえる、 味方が 来るまで おくらせる)に そって います。</li>`:""}
+  ${GOCHI?`<li>ごちそう: 同じ 日に「動画で 勉強」(見て 分かった ことを ${GOCHARS}字)と「ボールで やってみる」(2分 タイマー)の 両方を すると、 カワウソに ごちそうを 1つ あげられます(1日 1つ、 魚の 1日 ${OTDAY}びきとは べつ)。 見た ことを すぐ 体で ためす ための しくみです。 本当に 見たか、 やったかを アプリは たしかめられないので、「何を 見たの?」「やって 見せて」と 声を かけて あげてください。</li>`:""}
   ${OYATSU?`<li>おやつ: ノートに スタンプか コメントを つけて くださると、 カワウソに とくべつな おやつが 1つ とどきます(ノート 1さつに 1つ)。 あげると よろこんで おどります。 魚の 数や 育ち方には 数えません。</li>`:""}
   ${OTSET?`<li>朝ごはん: 夕方 5時から${NIGHT?" お休みの 時こくまでに(その日の ノートを 書いた あとは 昼でも)":" 夜までに"}「明日の 朝ごはんを セット」すると、 次の 日に アプリを 開いた ときに 食べた ことに なります(1日 3びきの 中)。 朝に 開く 時間が なくても 安心です。</li>`:""}
   ${OTFOOD?`<li>エサ: 食べた 数が ふえると、 エビ・カニ・貝・ザリガニ・ドジョウ・アユも えらべます(本物の カワウソが 食べる もの だけ)。 どれを あげても 1ぴきと 数えるので、 1日の 数と 育ち方は 同じです。</li>`:""}
@@ -3775,6 +3781,58 @@ async function dfTeach(v){if(otBusy||!OTDF||!OTTER||!loaded()||!profReady||!last
 async function dfTry(k,r){if(otBusy||!OTDF||!lastG)return; const o=otterPass(profile,lastG.es,lastG.ms), x=o&&(o.o.df||{})[k], a=DFTRY.find(y=>y[0]===r); if(!x||!a)return;
   const df=Object.assign({},o.o.df); df[k]=Object.assign({},x,{r,rd:today()}); if(!(await otSave({df})))return;
   otSay=a[2]; otHop=r!=="no"; render(); say(otSay); otAfter(); const b=$("#dfBox")||$("#dfForm"); if(b)b.scrollIntoView({block:"nearest"});}
+const GOCHI=1, GOSEC=120, GOCHARS=10, GOSTUDY=["learn","pro","video"];
+const GOMENU=[["海の ごちそう",["salmon","hotate","amaebi"]],["川の ごちそう",["ayu","zari","ebi"]],["にぎやか ごちそう",["kani","salmon","ebi"]]];
+const goChars=m=>nchars(m.kind==="learn"?m.learn:m.kind==="pro"?String(m.wow||"")+String(m.next||""):String(m.good||"")+String(m.fix||""));
+const goStudyOk=m=>GOSTUDY.includes(m.kind)&&missionDone(m)&&goChars(m)>=GOCHARS;
+const goBallOk=m=>m.kind==="home"&&missionDone(m)&&m.tm===1;
+const goDay=(ms,d)=>{const L=(ms||[]).filter(m=>m&&mday(m)===d); return {study:L.some(goStudyOk),ball:L.some(goBallOk)};};
+function goEarn(ms){const a=new Set(), b=new Set(); (ms||[]).forEach(m=>{if(!m)return; if(goStudyOk(m))a.add(mday(m)); else if(goBallOk(m))b.add(mday(m));}); return [...a].filter(d=>b.has(d)).length;}
+const goLeft=(o,ms)=>GOCHI&&o?Math.max(0,goEarn(ms)-(o.o.gf||0)):0;
+const goNext=o=>GOMENU[(o.o.gf||0)%GOMENU.length];
+function goPic(ks,cls){const at=[[0,22,.62],[34,16,.62],[17,2,.62]]; return `<svg class="gopic${cls?" "+cls:""}" viewBox="0 0 72 62" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><ellipse cx="36" cy="51" rx="35" ry="10" fill="#8aa3b5"/><ellipse cx="36" cy="49" rx="35" ry="10" fill="#f4f7fa"/>${[2,0,1].map(i=>{const d=otFoodD(ks[i]); return d?`<g transform="translate(${at[i][0]} ${at[i][1]+(i===2?0:Math.max(0,28-d.h*.62)).toFixed(1)*1}) scale(${at[i][2]})">${otFoodG(ks[i])}</g>`:"";}).join("")}</svg>`;}
+const goSecs=d=>d&&d.t0>0?Math.floor((Date.now()-d.t0)/1000):-1;
+const goTimerOk=d=>!!d&&(d.tm===1||goSecs(d)>=GOSEC);
+const goClock=d=>{const n=Math.max(0,Math.min(GOSEC,GOSEC-goSecs(d))); return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");};
+let goIv=0;
+function goTick(){const d=mdraft.home; if(!d||!(d.t0>0)||d.tm===1){clearInterval(goIv); goIv=0; return;}
+  if(goSecs(d)<0){d.t0=Date.now(); keepMission();}
+  if(goTimerOk(d)){d.tm=1; d.t0=0; keepMission(); clearInterval(goIv); goIv=0; const f=$("#goTm"); if(f){f.outerHTML=goField(d); say("2分 できたね! すごい!");} return;}
+  const c=$("#goClock"), t=goClock(d); if(c&&c.textContent!==t)c.textContent=t;}
+function goRun(d){if(d.t0>0&&d.tm!==1&&!goIv)goIv=setInterval(goTick,500);}
+function goStart(on){const d=mdraft.home; if(!d||d.tm===1)return; d.t0=on?Date.now():0; missionChanged(); goRun(d); const f=$("#goTm"); if(f)f.outerHTML=goField(d); say(on?"2分 スタート!":""); const b=$(on?"#goStop":"#goStart"); if(b)b.focus({preventScroll:true});}
+function goField(d){if(!GOCHI)return ""; goRun(d); const o=lastG&&otterPass(profile,lastG.es,lastG.ms), nm=o?`${esc(o.name)}と いっしょに `:"";
+  return `<div class="gotm${goTimerOk(d)?" ok":""}" id="goTm">${goTimerOk(d)?`<b>✓ 2分 できたね!</b><p>やった 遊びを えらんで、 「書けた!」⁠を おしてね。</p>`
+    :d.t0>0?`<b>${nm}2分 やってみよう!</b><p class="goclock" id="goClock" role="timer">${goClock(d)}</p><p class="muted">画面は 見なくて いいよ。 ボールに たくさん さわろう!</p><button type="button" class="ghost" id="goStop">さいしょから</button>`
+    :`<b>${nm}2分 やってみよう!</b><p class="muted">ボールを じゅんびして おしてね。 ボールタッチが おすすめ!</p><button type="button" class="primary" id="goStart">2分 スタート!</button>`}</div>`;}
+function goWhat(){if(!GOCHI)return ""; const m=missions.filter(x=>GOSTUDY.includes(x.kind)&&mday(x)===today()&&missionDone(x)).sort(byWritten).pop(); if(!m)return "";
+  const t=[m.next,m.kind==="learn"?m.learn:m.kind==="pro"?m.wow:m.fix].map(x=>String(x||"").trim()).find(x=>written(x)); if(!t)return ""; const a=Array.from(t);
+  return `<div class="sidetip gowhat" id="goWhat"><b>今日 動画で 学んだ こと</b>「${esc(a.slice(0,60).join(""))}${a.length>60?"…":""}」⁠<br>これを ボールで やってみよう!</div>`;}
+function goOpen(kind){if(!msReady||msErr)return; const L=kind==="ball"?["home"]:GOSTUDY, ok=kind==="ball"?goBallOk:goStudyOk;
+  const old=missions.filter(m=>L.includes(m.kind)&&mday(m)===today()&&missionDone(m)&&!ok(m)).sort(byWritten).pop(), k=old?old.kind:L[0];
+  if(old&&!(mdraft[k]&&mdraft[k].id===old.id))mdraft[k]=Object.assign(newMission(k),old,k==="video"?{vother:!!old.vtext}:null,k==="home"?{menu:homeMenu(old).slice()}:k==="learn"?{src:(old.src||[]).slice()}:null,{re:1});
+  if(tab!=="home")go("home"); openMission(k);
+  if(k==="home"){const w=$("#goTm"); if(w&&mdraft.home&&mdraft.home.re)w.scrollIntoView({block:"center"});}}
+function goShort(){return missions.filter(m=>GOSTUDY.includes(m.kind)&&mday(m)===today()&&missionDone(m)&&!goStudyOk(m)).sort(byWritten).pop();}
+function goCard(g,room){if(!GOCHI||!OTTER||!msReady||msErr||!profReady||!loaded())return ""; const o=otterPass(profile,g.es,g.ms); if(!o)return "";
+  const t=goDay(g.ms,today()), sh=t.study?null:goShort(), both=t.study&&t.ball, n=goLeft(o,g.ms), ngt=NIGHT&&nightNow();
+  const row=(ok,ic,txt,sub,btn)=>`<div class="gorow${ok?" ok":""}"><span class="gock" aria-hidden="true">${ok?"✓":ic}</span><span class="gotx"><b>${txt}</b>${ok?`<small>できたね!</small>`:`<small>${sub}</small>`}</span>${ok?"":btn}</div>`;
+  return `<section class="gocard${both?" both":""}" id="goCard" aria-label="ごちそう チャレンジ"><div class="goh">${goPic(goNext(o)[1])}<div><b>ごちそう チャレンジ</b><small>${both?(n?(ngt?`ごちそう ゲット! ${esc(o.name)}に 朝に あげてね。`:"ごちそう ゲット!"):"今日は 両方 できたね! 明日も できるよ。"):`同じ 日に 両方 やると、 ${esc(o.name)}に ごちそうを あげられるよ!`}</small></div></div>
+  ${row(t.study,"1","動画で 勉強",sh?`あと ${GOCHARS-goChars(sh)}字 書くと OK!`:`見て 分かった ことを ${GOCHARS}字 書こう`,`<button type="button" class="ghost mini" data-gochi="study">${sh?"つづきを 書く":"やる"}</button>`)}
+  ${row(t.ball,"2","ボールで やってみる","2分 タイマーを スタート!",`<button type="button" class="ghost mini" data-gochi="ball">やる</button>`)}
+  ${n&&!room&&!ngt?`<button type="button" class="primary" data-go="otter" id="goGive">ごちそうを あげに 行く</button>`:""}${both||t.study?"":`<p class="muted">動画は 「調べて 学ぶ」「プロの しあいを 見る」「動画 ふり返り」の どれでも OK。</p>`}</section>`;}
+function goBox(o,g){const n=goLeft(o,g.ms); if(!n)return ""; const m=goNext(o); return `<button type="button" class="primary otfeed gofeed" id="goFeed"${otBusy?" disabled":""}>${goPic(m[1])} ${m[0]}を あげる <small>(${n}こ)</small></button>`;}
+async function goFeed(){if(otBusy||!GOCHI||!OTTER||!loaded()||!profReady||!lastG)return; const o=otterPass(profile,lastG.es,lastG.ms); if(!o||goLeft(o,lastG.ms)<1)return;
+  const m=goNext(o); if(!(await otSave({gf:(o.o.gf||0)+1})))return;
+  const n=otterPass(profile,lastG.es,lastG.ms), art=!!(OTGENKI&&OTART&&n&&otGkRow(n,false)); otShow=""; otPlay=""; otDance=false; otHop=false; otEat=true; otEatK=m[1][0];
+  otSay=`わあ、 ${m[0]}だ! 動画で 勉強して、 ボールでも やってみたんだね! モグモグ… 三つとも おいしい!`; render(); say(otSay); otAfter();
+  clearTimeout(otDanceT); const my=otSay, pet=()=>{const p=$("#otPet"), x=lastG&&otterPass(profile,lastG.es,lastG.ms); return p&&x&&otSay===my&&!(otHop||otPlay||otShow||otEat)?[p,x]:null;};
+  const step=i=>{const q=pet(); if(!q)return; const [p,x]=q;
+    if(i<3){otEat=true; otEatK=m[1][i]; p.innerHTML=otPetIn(x); otAfter(); otDanceT=setTimeout(()=>step(i+1),1450); return;}
+    otDance=art; otHop=!art; p.classList.toggle("dance",art); p.classList.toggle("hop",!art); p.innerHTML=otPetIn(x);
+    if(art)otDanceT=setTimeout(()=>{otDance=false; const r=$("#otPet"), y=lastG&&otterPass(profile,lastG.es,lastG.ms); if(r){r.classList.remove("dance"); if(y&&r.querySelector(".otgkd"))r.innerHTML=otPetIn(y);}},1350); else otAfter();};
+  otDanceT=setTimeout(()=>step(1),1450);
+  const f=$("#goFeed"); if(f&&!f.disabled)f.focus(); else{const p=$("#otPet"); if(p)p.focus();} otSeeRoom();}
 const oySeen=e=>OYATSU>0&&isoOr(e&&e.createdAt,"")>=SHOWGATE&&showSeen(e);
 const oyEarn=es=>(es||[]).filter(oySeen).length;
 const oyLeft=(o,es)=>OYATSU&&o?Math.max(0,oyEarn(es)-(o.o.sn||0)):0;
@@ -3915,13 +3973,13 @@ const proTitle=pos=>{const r=(pos==="MF"||pos==="DF")&&roleOf(pos,profile.side,T
 function newMission(kind){const base={id:uid(),kind,createdAt:"",next:""};
   if(kind==="learn")return Object.assign(base,{src:[],topic:"",learn:""});
   if(kind==="pro")return Object.assign(base,{how:"",match:"",look:"",wow:""});
-  if(kind==="home")return Object.assign(base,{menu:[],mins:0,memo:""},TOUCH2?{step:""}:{},DUEL?{dc:"",dl:0,dw:"",bro:""}:{});
+  if(kind==="home")return Object.assign(base,{menu:[],mins:0,memo:""},TOUCH2?{step:""}:{},DUEL?{dc:"",dl:0,dw:"",bro:""}:{},GOCHI?{tm:0,t0:0}:{});
   if(kind==="run")return Object.assign(base,{menu:[],memo:""});
   if(kind==="mini")return Object.assign(base,{shape:"",get:"",loose:"",memo:""});
   if(kind==="teach")return Object.assign(base,{tw:"",memo:""});
   const md=matchDays(), pre=md.length&&daysBetween(md[0].date,today())<=3?md[0].date:"";
   return Object.assign(base,{vdate:pre,vother:!md.length,vtext:"",good:"",fix:"",fun:0});}
-function proTapsGo(){const d=mdraft.pro; if(mdDay&&mdDay!==today()&&d&&missionOpen!=="pro"&&!(String(d.wow||"").trim()||String(d.next||"").trim()||String(d.match||"").trim()))mdraft.pro=null;
+function proTapsGo(){if(GOCHI&&mdDay&&mdDay!==today())GOSTUDY.concat(["home"]).forEach(k=>{if(mdraft[k]&&mdraft[k].re&&missionOpen!==k)mdraft[k]=null;}); const d=mdraft.pro; if(mdDay&&mdDay!==today()&&d&&missionOpen!=="pro"&&!(String(d.wow||"").trim()||String(d.next||"").trim()||String(d.match||"").trim()))mdraft.pro=null;
   const h=mdraft.home; if(mdDay&&mdDay!==today()&&h&&missionOpen!=="home"&&!String(h.memo||"").trim())mdraft.home=null;
   const r=mdraft.run; if(mdDay&&mdDay!==today()&&r&&missionOpen!=="run"&&!String(r.memo||"").trim())mdraft.run=null;
   const q=mdraft.mini; if(mdDay&&mdDay!==today()&&q&&missionOpen!=="mini"&&!String(q.memo||"").trim())mdraft.mini=null;
@@ -3930,12 +3988,12 @@ function keepMission(){proTapsGo(); mdDay=today(); try{localStorage.setItem(MDRA
 function keptMissions(){const out={video:null,learn:null,pro:null,home:null,run:null,mini:null,teach:null};
   try{const k=JSON.parse(localStorage.getItem(MDRAFT)||"null"), age=k&&isDay(k.day)?daysBetween(k.day,today()):-1; if(age<0||age>MDRAFTDAYS)return out;
     MKINDS.forEach(([kind])=>{const d=k[kind]; if(!d||typeof d!=="object"||typeof d.id!=="string"||!/^[a-z0-9]{1,24}$/.test(d.id))return;
-      const s=(v,n)=>typeof v==="string"?v.slice(0,n):"", m=newMission(kind); m.id=d.id;
+      const s=(v,n)=>typeof v==="string"?v.slice(0,n):"", m=newMission(kind); m.id=d.id; if(GOCHI&&d.re===1){if(age)return; m.re=1;}
       m.createdAt=age?"":isoOr(d.createdAt,"");
       m.next=s(kjOld(d.next),40);
       if(kind==="video"){m.vdate=isDay(d.vdate)&&d.vdate<=today()?d.vdate:""; m.vother=d.vother===true; m.vtext=s(d.vtext,20); m.good=s(d.good,300); m.fix=s(d.fix,200); m.fun=[1,2,3,4,5].includes(d.fun)?d.fun:0;}
       else if(kind==="pro"){m.how=PROHOW.some(c=>c[0]===d.how)?d.how:""; m.match=s(d.match,30); m.look=s(kjOld(d.look),40); m.wow=s(d.wow,300);}
-      else if(kind==="home"){m.menu=homeMenu(d); m.mins=homeMins(d.mins); m.memo=s(d.memo,60); const wz=wazaOf(d); if(wz.length)m.waza=wz; const st=homeStep(d); if(st)m.step=st; Object.assign(m,duelOf(d)); const br=broOf(d); if(br)m.bro=br;}
+      else if(kind==="home"){m.menu=homeMenu(d); m.mins=homeMins(d.mins); m.memo=s(d.memo,60); const wz=wazaOf(d); if(wz.length)m.waza=wz; const st=homeStep(d); if(st)m.step=st; Object.assign(m,duelOf(d)); const br=broOf(d); if(br)m.bro=br; if(GOCHI&&!age){if(d.tm===1)m.tm=1; else if(typeof d.t0==="number"&&d.t0>0&&d.t0<=Date.now())m.t0=d.t0;}}
       else if(kind==="run"){m.menu=runMenu(d); m.memo=s(d.memo,60);}
       else if(kind==="mini"){m.shape=miniShape(d.shape); m.get=miniCount(d.get); m.loose=miniCount(d.loose); m.memo=s(d.memo,60);}
       else if(kind==="teach"){m.tw=teachOk(d.tw)?d.tw:""; m.memo=s(d.memo,60);}
@@ -3948,7 +4006,7 @@ function missionOf(d,at){const day=localDay(Date.parse(at)), s=(v,n)=>String(v==
   const m={id:d.id,kind:d.kind,date:day,createdAt:at,next:s(d.next,40),parent:"",parentAt:"",stamps:[],stampAt:""};
   if(d.kind==="video"){m.good=s(d.good,300);m.fix=s(d.fix,200);m.fun=[1,2,3,4,5].includes(d.fun)?d.fun:0;m.vdate=isDay(d.vdate)&&d.vdate<=day?d.vdate:"";m.vtext=!m.vdate&&d.vother?s(d.vtext,20):"";}
   else if(d.kind==="pro"){m.how=PROHOW.some(c=>c[0]===d.how)?d.how:"";m.match=s(d.match,30);m.look=s(d.look,40);m.wow=s(d.wow,300);}
-  else if(d.kind==="home"){m.menu=homeMenu(d);m.mins=homeMins(d.mins);m.memo=s(d.memo,60);const wz=wazaOf(d);if(wz.length)m.waza=wz;const st=homeStep(d);if(st)m.step=st;Object.assign(m,duelOf(d));const br=broOf(d);if(br)m.bro=br;}
+  else if(d.kind==="home"){m.menu=homeMenu(d);m.mins=homeMins(d.mins);m.memo=s(d.memo,60);const wz=wazaOf(d);if(wz.length)m.waza=wz;const st=homeStep(d);if(st)m.step=st;Object.assign(m,duelOf(d));const br=broOf(d);if(br)m.bro=br;if(GOCHI&&goTimerOk(d))m.tm=1;}
   else if(d.kind==="run"){m.menu=runMenu(d);m.memo=s(d.memo,60);}
   else if(d.kind==="mini"){m.shape=miniShape(d.shape);m.get=miniCount(d.get);m.loose=miniCount(d.loose);m.memo=s(d.memo,60);}
   else if(d.kind==="teach"){m.tw=teachOk(d.tw)?d.tw:"";m.memo=s(d.memo,60);}
@@ -3974,13 +4032,13 @@ function matchDays(){const by={}; entries.forEach(e=>{if(e&&e.kind==="match"&&is
     es.forEach(e=>(Array.isArray(e.games)?e.games:[]).filter(gameUsed).forEach(g=>{const o=String(g.opp||"").trim(); if(o&&!opp.includes(o))opp.push(o);}));
     return {date,note:es[es.length-1],opp};});}
 const matchName=(x,f)=>`${f(x.date)}${x.opp.length?" vs "+x.opp[0]+(x.opp.length>1?" ほか":""):"の しあい"}`;
-const mWords=d=>!!d&&d.kind==="teach"?!!d.tw||String(d.memo||"").trim()!=="":!!d&&d.kind==="mini"?!!(d.shape||d.get||d.loose)||String(d.memo||"").trim()!=="":!!d&&d.kind==="run"?runMenu(d).length>0||String(d.memo||"").trim()!=="":!!d&&d.kind==="home"?homeMenu(d).length>0||wazaOf(d).length>0||String(d.memo||"").trim()!=="":!!d&&(d.kind==="video"?["good","fix","next","vtext"]:d.kind==="pro"?["wow","next","match","look","how"]:["learn","next"]).some(k=>String(d[k]==null?"":d[k]).trim()!=="");
+const mWords=d=>!!d&&d.kind==="teach"?!!d.tw||String(d.memo||"").trim()!=="":!!d&&d.kind==="mini"?!!(d.shape||d.get||d.loose)||String(d.memo||"").trim()!=="":!!d&&d.kind==="run"?runMenu(d).length>0||String(d.memo||"").trim()!=="":!!d&&d.kind==="home"?homeMenu(d).length>0||wazaOf(d).length>0||(GOCHI&&(d.tm===1||d.t0>0))||String(d.memo||"").trim()!=="":!!d&&(d.kind==="video"?["good","fix","next","vtext"]:d.kind==="pro"?["wow","next","match","look","how"]:["learn","next"]).some(k=>String(d[k]==null?"":d[k]).trim()!=="");
 function missionChanged(){const d=missionOpen&&mdraft[missionOpen]; if(!d)return; msBox(d); keepMission();}
 function closeMission(focus){const kind=missionOpen; if(!kind)return; missionOpen=null; msNote="";
   if(!mWords(mdraft[kind]))mdraft[kind]=null; keepMission();
   if(focus){render(); const b=document.getElementById("msgo-"+kind); if(b)b.focus();}}
 function openMission(kind){
-  if(!msReady||msErr||!missionLeft(kind))return;
+  if(!msReady||msErr||!missionLeft(kind,mdraft[kind]&&mdraft[kind].re?mdraft[kind].id:undefined))return;
   proTapsGo(); missionOpen=kind; settingsOpen=false; sdraft=null;
   mdraft[kind]=mdraft[kind]||newMission(kind); keepMission();
   holdUntil=Date.now()+400; msNote=""; render();
@@ -3993,7 +4051,7 @@ let msBoxN=0;
 function msBoxHTML(d){const v=d.kind==="video", p=d.kind==="pro", sl=mSlots(d), n=mCount(d);
   const line=n>=mNeed(d)?"じゅんび OK! 「書けた!」\u2060を おしてね。":v?(n?"あと 1つ!":`2つ 書くと クリア! +${VIDEOBONUS} XP`):p?`どちらか 1つ 書くと クリア! +${PROBONUS} XP`:d.kind==="home"?`1つ えらぶと クリア! +${HOMEBONUS} XP`:d.kind==="teach"?"教えた わざを 1つ えらぶと クリア!":d.kind==="mini"?(n?`あと ${3-n}つ!`:`3つ えらぶと クリア! +${MINIBONUS} XP`):d.kind==="run"?`1つ えらぶと クリア! +${RUNBONUS} XP`:`書くと クリア! +${LEARNBONUS} XP`;
   return `<b><span aria-hidden="true">${msi(d.kind,MTITLE[d.kind][0])} </span>ミッション クリアまで</b><div class="slots">${sl.map(([t,x])=>{const on=written(x);
-    return `<span class="slot${on?" on":""}" aria-label="${t}:${on?"書けた":"まだ"}">${on?"✓":"○"} ${t}</span>`;}).join(p?`<span class="or">か</span>`:"")}</div><p>${line}</p>`;}
+    return `<span class="slot${on?" on":""}" aria-label="${t}:${on?"書けた":"まだ"}">${on?"✓":"○"} ${t}</span>`;}).join(p?`<span class="or">か</span>`:"")}</div><p>${line}</p>${GOCHI&&GOSTUDY.includes(d.kind)?`<p class="gomsg">${goChars(d)>=GOCHARS?"✓ ごちそうの 「動画で 勉強」も OK!":`ごちそうの 「動画で 勉強」まで あと ${GOCHARS-goChars(d)}字`}</p>`:""}`;}
 function msBox(d){const el=$("#msBox"), n=mCount(d), up=n>msBoxN; msBoxN=n; if(!el)return; el.innerHTML=msBoxHTML(d);
   if(msWhy&&n>=mNeed(d)){msWhy=false; msNote=""; const m=$("#msMsg"); if(m){m.textContent=""; m.hidden=true;}}
   if(up)say(d.kind==="mini"&&n<3?`あと ${3-n}つ!`:d.kind==="video"?(n>=2?"2つ 書けたよ! 「書けた!」を おすと ミッション クリア!":"あと 1つ!"):d.kind==="pro"&&n>=2?"2つとも 書けたね! 「書けた!」を おすと ミッション クリア!":"じゅんび OK! 「書けた!」を おすと ミッション クリア!");}
@@ -4009,7 +4067,7 @@ async function saveMission(kind){
   if(msErr)return mformMsg("今は ミッションを ひらけないよ。 後で もう一度 ためしてね。");
   msSaving(true); await stopVoice(); msSaving(false);
   if(mdraft[kind]!==d)return;
-  const at=d.createdAt||new Date().toISOString(), m=missionOf(d,at), why=missionWhy(m);
+  const at=d.createdAt||new Date().toISOString(), m=missionOf(d,at), why=missionWhy(m), old=GOCHI&&d.re?missions.find(x=>x.id===d.id):null, go0=GOCHI?goEarn(missions):0; if(old)["parent","parentAt","stamps","stampAt"].forEach(k=>{if(old[k]!==undefined)m[k]=old[k];});
   if(why)return mformMsg(why[0],why[1],true);
   const lk=(kind==="video"?["mv-good","mv-fix","mv-next","mv-vtext"]:kind==="pro"?["mp-wow","mp-next","mp-match"]:kind==="home"?["mh-memo"]:kind==="run"?["mr-memo"]:kind==="mini"?["mg-memo"]:kind==="teach"?["mt-memo"]:["ml-learn","ml-next"]).find(id=>hasLink(m[id.slice(3)]));
   if(lk)return mformMsg("アドレス(URL)は のこさないよ。 言葉で 書いてね。",lk);
@@ -4020,9 +4078,11 @@ async function saveMission(kind){
   clearTimeout(slow); if(mdraft[kind]!==d)return;
   msaving=false; if(db)missions=missions.filter(x=>x.id!==m.id).concat([m]);
   mdraft[kind]=null; keepMission(); missionOpen=null; msNote=""; handSet(m.id); tab="home"; render(); window.scrollTo(0,0);
-  const gain=stkGain(lastG.mper[m.id],before,true);
+  const gain=old?null:stkGain(lastG.mper[m.id],before,true), goUp=GOCHI&&goEarn(missions)>go0&&!!otterPass(profile,lastG.es,lastG.ms);
   if(kind==="teach"){flash(`弟に「${teachName(m.tw)}」\u2060を 教えたね! 先に やって 見せられたかな?`); const c=document.getElementById("ms-teach"); if(c)c.focus(); return;}
   if(gain&&gain.sum)celebrate(before,gain,lastG,(lastG.mtk||0)>(before.mtk||0),m.id,{mk:kind,plan:m.next,focus:"#ms-"+kind,noTk:(lastG.mtk||0)<=(before.mtk||0)});
+  else if(goUp){flash("動画で 勉強して、 ボールでも やってみたね! ごちそう ゲット!"); const c=$("#goGive")||$("#goCard"); if(c&&c.scrollIntoView)c.scrollIntoView({block:"center"}); if(c&&c.focus)c.focus({preventScroll:true});}
+  else if(old){flash("書けたね!"); const c=$("#goCard"); if(c&&c.scrollIntoView)c.scrollIntoView({block:"center"});}
   else if(wazaList(lastG).some((x,i)=>x.lv>wazaList(before)[i].lv)){
     foldOpen.wazaBook=true;renderView();flash("新しい わざを おぼえたよ! わざ ずかんを 見てね。"); const c=document.getElementById("ms-"+kind); if(c)c.focus();}
   else{flash(kind==="video"&&vparOpen(lastG,m.id)?`書けたね! おうちの人に コメントを もらうと +${VIDEOPARENT}\u00a0XP!`:"書けたね! 今日の XP は もう もらって いるよ。 また 明日!"); const c=document.getElementById("ms-"+kind); if(c)c.focus();}
@@ -4071,7 +4131,7 @@ function missionPanel(g){
   ${msReady&&!msErr?`<p class="muted mstk" id="msTk">${Date.now()>=Date.parse(TKFREEGATE)?`ミッションを クリアするたびに、しあいチケットが 1まい もらえるよ!`:g.mleft>0?`ミッションを クリアすると、しあいチケットを あと ${g.mleft}まい もらえるよ! (ノートを 書くと ${TKPERNOTE}まいに もどるよ)`:`${dayFull()?"明日 ":""}ノートを 書くと、ミッションで また しあいチケットを もらえるよ! (ノート 1さつで ${TKPERNOTE}まいまで)`}</p>`:""}
   ${MSPROG&&msReady&&!msErr?(()=>{const ks=["video","learn","pro"].concat(HIDE.run?[]:["run"],["home"]).concat(MINI?["mini"]:[]), dn=ks.filter(k=>!missionLeft(k)).length;
     return `<div class="ms-prog" id="msProg"><span>今日の ミッション <b>${dn}</b> / ${ks.length}${dn===ks.length?" 全部 クリア!":""}</span><span class="b" aria-hidden="true"><i style="width:${Math.round(dn/ks.length*100)}%"></i></span></div>`;})():""}
-  <div class="ms-grid">${mCard(g,"video")}${mCard(g,"learn")}${mCard(g,"pro")}${HIDE.run?"":mCard(g,"run")}${mCard(g,"home")}${MINI?mCard(g,"mini"):""}${TEACH?mCard(g,"teach"):""}${liftTiles(g)}</div></section>`;
+  ${goCard(g,false)}<div class="ms-grid">${mCard(g,"video")}${mCard(g,"learn")}${mCard(g,"pro")}${HIDE.run?"":mCard(g,"run")}${mCard(g,"home")}${MINI?mCard(g,"mini"):""}${TEACH?mCard(g,"teach"):""}${liftTiles(g)}</div></section>`;
 }
 const MDONE={video:"今日は できたね! 次の しあいの 動画で また やろう。",learn:"今日は できたね! 学んだ ことを ためして みよう。",pro:"今日は できたね! 見た プレーを まねして みよう。",home:"今日は できたね! 「まだ やりたい」\u2060で 終わるのが ちょうど いいよ。",run:"今日は できたね! コツを 思い出して また 走ろう。",mini:"今日は できたね! 少ない 人数で また 遊ぼう。",teach:"今日は 弟に 教えたね! 弟が できた ところを また 見て あげよう。"};
 const runPick=d=>{const n=dayNo(d), L=RUNMENU.length; return RUNMENU[((n%L)+L)%L];};
@@ -4193,7 +4253,7 @@ function broField(d){if(!DUEL)return ""; const nx=broNext().next, cur=BROSTEPS.s
 function homeForm(d){const mn=homeMenu(d);
   return `<p class="muted">おうちで 5分〜10分、 ボールで 遊ぼう。 「まだ やりたい」\u2060で 終わるのが ちょうど いいよ。</p>
   <div class="sidetip" id="mhRule"><b><span aria-hidden="true">👪 </span>遊ぶ ときの やくそく</b>${HOMERULE}</div>
-  ${voiceHint()}
+  ${goWhat()}${goField(d)}${voiceHint()}
   <div class="field"><span class="q">今日 やった 遊び <small>すきな ものを いくつでも</small></span>
     <div class="chips" id="mhMenu">${HOMEMENU.filter(c=>DUEL||c[0]!=="bro").map(([id,t])=>`<button type="button" id="mh-${id}" data-mmenu="${id}" aria-pressed="${mn.includes(id)}">${hpi("home_"+id)}${t}</button>`).join("")}</div>
     <div class="sidetip" id="mhTip">${homeTipHTML(d)}</div></div>
@@ -5070,7 +5130,7 @@ function recordItem(g,m){
   else if(m.kind==="teach")rows=line("教えた わざ",esc(teachName(m.tw)))+line("一言",esc(mstr(m.memo)));
   else if(m.kind==="mini")rows=line("遊んだ 形",miniName(m.shape))+line("ボールを もらった",miniCountName(m.get))+line("こぼれ球に 走った",miniCountName(m.loose))+line("一言",esc(mstr(m.memo)));
   else if(h){const mins=(HOMEMINS.find(c=>c[0]===m.mins)||[])[1]||"";
-    rows=line("やった 遊び",homeMenu(m).map(x=>HOMEMENU.find(c=>c[0]===x)[1]).join("、 "))+line("しあいふう",stepName(homeStep(m)))+line("たいけつ",duelSum(m))+line("弟と",broName(broOf(m)))+line("わざ",wazaNames(m).join("、"))+line("時間",mins)+line("一言",esc(mstr(m.memo)));}
+    rows=line("やった 遊び",homeMenu(m).map(x=>HOMEMENU.find(c=>c[0]===x)[1]).join("、 "))+line("しあいふう",stepName(homeStep(m)))+line("たいけつ",duelSum(m))+line("弟と",broName(broOf(m)))+line("わざ",wazaNames(m).join("、"))+line("2分 タイマー",GOCHI&&m.tm===1?"できた":"")+line("時間",mins)+line("一言",esc(mstr(m.memo)));}
   else{const src=(Array.isArray(m.src)?m.src:[]).filter((x,i,a)=>a.indexOf(x)===i).map(x=>(LEARNSRC.find(c=>c[0]===x)||[])[1]).filter(Boolean);
     rows=line("調べた",src.map(esc).join("、 "))+line("テーマ",esc(mstr(m.topic)))+line("学んだ",esc(mstr(m.learn)))+line("やってみたい",esc(mstr(m.next)));}
   const pb=editingParent===m.id&&!pgLock(m.id)
@@ -6039,6 +6099,7 @@ $("#view").addEventListener("click",async e=>{
   if(b.dataset.otdeco){otterPlay(b.dataset.otdeco);return;}
   if(b.dataset.otqz){await otQuizTap(b.dataset.otqz);return;}
   if(b.id==="otDance"){otDanceGo();return;}
+  if(b.id==="goFeed"){await goFeed();return;} if(b.id==="goStart"){goStart(true);return;} if(b.id==="goStop"){goStart(false);return;} if(b.dataset.gochi){goOpen(b.dataset.gochi);return;}
   if(b.id==="oyFeed"){await oyFeed();return;}
   if(b.id==="otGoTeach"){go("otter"); const f=$("#otQ"); if(f)f.scrollIntoView({block:"start"}); return;}
   if(OTFC){
@@ -6294,7 +6355,10 @@ function celebrate(before,gain,after,ticket,handoff,opt){
   const banners=bn.map(([c,h],i)=>`<div class="${c}"${i?"":' id="ovban"'}>${h}</div>`).join("");
   const pl=written(o.plan)?String(o.plan).trim():"", plan=pl?`<div class="trygoal" id="ovplan"><span class="label">${o.mk==="learn"?"やってみたい こと":o.mk==="pro"?"まねしたい こと":"次に やってみる こと"}</span><b>${esc(pl)}</b>${pl===curGoal()?`<span class="muted">今の めあてと 同じだね!</span>`:`<button class="ghost" id="ovgoal" type="button">これを めあてに する</button>`}</div>`:"";
   const fo=ONEWAY&&OTTER&&OTTAB&&profReady&&loaded()&&before.es?otterPass(profile,before.es,before.ms):null, fa=fo?otterPass(profile,after.es,after.ms):null,
-    fishN=fa?Math.max(0,fa.got-fo.got):0, ngt=NIGHT&&nightNow(), toOt=!!fa&&fa.left>0&&!ngt;
+    fishN=fa?Math.max(0,fa.got-fo.got):0, ngt=NIGHT&&nightNow(), goN=GOCHI&&fa?goEarn(after.ms)-goEarn(before.ms):0, toOt=!!fa&&(fa.left>0||goN>0)&&!ngt,
+    goT=GOCHI&&fa&&o.mk&&goN<=0?goDay(after.ms,today()):null, goHalf=goT&&!ngt?(goT.study&&!goT.ball?"ball":goT.ball&&!goT.study&&o.mk==="home"?"study":""):"";
+  const goLine=goN>0?`<div class="otgot gogot" id="ovgochi">${goPic(goNext(fa)[1])} <b>ごちそう ゲット!</b> 動画で 勉強して、 ボールでも やってみたね!${ngt?" 朝に あげてね。":""}</div>`
+    :goHalf?`<div class="otgot gogot" id="ovgohalf">${goPic(goNext(fa)[1])} ${goHalf==="ball"?"次は ボールで 2分 やってみると、 ごちそうが もらえるよ!":"動画でも 勉強すると、 ごちそうが もらえるよ!"} <button class="ghost mini" type="button" id="ovgo">${goHalf==="ball"?"ボールで やってみる":"動画で 勉強する"}</button></div>`:"";
   const fishLine=fa&&(fishN||fa.left)?`<div class="otgot" id="ovfish">${OTICO&&OTART?otIco("fish"):"🐟"} ${fishN?`<b>魚 +${fishN}ぴき!</b> `:""}${ngt?`${esc(fa.name)}は もう ねて いるよ。 魚は 朝に あげてね。`:`${esc(fa.name)}が 魚を ${fa.left}ひき 待って いるよ!`}</div>`:"";
   const ov=document.createElement("div"); ov.className="overlay";
   ov.innerHTML=`<div class="reward" role="dialog" aria-modal="true" aria-label="けっか" aria-describedby="ovbig${bn.length?" ovban":""}">
@@ -6302,7 +6366,7 @@ function celebrate(before,gain,after,ticket,handoff,opt){
     ${lvup?`<div class="lvup">レベルアップ! Lv.${after.level}${after.level>=MAXLV?" MAX!":""}</div>${rankOf(after.level)!==rankOf(before.level)?`<div><b>「${rankOf(after.level)}」になった!</b></div>`:""}`:""}
     ${starUp?`<div class="lvup">★ ゲット! ★×${after.stars}</div>`:""}
     ${lvup||starUp?"":`<div class="muted">${after.level>=MAXLV?`MAX! 次の ★まで あと ${toNext(after)} XP`:`次のレベルまで あと ${toNext(after)} XP`}</div>`}
-    <ul>${gain.parts.map(p=>`<li${p[2]==="msn"||p[2]==="stk"?` class="${p[2]}"`:""}><span>${esc(p[0])}</span><b>+${p[1]}</b></li>`).join("")}</ul>${fishLine}${matGot}${ptGot}${plan}
+    <ul>${gain.parts.map(p=>`<li${p[2]==="msn"||p[2]==="stk"?` class="${p[2]}"`:""}><span>${esc(p[0])}</span><b>+${p[1]}</b></li>`).join("")}</ul>${goLine}${fishLine}${matGot}${ptGot}${plan}
     ${looks.length?`<div class="newmate"><div class="ava look">${pixSVG(Object.assign(heroOpts(after,equipNow()),{crop:lookCrop,label:heroName()}),"lk")}</div><div><b>新しい すがた!</b><br><span class="muted">${esc(looks.join("、"))}</span></div></div>`:""}
     ${newSkills.map(s=>`<div><span class="sk${s.lv===2?" gold":""}">${s.lv===2?"★ ":""}${esc(s.n)}</span> ${s.lv===2?"が ゴールドスキルに なった!":"を おぼえた!"}</div>`).join("")}
     ${newWaza.map(x=>`<div class="wzget"><span class="sk${x.lv===2?" gold":""}">${x.lv===2?"★ ":""}${x.n}</span> ${x.lv===2?"が ゴールドに なった!":"を おぼえた! しあいで 使えるよ!"}</div>`).join("")}
@@ -6321,6 +6385,7 @@ function celebrate(before,gain,after,ticket,handoff,opt){
     if(ok){gb.textContent="✓ めあてに したよ"; gb.setAttribute("aria-disabled","true"); say("めあてに したよ! 「せんしゅ」で 見られるよ");}
     else{const n=document.createElement("span"); n.className="muted"; n.textContent="ほぞんできませんでした。"; gb.replaceWith(n); say("ほぞんできませんでした。"); const k=ov.querySelector("#ovok"); if(k)k.focus({preventScroll:true});}});
   const mb=ov.querySelector("#ovmatch"); if(mb)mb.addEventListener("click",()=>{if(early())return;close();go("match");});
+  const hb=ov.querySelector("#ovgo"); if(hb)hb.addEventListener("click",()=>{if(early())return;close();goOpen(goHalf);});
   const ob=ov.querySelector("#ovotter"); if(ob)ob.addEventListener("click",()=>{if(early())return;close();if(OTFC)otView="";go("otter");});
   const nb=ov.querySelector("#ovwrite"); if(nb)nb.addEventListener("click",()=>{if(early())return;close();if(o.mk==="home")noteFromHome(handoff);else go("write");});
   const pb=ov.querySelector("#ovpar"); if(pb)pb.addEventListener("click",()=>{if(early())return;close();openParent(handoff);});
