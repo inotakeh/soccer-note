@@ -1114,12 +1114,14 @@ const OTDSEE=1;
 const OTNEAR=1;
 const OTDIARY=1;
 const HIDE={bike:1,meal:1,run:1,off:1,kubi:1,tori:1,craft:1};
-const SAFE=1, NIGHT=1, ONEWAY=1, APPVER="26.59", APPDAY="12月28日";
+const SAFE=1, NIGHT=1, ONEWAY=1, APPVER="26.60", APPDAY="12月28日";
 const HARDSAVE=1, KEEPTXT=1, SAVEUI=1, EDITN=1, WORDMAX=KEEPTXT?60:30, TIPKEEP=KEEPTXT?300:30;
 const BED21=1;
-const BEDS=[19,20,21,22,0], BEDDEF=BED21?21:20;
+const BED2130=1;
+const BEDS=BED2130?[19,20,21,21.5,22,0]:[19,20,21,22,0], BEDDEF=BED2130?21.5:BED21?21:20;
+const hourOf=d=>d.getHours()+d.getMinutes()/60;
 const bedH=()=>{const b=profile&&profile.bed; return BEDS.includes(b)?b:BEDDEF;};
-const nightNow=()=>{if(!NIGHT)return false; const b=bedH(); if(!b)return false; const h=new Date().getHours(); return h>=b||h<5;};
+const nightNow=()=>{if(!NIGHT)return false; const b=bedH(); if(!b)return false; const h=hourOf(new Date()); return h>=b||h<5;};
 const OYATSU=1, OYFOODS=[["サーモン","あぶらが のって、 とろける〜!"],["ホタテ","あまくて やわらかい! しあわせ〜!"],["あまエビ","ぷりぷりで あまい! 大すき!"]];
 const OTTER=1, OTTAB=1, OTX=1, OTSTART=3, OTDAY=3, OTNAME=8, OTHUNGRY=3, OTSTAGES=[[0,"あかちゃん"],[5,"子ども"],[15,"わかもの"],[30,"おとな"],[50,"サッカー名人"]];
 const otName=v=>typeof v==="string"?Array.from(v.replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200c\u200e\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g,"").replace(/\s+/g," ").trim()).slice(0,OTNAME).join("").trim():"";
@@ -1162,7 +1164,7 @@ function otFoodBook(o){if(!OTFOOD)return ""; const L=otFoods(o);
   return `<details class="otd" id="otFoodBook"${OTOPEN.otFoodBook?" open":""}><summary>${otFoodSVG("fish")} エサ ずかん (${L.length} / ${OTFOODS.length})</summary>
   <ul class="otfoods">${OTFOODS.map(f=>o.fed>=f[2]?`<li>${otFoodSVG(f[0],"big")}<span><b>${f[1]}</b> <small>(食べた 数: ${otFoodN(o,f[0])})</small><br>${OTFOODFACT[f[0]]}</span></li>`:`<li class="lock"><span>??? (エサを ${f[2]}ひき 食べると あげられる)</span></li>`).join("")}</ul></details>`;}
 const OTSET=1, OTSETH=17, OTSETCARD=19;
-function otSetDay(){const n=new Date(), h=n.getHours();
+function otSetDay(){const n=new Date(), h=hourOf(n);
   if(NIGHT&&bedH()){if(h<OTASAH[0]||h>=bedH())return ""; if(h<OTSETH&&!(lastG&&lastG.es.some(e=>e.date===today())))return "";}
   if(h>=OTSETH||NIGHT&&bedH()){const t=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1); return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");} return h<OTASAH[0]?today():"";}
 function otSetCan(o){if(!OTSET||!OTASA||!o)return false; const d=otSetDay(); return !!d&&!(o.o.set&&o.o.set.d===d)&&!(o.o.am||[]).includes(d);}
@@ -5658,7 +5660,7 @@ const dayText=s=>isDay(s)?fmtDate(s):"";
 const revLine=m=>`<p class="kw"><span aria-hidden="true">🎬 </span>動画で ふり返った ${esc(dayText(mday(m)))} <button class="ghost mini mlink" data-shownote="${esc(m.id)}" type="button">ふり返りへ</button></p>`;
 function bedPanel(){const b=bedH(); return `<section class="panel" id="bedPanel"><h2>おうちの人へ:お休みの 時こく</h2>
   <p class="muted">この 時こくから 朝 5時までは、 しあい・カワウソFC・カワウソの へやが お休みに なります(ノートは 書けます)。 朝ごはんの セットも この 時こくまでです。 ねる 1時間前を めやすに えらんで ください(国の ガイドブック)。</p>
-  <div class="seg" id="bedSeg">${BEDS.map(h=>`<button type="button" data-bed="${h}" aria-pressed="${b===h}">${h?h+"時":"なし"}</button>`).join("")}</div></section>`;}
+  <div class="seg" id="bedSeg">${BEDS.map(h=>`<button type="button" data-bed="${h}" aria-pressed="${b===h}">${h?Math.floor(h)+"時"+(h%1?"半":""):"なし"}</button>`).join("")}</div></section>`;}
 function viewNight(){const o=OTTER&&lastG&&profReady?otterPass(profile,lastG.es,lastG.ms):null, wrote=!!(lastG&&lastG.es.some(e=>e.date===today()));
   return `<section class="panel nightbox" id="nightBox"><h2>🌙 お休みの 時間だよ</h2>
   <p>${o?`${OTICO&&OTART?otHead()+" ":""}<b>${esc(o.name)}</b>は もう ねて いるよ。 `:""}しあいと カワウソは、 また 朝 5時から。${o&&o.left?` 魚は ${o.left}ひき 朝まで 取って おくよ。`:""}</p>
