@@ -21,7 +21,7 @@
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.4 system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <style>:root{
   --bg:#eceff6; --paper:#ffffff; --ink:#141a2e; --muted:#5a6480; --rule:#d3d9e8;
-  --accent:#ffc928; --accent-ink:#3a2c00; --accent-text:#8a6800; --kick:#e8501f; --on:#ffffff;
+  --accent:#ffc928; --accent-ink:#3a2c00; --accent-text:#8a6800; --kick:#d04210; --on:#ffffff;
   --good:#2f6fe4; --soft:#e3e9fb; --chip:#f2f5fc; --bond:#d93a74; --bond-soft:#fde6ee; --msn:#6c44c8; --msn-soft:#efe8fd; --fire:#b53d0c;
   --display:"Dela Gothic One","Hiragino Sans","Noto Sans JP",sans-serif;
   --body:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
@@ -842,6 +842,144 @@ button.pt{min-width:48px;min-height:48px;justify-content:center;cursor:pointer;z
 .gotm{border:2px solid #e8a317;border-radius:14px;padding:12px;margin:10px 0;text-align:center;background:rgba(253,201,31,.12)}.gotm p{margin:6px 0}.gotm.ok{border-color:#2f9e44;background:rgba(47,158,68,.14)}.gotm button{min-height:48px;min-width:180px;margin:4px 0 0}.goclock{font-size:3.4rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}.gomsg{font-weight:800}
 .gogot{word-break:keep-all;overflow-wrap:anywhere}.otfeed .gopic{width:44px;height:38px;vertical-align:middle}.gogot .gopic{width:52px;height:45px;vertical-align:middle}
 .otfeed .otdsvg.oyico{width:28px;height:26px}
+:root{--line:#8993ae}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--line:#5d6a92}}
+:root[data-theme="dark"]{--line:#5d6a92}
+h1,h2,h3{font-family:var(--body);font-weight:800;letter-spacing:0}
+.primary{font-family:var(--body);font-weight:800;letter-spacing:.02em}
+.pname,.cal-head b,.wk-head b,.gdone,.result .big,.powers span.tot,.wk-t b small,.lt .lb small,.mat b small{font-family:var(--body);font-weight:800}
+.lv,.ticket b,.bondnum,.mate.locked .ava,.powers em.tot,.score .sc,.mat b,.shelfbox.later,.reward .big,.lvup,.lt .lb,.wk-t b,.fccard .fcc-q{font-weight:400}
+.lt .lb.none{font-weight:800}
+#view,.reward{word-break:keep-all;overflow-wrap:break-word;overflow-wrap:anywhere;line-break:strict}
+.pname,.otfc .fcm b,.fccard .fcc-n,.fcmvpn{line-break:auto}
+.fccard .fcc-n{word-break:keep-all;overflow-wrap:break-word;overflow-wrap:anywhere}
+textarea,.note:not(.mission),.note .parent,#otTips li{word-break:normal;line-break:auto}
+.ghost{border-color:var(--line)}
+.ghost.mini{min-height:44px;padding:6px 12px;margin-left:0}
+.otset .ghost.mini,.otgenki .ghost.mini,.gogot .ghost.mini,#wxRetry,p [data-shownote].ghost.mini{margin-left:6px}
+.ptgot .ghost.mini{min-height:44px}
+#view summary,.reward summary{list-style:none}
+#view summary::-webkit-details-marker,.reward summary::-webkit-details-marker{display:none}
+#view details.tip>summary,#view .more>summary,#view .prep summary,#view details.otd>summary,#view .msf summary{display:flex;align-items:center;gap:6px;min-height:44px}
+#view details:not(.msd):not(.wz)>summary::after{content:"▼";margin-left:auto;padding-left:8px;color:var(--muted);font-size:.8rem;flex:none}
+#view details:not(.msd):not(.wz)[open]>summary::after{content:"▲"}
+#view details.wz>summary{position:relative;padding-right:28px}
+#view details.wz>summary::after{content:"▼";position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.8rem}
+#view details.wz[open]>summary::after{content:"▲"}
+.otter .otfm-n{background:#fff;color:#141a2e}
+.otfc .ticket{margin-bottom:14px}
+.otfc .fcareas{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:760px){.otfc .fcareas{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hdzone.at.own{top:auto;bottom:30px}
+.wrap.rmt>.card{display:none}
+@media (max-width:759px){.wrap.rmx{max-width:none}}
+.otter.rm{--u:calc((100vw - 34px)/716);--b:0px;padding:0 0 18px;gap:14px;overflow:hidden;position:relative}
+@media (min-width:750px){.otter.rm{--u:1px}}
+.otter.rm>*{margin-left:18px;margin-right:18px}
+.otter.rm>h2{position:absolute;left:14px;top:14px;z-index:5;margin:0;padding:6px 16px 6px 10px;border-radius:999px;background:#fff;color:#141a2e;font-size:1.1rem;line-height:1.5;white-space:nowrap}
+.otter.rm .otroom{display:block;position:relative;z-index:0;height:calc(var(--u)*450);margin:0;padding:0;border-radius:0;overflow:hidden}
+.otter.rm .otroom.rmsky,.rw65 .rwpic.rmsky{background-color:#8fc46a;background-repeat:no-repeat;background-size:cover;background-position:0 100%;image-rendering:pixelated}.otter.rm .otroom.rmsky.asa,.rw65 .rwpic.rmsky.asa{background-size:cover,100% 100%}
+.otter.rm .otpic{position:absolute;z-index:3;min-width:0;min-height:0}
+.otter.rm #otPet{position:absolute;left:calc(var(--u)*252);bottom:calc(var(--b) + var(--u)*52);width:calc(var(--u)*224);height:calc(var(--u)*224)}
+.otter.rm #otPet .otsvg{width:calc(var(--u)*224);height:calc(var(--u)*224)}
+.otter.rm .otpic .otgk{max-width:none;image-rendering:pixelated}
+.otter.rm #otFriend,.otter.rm #otFriend .otsvg{width:calc(var(--u)*125);height:calc(var(--u)*125)}
+.otter.rm #otFriend{left:calc(var(--u)*134);bottom:calc(var(--b) + var(--u)*92);z-index:2}
+.otter.rm .rmshow{position:absolute;left:0;bottom:0;width:112px;height:112px;transform:scale(2);transform:scale(calc(var(--k,1)*2));transform-origin:0 100%;pointer-events:none}
+.otter.rm .otfams,.otter.rm .otdecos{position:absolute;left:0;top:0;width:100%;height:100%;display:block;margin:0;pointer-events:none}
+.otter.rm .otfm,.otter.rm .otdeco{pointer-events:auto}
+.otter.rm .otpic.otfm{display:block;width:calc(var(--u)*96);height:calc(var(--u)*96);z-index:auto}.otter.rm .otfm .otsvg{position:relative;z-index:4}
+.otter.rm .otpic.otfm.otfm.otfm .otsvg{width:100%;height:100%}
+.otter.rm .otfm.otgirl{width:calc(var(--u)*128);height:calc(var(--u)*128)}
+.otter.rm .otfm-n{position:absolute;z-index:6;left:50%;top:100%;transform:translateX(-50%);padding:1px 10px;border-radius:999px;font-size:.95rem;line-height:1.5;white-space:nowrap}
+.otter.rm .otfm-n.long{font-size:.75rem;padding:2px 7px}
+.otter.rm .otfm:nth-child(1){left:calc(var(--u)*478);bottom:calc(var(--b) + var(--u)*56)}
+.otter.rm .otfm:nth-child(2){left:calc(var(--u)*604);bottom:calc(var(--b) + var(--u)*56)}
+.otter.rm .otfm:nth-child(3){left:calc(var(--u)*196);bottom:calc(var(--b) + var(--u)*34)}
+.otter.rm .otfm:nth-child(4){left:calc(var(--u)*560);bottom:calc(var(--b) + var(--u)*24)}
+.otter.rm .otdeco{position:absolute;z-index:2;padding:0;border-radius:12px;background:none}
+.otter.rm [data-otdeco="stone"]{left:calc(var(--u)*24);bottom:calc(var(--b) + var(--u)*18);width:calc(var(--u)*82);height:calc(var(--u)*56)}
+.otter.rm [data-otdeco="ball"]{left:calc(var(--u)*262);bottom:calc(var(--b) + var(--u)*12);width:calc(var(--u)*58);height:calc(var(--u)*59);z-index:5}
+.otter.rm [data-otdeco="flower"]{left:calc(var(--u)*142);bottom:calc(var(--b) + var(--u)*26);width:calc(var(--u)*80);height:calc(var(--u)*70)}
+.otter.rm [data-otdeco="goal"]{left:calc(var(--u)*574);bottom:calc(var(--b) + var(--u)*152);width:calc(var(--u)*132);height:calc(var(--u)*112);z-index:1}
+.otter.rm [data-otdeco="bed"]{left:calc(var(--u)*24);bottom:calc(var(--b) + var(--u)*110);width:calc(var(--u)*95);height:calc(var(--u)*88);z-index:1}
+.otter.rm [data-otdeco="trophy"]{left:calc(var(--u)*214);bottom:calc(var(--b) + var(--u)*160);width:calc(var(--u)*64);height:calc(var(--u)*72);z-index:2}
+.otter.rm [data-otdeco="river"]{left:0;bottom:calc(var(--u)*-65);width:calc(var(--u)*200);height:calc(var(--u)*182);z-index:1}
+.otter.rm [data-otdeco="river"] .otdsvg{transform:scaleX(-1)}
+.otter.rm .otbub{position:absolute;z-index:6;left:calc(var(--u)*300);bottom:calc(var(--b) + var(--u)*(52 + 3.5*var(--hd,60)) + 18px);flex:none;max-width:402px;max-width:min(402px,calc(100% - var(--u)*300 - 14px));min-width:130px;min-height:0;margin:0;padding:12px 18px;border-radius:18px;font-size:1.2rem;font-weight:700;line-height:1.5}
+.otter.rm .otbub.l{font-size:1.05rem}
+.otter.rm .otbub.xl{font-size:.95rem;padding:10px 16px}
+.otter.rm .otbub:before{left:60px;bottom:-13px;border:12px solid transparent;border-top:14px solid #fff;border-bottom:0}
+@media (prefers-reduced-motion:no-preference){.otter.rm .otpic.hop .otsvg{animation:othop65 .5s ease-out 2}@keyframes othop65{0%,100%{transform:translateY(0)}40%{transform:translateY(-13%)}}}
+@media (max-width:599px){
+  .otter.rm{--k:.5}
+  .otter.rm .otroom{height:calc(var(--u)*290 + 205px)}
+  .otter.rm .otbub{left:10px;right:10px;max-width:none;font-size:1rem;padding:10px 14px}
+  .otter.rm .otbub.l,.otter.rm .otbub.xl{font-size:.92rem}
+  .otter.rm .otbub:before{left:calc(var(--u)*364 - 22px)}
+  .otter.rm .otfm-n,.otter.rm .otfm-n.long{font-size:.72rem;padding:0 6px}
+  .otter.rm>h2{left:10px;top:10px;font-size:1rem;padding:4px 12px 4px 8px}
+}
+.rm .otfeedrow{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.rm .otfeedrow>*{margin:0}
+.rm .otfood .label{font-size:1rem;letter-spacing:0;margin:0 0 6px}.rm .otfood .label small{font-weight:400;font-size:.9rem;margin-left:.6em}
+.rm .otfood .otpick{gap:8px;margin:0}.rm .otfood .otpick button{min-height:54px;padding:6px 12px}
+.rm .rmgo{width:100%;min-height:76px;border-radius:18px;font-size:1.45rem}
+.rm .rmgo small{font-size:1.05rem;font-weight:700;white-space:nowrap}
+.rm .rmgo .otdsvg.ico{width:46px;height:36px;margin-right:8px}.rm .rmgo .gopic{width:56px;height:48px}
+.rm .rmgo:disabled{opacity:1}.rm .rmgo.off{min-height:56px;font-size:1.15rem;background:var(--chip);color:var(--muted)}.rm .rmgo.off .otdsvg{opacity:.5}
+.rm .rmw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rm .rmw>:last-child:nth-child(odd){grid-column:1/-1}
+.rmb{min-height:56px;padding:8px 12px;border:2px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);font-weight:800;font-size:1.05rem}
+.rmb small{font-size:1rem;font-weight:700;white-space:nowrap}
+.rmb .gopic{width:44px;height:38px;vertical-align:middle}.rmb .otdsvg.ico{width:30px;height:24px}
+.rm .otga p{font-weight:700}.rm .otga .otbar{height:18px;border-radius:9px;margin-top:6px}
+.rm .otset{line-height:1.6}
+.rmsoon>p{margin:0 0 8px;font-weight:800;font-size:1.05rem}
+.rmsoon>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rmsoon .s{display:flex;align-items:center;gap:10px;min-height:68px;padding:8px 12px;border-radius:14px;background:var(--chip);line-height:1.35}
+.rmsoon .s svg{width:44px;height:44px;flex:none;margin:0;filter:brightness(0);opacity:.45}
+.rmsoon .s b{display:block;font-size:1.05rem}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rmsoon .s svg{filter:brightness(0) invert(1)}}
+:root[data-theme="dark"] .rmsoon .s svg{filter:brightness(0) invert(1)}
+.otter.rm>details.otd.rmf{margin:0 18px;border-radius:14px;padding:0 14px}
+.otter details.rmf>summary{min-height:56px;font-size:1.05rem}
+.otter details.rmf>summary .gopic{width:44px;height:38px}.otter details.rmf>summary small{font-weight:700;color:var(--muted);font-size:1rem}
+.rmf .rmfb{padding-bottom:14px}.rmf .gocard{border:0;padding:0;margin:0;background:none}.rmf .goh .gopic,.rmf .goh b{display:none}.rmf .goh small{font-size:1rem}
+.otfcgo.w{justify-content:space-between;padding:12px 18px}.otfcgo.w .rmb{order:2}
+@media (max-width:599px){.rm .rmw,.rmsoon>div{grid-template-columns:minmax(0,1fr)}.rmsoon .s{min-height:56px}.rmsoon .s svg{width:36px;height:36px}.rmsoon .s p{display:flex;flex-wrap:wrap;gap:0 .8em}}
+@media (min-width:1000px){
+  .wrap.nocard.rmx{max-width:1148px}
+  .otter.rm{--u:.8px;--u:calc((min(100vw,1148px) - 434px)/716);--k:.9;--b:56px;display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:0;align-items:stretch;row-gap:14px}
+  .otter.rm .otroom{grid-column:1;grid-row:1;height:auto;min-height:min(630px,calc(100vh - 120px))}
+  .otter.rm>.otfeedrow{grid-column:2;grid-row:1;margin:18px 18px 4px}
+  .otter.rm>details{grid-column:1/-1}
+  .rm .rmw{grid-template-columns:minmax(0,1fr)}
+  .rmsoon>div{gap:8px}.rmsoon .s{flex-direction:column;text-align:center;gap:4px;padding:8px 4px}.rmsoon .s b{font-size:.95rem}.rmsoon .s svg{width:36px;height:36px}
+}
+.reward.rw65{max-width:520px;padding:0 0 14px;gap:14px;overflow-x:hidden}
+.rw65>*{margin-left:22px;margin-right:22px}
+.rw65>.rwpic{position:relative;flex:none;height:236px;margin:0;overflow:hidden}
+.rwk{position:absolute;left:50%;bottom:16px;width:168px;height:168px;margin-left:-76px;background-repeat:no-repeat;background-size:400% 300%;background-position:0 50%;image-rendering:pixelated}
+.rwpic .otsvg{position:absolute;left:50%;bottom:16px;width:168px;height:168px;margin-left:-84px;image-rendering:pixelated}
+.rwpic .otdsvg{position:absolute;left:50%;bottom:30px;width:84px;height:54px;margin-left:72px}
+.rw65 .rwh{font-size:2.1rem;font-weight:800;line-height:1.3}
+.rw65 .rws{font-weight:700;margin-top:-8px}
+.rwc{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:0;margin-bottom:0}
+.rwc span{padding:5px 14px;border-radius:999px;background:var(--chip);font-weight:800;font-size:1.05rem}
+.rw65 .msclear b,.rw65 .parban b,.rw65 .stkban b{justify-content:center}
+.rw65 .rwgo{position:sticky;bottom:-14px;z-index:2;margin:0 0 -6px;padding:4px 22px 12px;background:var(--paper)}
+.rw65 .rwgo .primary{width:100%;min-height:72px;border-radius:18px;font-size:1.4rem}
+.rw65>.rmb{flex:none}
+.rw65>.rmb small.rwa{display:block;font-size:.95rem;color:var(--muted);white-space:normal}
+.rw65 details{text-align:left}
+.rw65 details>summary{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;font-weight:700;cursor:pointer}
+.rw65 details>summary::after{content:"▼";color:var(--muted);font-size:.8rem}.rw65 details[open]>summary::after{content:"▲"}
+.rw65 details>*+*{margin-top:10px}.rw65 details p{text-align:center}
+.rw65 .rwl{min-height:48px;padding:6px 20px;border:0;background:none;color:var(--muted);font-weight:700;font-size:1.05rem;text-decoration:underline;text-underline-offset:4px;align-self:center;flex:none}
+@media (max-width:420px){.rw65>.rwpic{height:190px}.rw65 .rwh{font-size:1.7rem}}
+.card .gear::after,.card .zoom::after{content:"";position:absolute;top:50%;left:-8px;right:-8px;height:46px;margin-top:-23px}
+@media(max-width:759px){.card .zoom{position:relative}}
 </style>
 <script>if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
 </head>
@@ -1114,7 +1252,7 @@ const OTDSEE=1;
 const OTNEAR=1;
 const OTDIARY=1;
 const HIDE={bike:1,meal:1,run:1,off:1,kubi:1,tori:1,craft:1};
-const SAFE=1, NIGHT=1, ONEWAY=1, APPVER="26.64", APPDAY="12月30日";
+const SAFE=1, NIGHT=1, ONEWAY=1, APPVER="26.65", APPDAY="1月1日";
 const HARDSAVE=1, KEEPTXT=1, SAVEUI=1, EDITN=1, WORDMAX=KEEPTXT?60:30, TIPKEEP=KEEPTXT?300:30;
 const BED21=1;
 const BED2130=1;
@@ -1123,6 +1261,7 @@ const hourOf=d=>d.getHours()+d.getMinutes()/60;
 const bedH=()=>{const b=profile&&profile.bed; return BEDS.includes(b)?b:BEDDEF;};
 const nightNow=()=>{if(!NIGHT)return false; const b=bedH(); if(!b)return false; const h=hourOf(new Date()); return h>=b||h<5;};
 const OYATSU=1, OYFOODS=[["サーモン","あぶらが のって、 とろける〜!"],["ホタテ","あまくて やわらかい! しあわせ〜!"],["あまエビ","ぷりぷりで あまい! 大すき!"]];
+const ROOM65=1, RW65=1;
 const OTTER=1, OTTAB=1, OTX=1, OTSTART=3, OTDAY=3, OTNAME=8, OTHUNGRY=3, OTSTAGES=[[0,"あかちゃん"],[5,"子ども"],[15,"わかもの"],[30,"おとな"],[50,"サッカー名人"]];
 const otName=v=>typeof v==="string"?Array.from(v.replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200c\u200e\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g,"").replace(/\s+/g," ").trim()).slice(0,OTNAME).join("").trim():"";
 const otTipText=v=>typeof v==="string"?Array.from(v.replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200c\u200e\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g,"").replace(/\s+/g," ").trim()).slice(0,WORDMAX).join("").trim():"";
@@ -2814,7 +2953,7 @@ function renderCard(g){
   document.querySelector(".card").style.setProperty("--team",kitColor(L.color||TEAMCOLORS[0]));
   const nx=UNLOCKS.find(u=>u[0]>g.level); $("#unlock").innerHTML=nx?`Lv.${nx[0]} で <b>${esc(nx[1])}</b>`:`全部 かいほう ずみ!${g.stars?" ★×"+g.stars:""}`;
   const tk=gameReady?tickets(g):0, dot=$("#tkdot"); dot.hidden=!tk; dot.textContent=tk;
-  const otb=$("#otTab"), otd=$("#otdot"); if(otb){otb.hidden=!(OTTER&&OTTAB); const op=OTTER&&OTTAB&&profReady&&loaded()?otterPass(profile,g.es,g.ms):null; const otn=op&&!(NIGHT&&nightNow())?oyLeft(op,g.es)+goLeft(op,g.ms)+op.left+(OTASA&&(otAsaCan(op,g.es,g.ms)||(OTSET&&otSetCan(op)))?1:0):0;  otd.hidden=!otn; otd.textContent=otn?otn:"";}
+  const otb=$("#otTab"), otd=$("#otdot"); if(otb){otb.hidden=!(OTTER&&OTTAB); const op=OTTER&&OTTAB&&profReady&&loaded()?otterPass(profile,g.es,g.ms):null; const otn=op&&!(NIGHT&&nightNow())?(ROOM65?op.left:oyLeft(op,g.es)+goLeft(op,g.ms)+op.left+(OTASA&&(otAsaCan(op,g.es,g.ms)||(OTSET&&otSetCan(op)))?1:0)):0;  otd.hidden=!otn; otd.textContent=otn?otn:"";}
   fitCard();
 }
 function fitCard(){const c=document.querySelector(".card"), w=c.querySelector(".who"); if(BIGP&&!w.offsetHeight)return; c.style.setProperty("--whoh",w.offsetHeight+"px");}
@@ -2885,7 +3024,7 @@ function wipNote(){if(!SAVEUI)return null; let d=draft&&touchedId===draft.id?dra
 function todayBar(g){if(!loaded()||!profReady)return ""; const wip=wipNote(); if(!g.es.length&&!wip)return ""; const wrote=g.es.some(e=>e.date===today()), o=OTTER&&OTTAB?otterPass(profile,g.es,g.ms):null, ngt=NIGHT&&nightNow();
   const fish=o&&g.es.length?(ngt?`<div class="tdrow"><span>🌙 <b>${esc(o.name)}</b>は ねて いるよ</span></div>`
     :`<div class="tdrow"><span>${OTICO&&OTART?otIco("fish"):"🐟"} 魚: ${o.left?`<b>のこり ${o.left}ひき</b>`:"今は 0ひき"}</span>${o.left?`<button class="primary mini" data-go="otter" type="button" id="tdFeed">あげる</button>`:""}</div>`):"";
-  return `<section class="panel todaybar" id="todayBar" aria-label="今日 する こと"><div class="tdrow"><span>📝 今日の ノート: ${wrote?"<b>✓ 書いたよ</b>":"<b>まだ</b>"}</span>${wrote||wip?"":`<button class="primary mini" data-go="write" type="button" id="tdWrite">書く</button>`}</div>${wip?`<div class="tdrow" id="tdWip"><span>✏ <b>書きかけの ノートが あるよ</b>${isDay(wip.date)&&wip.date!==today()?`(${esc(fmtShort(wip.date))})`:""}<small>まだ ほぞんして いないよ</small></span><button class="primary mini" data-go="write" type="button" id="tdGoOn">つづきを 書く</button></div>`:""}${fish}</section>`;}
+  return `<section class="panel todaybar" id="todayBar" aria-label="今日 する こと"><div class="tdrow"><span>📓 今日の ノート: ${wrote?"<b>✓ 書いたよ</b>":"<b>まだ</b>"}</span>${wrote||wip?"":`<button class="primary mini" data-go="write" type="button" id="tdWrite">書く</button>`}</div>${wip?`<div class="tdrow" id="tdWip"><span>✏ <b>書きかけの ノートが あるよ</b>${isDay(wip.date)&&wip.date!==today()?`(${esc(fmtShort(wip.date))})`:""}<small>まだ ほぞんして いないよ</small></span><button class="primary mini" data-go="write" type="button" id="tdGoOn">つづきを 書く</button></div>`:""}${fish}</section>`;}
 let ptPlan=null, ptBusy=false;
 const ptNum=n=>Math.max(0,n);
 function ptBox(g){const L=g.left, any=PTKINDS.some(([t])=>L[t]>0), hold=live&&!live.done;
@@ -3075,7 +3214,7 @@ function otTalk(o){const c=otTalkI++; if(!c)return OTPET[0]; const sd=otDayN(tod
 let otBusy=false, otEdit=false, otSay="", otHop=false, otPetI=0, otEat=false;
 const otDays=(a,b)=>Math.round((Date.parse(b+"T00:00:00Z")-Date.parse(a+"T00:00:00Z"))/864e5);
 function otterMood(o){const t=today(); if(o.o.fed[t])return "full"; const last=o.last||wday({createdAt:o.born,date:t}); return otDays(last,t)>=OTHUNGRY?"hungry":"ok";}
-function viewOtter(g){if(OTFC&&otView==="fc"){const o=lastG&&otterPass(profile,lastG.es,lastG.ms); if(o)return otFcView(g,o);} const c=otterCard(g); return c?(OTFC?otFcGo(g):"")+c:`<section class="panel otter empty"><h2>${otH2()}カワウソの へや</h2><p class="muted">${profReady?"せんしゅの 名前を 入れるか、ノートを 1さつ 書くと、カワウソの あかちゃんが やって 来るよ!":"読みこみ中…"}</p></section>`;}
+function viewOtter(g){if(OTFC&&otView==="fc"){const o=lastG&&otterPass(profile,lastG.es,lastG.ms); if(o)return otFcView(g,o);} const c=otterCard(g); return c?(OTFC&&!ROOM65?otFcGo(g):"")+c:`<section class="panel otter empty"><h2>${otH2()}カワウソの へや</h2><p class="muted">${profReady?"せんしゅの 名前を 入れるか、ノートを 1さつ 書くと、カワウソの あかちゃんが やって 来るよ!":"読みこみ中…"}</p></section>`;}
 const OTDECO=[["stone","きらきら石",3,"石あそび! コロコロ… 石を 転がすのが 大すき!","stone"],["ball","ボール",8,"リフティング! ポン、ポン!","ball"],
   ["river","小さな 川",12,"スイスイ〜! 泳ぐのが 大すき!","happy"],["flower","お花",18,"いい におい! きれいだね。","happy"],
   ["goal","ミニゴール",25,"シュート! ゴール!","ball"],["bed","はっぱの ベッド",35,"ふかふか… ちょっと おひるね。","sleepy"],["trophy","トロフィー",50,"サッカー名人の しるし!","happy"]];
@@ -3107,7 +3246,7 @@ if(OTFACT2)OTFACTS.push("カワウソの なかまの 中で、コツメカワ�
 const OTUNI=0;
 const OTDRESS=[["","なし",0],["scarf","スカーフ",1],["uni","ユニフォーム",2],["band","ヘアバンド",3]].filter(d=>OTUNI||d[0]!=="uni");
 const OTCHEER=["こぼれ球は いっしょに 追いかけよう!","パスを もらえる 場所へ 動こう!","ミスしても だいじょうぶ! チャレンジが 大事!","まわりを 見て、すぐ 動こう!"].concat(OTTALK?["大きな 声で よびかけよう!","ボールを 持ったら、 まず 前を 見よう!","さいごまで 走り切ろう!","楽しんで いこう! 楽しむのが 一番!","しあいの 前は、 しんこきゅう!","ボールを 取られたら、 すぐ 取りかえそう!"]:[]);
-const OTOPEN={dfGot:false,otFoodBook:false,otBook:false,otDressBox:false,otTips:false,otWhy:false,otHowTo:false,otDiaryBox:true,stDays:false};
+const OTOPEN={dfGot:false,otFoodBook:false,otBook:false,otDressBox:false,otTips:false,otWhy:false,otHowTo:false,otDiaryBox:true,stDays:false,otStudy:false,otGochi:false};
 const otColor=()=>{const c=profile&&typeof profile.color==="string"&&/^#[0-9a-f]{6}$/i.test(profile.color)?profile.color:TEAMCOLORS[0]; return c;};
 const otFacts=o=>Math.min(OTFACTS.length,1+Math.floor(o.fed/OTFACTN));
 function otLook(o,friend){return {st:o.st,dress:friend?"":(o.o.dress&&OTDRESS.some(d=>d[0]===o.o.dress&&o.st>=d[2])?o.o.dress:""),color:otColor(),medal:!friend&&o.st>=4,friend:!!friend,blink:true};}
@@ -3125,12 +3264,13 @@ function otterCard(g){if(!OTTER||!loaded()||!profReady||(!profile.name&&!g.es.le
   const gk=otGenki(o), lone=gk.s==="lonely", petIn=otPetIn(o), asa=OTASA&&otAsaCan(o,g.es,g.ms);
   const mood=otterMood(o), stn=OTSTAGES[o.st][1], nx=OTSTAGES[o.st+1], hide=o.o.hide||[], fname=o.o.fname||"コツメ";
   const mv=MOVIEFISH&&!o.left&&otTodayN(o,g.es,g.ms)===0;
-  const line=otSay||(lone?OTLONELY:gk.back?OTBACK+(mood==="hungry"&&o.left&&!OTKIND?" おなかも すいたなあ。 魚を ちょうだい!":"")+(mv?" "+otKindL(OTMV):""):OTKIND&&gk.away?otKindL(OTHI)+(mv?" "+otKindL(OTMV):""):asa?(OTKIND?"おはよう! 朝ごはん、 いっしょに 食べよう!":"おはよう! おなか すいたなあ。 朝ごはん ちょうだい!"):mood==="hungry"?(mv?otKindL(OTMV):OTKIND?(o.left?OTFISHL:otKindL(OTASKL)):o.left?"おなか すいたなあ… 魚を ちょうだい!":"おなか すいたなあ… ノートを 書いて 魚を もって来てね!")
-    :o.left?(OTKIND?OTFISHL:"魚の においが する! ちょうだい!"):OTMORE&&otQuizPick(o)?(otQuizPick(o).k==="rec"?"この前 教えて くれた こと、 思い出したいな… 下の カードを 見てね!":"ねえ、 たしかめたい ことが あるんだ。 下の カードを 見てね!"):OTBEG&&OTASK&&OTGROW&&!otTaughtToday(o)?otBegLine(o,+today().slice(8)):OTSET&&otSetCan(o)&&!o.left?`${otSetDay()===today()?"次の":"明日の"} 朝ごはん、 セット して くれる? 朝に 開かなくても 食べられるよ!`:mood==="full"?"おなか いっぱい! 今日も サッカー がんばってね!":OTKIND?otKindL(OTASKL,3):"ノートを 書いたら 魚を もって来てね!");
+  const line=otSay||(lone?OTLONELY:gk.back?OTBACK+(mood==="hungry"&&o.left&&!OTKIND?" おなかも すいたなあ。 魚を ちょうだい!":"")+(mv?" "+otKindL(OTMV):""):OTKIND&&gk.away?otKindL(OTHI)+(mv?" "+otKindL(OTMV):""):asa?(OTKIND?"おはよう! 朝ごはん、 いっしょに 食べよう!":"おはよう! おなか すいたなあ。 朝ごはん ちょうだい!"):mood==="hungry"?(mv?otKindL(OTMV):OTKIND?(o.left?rmFish(o):otKindL(OTASKL)):o.left?"おなか すいたなあ… 魚を ちょうだい!":"おなか すいたなあ… ノートを 書いて 魚を もって来てね!")
+    :o.left?(OTKIND?rmFish(o):"魚の においが する! ちょうだい!"):OTMORE&&otQuizPick(o)?(otQuizPick(o).k==="rec"?"この前 教えて くれた こと、 思い出したいな… "+RMSEE:"ねえ、 たしかめたい ことが あるんだ。 "+RMSEE):OTBEG&&OTASK&&OTGROW&&!otTaughtToday(o)?otBegLine(o,+today().slice(8)):OTSET&&otSetCan(o)&&!o.left?`${otSetDay()===today()?"次の":"明日の"} 朝ごはん、 セット して くれる? 朝に 開かなくても 食べられるよ!`:mood==="full"?"おなか いっぱい! 今日も サッカー がんばってね!":OTKIND?otKindL(OTASKL,3):"ノートを 書いたら 魚を もって来てね!");
   const pct=nx?Math.round((o.fed-OTSTAGES[o.st][0])/(nx[0]-OTSTAGES[o.st][0])*100):100;
-  const open=OTDECO.filter(d=>o.fed>=d[2]), shown=open.filter(d=>!hide.includes(d[0])), nf=otFacts(o);
+  const open=OTDECO.filter(d=>o.fed>=d[2]), shown=open.filter(d=>!hide.includes(d[0]));
   const decos=shown.filter(d=>d[0]!=="river").map(d=>`<button type="button" class="otdeco" data-otdeco="${d[0]}" aria-label="${d[1]}で 遊ぶ">${otDecoSVG(d[0])}</button>`).join("");
-  const nextD=OTDECO.find(d=>o.fed<d[2]), nextF=nf<OTFACTS.length?(nf*OTFACTN)-o.fed:0;
+  const nextD=OTDECO.find(d=>o.fed<d[2]);
+  if(ROOM65&&OTART)return otCard65(g,o,{petIn,asa,mood,stn,gk,mv,line,shown,fname});
   return `<section class="panel otter${OTART?" art":""}" id="otterCard"><h2>${otH2()}${esc(o.name)}の へや</h2>
   <div class="otroom${shown.some(d=>d[0]==="river")?" river":""}"><button type="button" class="otpic st${o.st}${otHop?" hop":""}${OTGENKI&&otDance?" dance":""}" id="otPet" aria-label="${esc(o.name)}を なでる">${petIn}${OTWAZA&&otShow?`<span class="otshow otshow-${otShow}" aria-hidden="true">${otDecoSVG("ball")}</span>`:""}</button>
   ${o.st>=4?`<button type="button" class="otpic otfr" id="otFriend" aria-label="友だちの ${esc(fname)}を なでる">${otterSVG(otFrJoy?"happy":otEat?"eat":mood==="hungry"?"sleepy":"idle","",otLook(o,true))}</button>`:""}
@@ -3144,20 +3284,63 @@ function otterCard(g){if(!OTTER||!loaded()||!profReady||(!profile.name&&!g.es.le
   ${OTFAM?otFamNext(o):""}${stCard()}
   ${OTMORE?otQuizBox(o):""}${OTWAZA&&OTGROW?otWazaBox(o):""}
   ${OTNEAR?"":otFeedRow(o,g,asa)}
-  <p class="muted" id="otHow">${OTICO&&OTART?otIco("fish"):"🐟"} ノートを 書くと 1ぴき、ミッションを すると 1ぴき もらえるよ(${OTASA?"朝ごはんも 入れて ":""}1日 ${OTDAY}びき まで)。${OTFOOD?" たくさん 食べると、 あげられる エサの しゅるいが ふえるよ。":""}${OTASA?(OTSET?" 夕方 5時から 夜までに、明日の 朝ごはんを セット できるよ(次の 日に アプリを 開くと 食べた ことに なるよ)。":" 朝 5時から 11時までは、朝ごはんを 1ぴき あげられるよ。"):""}</p>
+  <p class="muted" id="otHow">${otHowT()}</p>
   ${otDiaryRoom(g)}
   ${OTGROW?otPlanBox(o,g)+(OTASK?(OTASKUP?"":otAskBox(o)):otTeachBox(o)):""}
-  <details class="otd" id="otBook"${OTOPEN.otBook?" open":""}><summary>${OTICO2&&OTICO?otImg("book"):OTICO?"📓":"📖"} カワウソ まめちしき (${nf} / ${OTFACTS.length})</summary>
-  <ol class="otfacts">${OTFACTS.map((f,i)=>i<nf?`<li>${f}</li>`:`<li class="lock">??? (魚 ${i*OTFACTN}ひきで 読める)</li>`).join("")}</ol>${nextF>0?`<p class="muted">次の まめちしきまで あと ${nextF}ひき</p>`:""}</details>
+  ${otBookBox(o)}
   ${otFoodBook(o)}
-  <details class="otd" id="otDressBox"${OTOPEN.otDressBox?" open":""}><summary>${OTICO&&OTART?otIco("scarf"):"👕"} きせかえ・もようがえ</summary>
+  ${otDressBox(o)}
+  ${OTGROW?otParent():""}
+  ${otNamesBox(o)}</section>`;}
+const otHowT=()=>`${OTICO&&OTART?otIco("fish"):"🐟"} ノートを 書くと 1ぴき、ミッションを すると 1ぴき もらえるよ(${OTASA?"朝ごはんも 入れて ":""}1日 ${OTDAY}びき まで)。${OTFOOD?" たくさん 食べると、 あげられる エサの しゅるいが ふえるよ。":""}${OTASA?(OTSET?" 夕方 5時から 夜までに、明日の 朝ごはんを セット できるよ(次の 日に アプリを 開くと 食べた ことに なるよ)。":" 朝 5時から 11時までは、朝ごはんを 1ぴき あげられるよ。"):""}`;
+const otBookBox=o=>{const nf=otFacts(o), nextF=nf<OTFACTS.length?(nf*OTFACTN)-o.fed:0; return `<details class="otd" id="otBook"${OTOPEN.otBook?" open":""}><summary>${OTICO2&&OTICO?otImg("book"):OTICO?"📓":"📖"} カワウソ まめちしき (${nf} / ${OTFACTS.length})</summary>
+  <ol class="otfacts">${OTFACTS.map((f,i)=>i<nf?`<li>${f}</li>`:`<li class="lock">??? (魚 ${i*OTFACTN}ひきで 読める)</li>`).join("")}</ol>${nextF>0?`<p class="muted">次の まめちしきまで あと ${nextF}ひき</p>`:""}</details>`;};
+const otDressBox=o=>{const hide=o.o.hide||[]; return `<details class="otd" id="otDressBox"${OTOPEN.otDressBox?" open":""}><summary>${OTICO&&OTART?otIco("scarf"):"👕"} きせかえ・もようがえ</summary>
   <p class="label">きせかえ</p><div class="otpick">${OTDRESS.map(d=>{const ok=o.st>=d[2], on=(o.o.dress||"")===d[0];
     return `<button type="button" class="ghost" data-otdress="${d[0]}" aria-pressed="${on}"${ok&&!otBusy?"":" disabled"}>${ok&&(d[0]==="scarf"||d[0]==="band")?otIco(d[0]):""}${d[1]}${ok?"":` <small>(${OTSTAGES[d[2]][1]}で)</small>`}</button>`;}).join("")}</div>
   <p class="label">もようがえ</p><div class="otpick">${OTDECO.map(d=>{const ok=o.fed>=d[2], on=ok&&!hide.includes(d[0]);
     return `<button type="button" class="ghost" data-otshow="${d[0]}" aria-pressed="${on}"${ok&&!otBusy?"":" disabled"}>${ok?otDecoSVG(d[0]).replace('class="otdsvg"','class="otdsvg sm"'):""}${d[1]}${ok?"":` <small>(魚 ${d[2]}ひきで)</small>`}</button>`;}).join("")}</div>
-  <p class="muted">タップで 出したり しまったり できるよ。へやの 石や ボールを タップすると 遊ぶよ!</p></details>
+  <p class="muted">タップで 出したり しまったり できるよ。へやの 石や ボールを タップすると 遊ぶよ!</p></details>`;};
+const otNamesBox=o=>`<div class="row"><button type="button" class="ghost mini" id="otRename"${otBusy?" disabled":""}>名前を かえる</button>${o.st>=4?`<button type="button" class="ghost mini" id="otFName"${otBusy?" disabled":""}>友だちの 名前</button>`:""}${OTFAM?OTFAMD.slice(0,otFamCount(o)).map((d,i)=>`<button type="button" class="ghost mini" data-otfname="${i}"${otBusy?" disabled":""}>${esc(otFamName(o,i))}の 名前</button>`).join(""):""}</div>`;
+const rmSky=()=>{const h=hourOf(new Date()); return h>=5&&h<9?"asa":h>=9&&h<18?"hiru":"yoru";};
+function rmBg(){if($("#rmBg"))return; const s=document.createElement("style"); s.id="rmBg";
+  s.textContent=["asa","hiru","yoru"].map(k=>cutB(k)?`.rmsky.rmsky.rmsky.${k}{background-image:url(${cutB(k)})${k==="asa"?",linear-gradient(#f6b67c,#ffe2b0 62%)":""}}`:"").join(""); document.head.appendChild(s);}
+const RMSEE=ROOM65?"下の 「サッカーを 教える」を おしてね!":"下の カードを 見てね!";
+const rmFish=o=>{if(!ROOM65)return OTFISHL; const f=otFav(o); return f?`わあ、 おいしそうな におい! 今日は ${otFoodName(f)}の 気分だよ!`:"わあ、 魚の いい においが するね!";};
+const rmFold=(id,t,sub,body)=>body?`<details class="otd rmf" id="${id}"${OTOPEN[id]?" open":""}><summary>${t}${sub?` <small>${sub}</small>`:""}</summary><div class="rmfb">${body}</div></details>`:"";
+function rmSoon(o){const d=OTDECO.find(x=>o.fed<x[2]), f=OTFOOD&&OTFOODS.find(x=>o.fed<x[2]), n=otFamCount(o), b=OTFAM&&OTSTAGES[o.st+1]&&OTFAMD[n], t=(p,a,c)=>`<div class="s">${p}<p><b>${a}</b>${c}</p></div>`,
+  L=[d&&t(otDecoSVG(d[0]),d[1],`あと ${d[2]-o.fed}ひき`),f&&t(otFoodSVG(f[0]),f[1],`あと ${f[2]-o.fed}ひき`),b&&t(otterSVG("idle","",{st:n?0:o.st,color:otColor()}),"新しい 家族",`あと ${b-otCare(o)}日`)].filter(Boolean);
+  return L.length?`<div class="rmsoon" id="otSoon"><p>もうすぐ!</p><div>${L.join("")}</div></div>`:"";}
+function rmFeed(o,g,asa,mv){const dis=otBusy?" disabled":"", pk=otPickOk(o), nm=otFoodName(pk), fav=otFav(o), L=otFoods(o), gn=goLeft(o,g.ms), gm=goNext(o), on=oyLeft(o,g.es), ok=OYKEYS[(o.o.sn||0)%OYKEYS.length], od=OYPX.d[ok], st=o.o.set;
+  const B=[asa&&["otAsa","otasa",`☀️ 朝ごはんを あげる <small>(${nm})</small>`],gn&&["goFeed","gofeed",`${goPic(gm[1])} ${gm[0]}を あげる <small>(${gn}こ)</small>`],
+    on&&["oyFeed","",`<svg class="otdsvg ico oyico" viewBox="0 0 ${od.w} ${od.h}" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${otFoodG(ok)}</svg> おやつを あげる <small>(${on}こ)</small>`],
+    otSetCan(o)&&["otSet","otasa",`🌙 ${new Date().getHours()<OTASAH[0]?"次の":"明日の"} 朝ごはんを セット <small>(${nm})</small>`]].filter(Boolean),
+    bt=(b,c)=>`<button type="button" class="${c}${b[1]?" "+b[1]:""}" id="${b[0]}"${dis}>${b[2]}</button>`, top=o.left?null:B.shift();
+  return `<div class="otfeedrow" id="otFeedRow">
+  ${L.length>1?`<div class="otfood" id="otFood"><p class="label" id="otFoodL">どれを あげる?${fav?` <small>⭐ 今日 食べたい もの</small>`:""}</p><div class="otpick" role="group" aria-labelledby="otFoodL">${L.map(f=>`<button type="button" class="ghost" data-otfood="${f[0]}" aria-pressed="${f[0]===pk}"${dis}>${otFoodSVG(f[0])}${f[1]}${f[0]===fav?' <span role="img" aria-label="今日 食べたい もの">⭐</span>':""}</button>`).join("")}</div></div>`:""}
+  <button type="button" class="primary otfeed rmgo${o.left?"":" off"}" id="otFeed"${o.left&&!otBusy?"":" disabled"}>${otFoodSVG(pk)} ${nm}を あげる <small>(のこり ${o.left}${pk==="fish"?"ひき":""})</small></button>
+  ${gaBox(o)}${top?bt(top,"primary otfeed rmgo"):""}${B.length?`<div class="rmw">${B.map(b=>bt(b,"rmb")).join("")}</div>`:""}
+  ${st&&!otSetDue(o)?otSetBox(o):""}${mv?otMvBox(o):""}${rmSoon(o)}</div>`;}
+function otCard65(g,o,v){rmBg(); const nm=esc(o.name), fn=esc(v.fname), t=goDay(g.ms,today()), n=(t.study?1:0)+(t.ball?1:0), L=Array.from(v.line).length, kept=sdGet("ot-tip")||sdGet("df-t");
+  return `<section class="panel otter art rm" id="otterCard"><h2>${otH2()}${nm}の へや</h2>
+  <div class="otroom rmsky ${rmSky()}" style="--hd:${[47,55,61,62,60][o.st]}"><button type="button" class="otpic st${o.st}${otHop?" hop":""}${OTGENKI&&otDance?" dance":""}" id="otPet" aria-label="${nm}を なでる">${v.petIn}${OTWAZA&&otShow?`<span class="rmshow"><span class="otshow otshow-${otShow}" aria-hidden="true">${otDecoSVG("ball")}</span></span>`:""}</button>
+  ${o.st>=4?`<button type="button" class="otpic otfr" id="otFriend" aria-label="友だちの ${fn}を なでる">${otterSVG(otFrJoy?"happy":otEat?"eat":v.mood==="hungry"?"sleepy":"idle","",otLook(o,true))}</button>`:""}
+  <p class="otbub${L>95?" xl":L>56?" l":""}" id="otBub">${esc(v.line)}</p>${v.shown.length?`<div class="otdecos">${v.shown.map(d=>`<button type="button" class="otdeco" data-otdeco="${d[0]}" aria-label="${d[1]}で 遊ぶ">${otDecoSVG(d[0])}</button>`).join("")}</div>`:""}${OTFAM?otFamRow(o):""}</div>
+  ${rmFeed(o,g,v.asa,v.mv)}
+  ${rmFold("otGochi",`${goPic(goNext(o)[1])} ごちそう チャレンジ`,n>1?"✓ できたね!":`${n} / 2`,goCard(g,true))}
+  ${rmFold("otStudy",`${otIco("ball")} ${nm}に サッカーを 教える`,kept?"つづきが あるよ":"",(OTMORE?otQuizBox(o):"")+(OTDF?dfBox(o):"")+(OTGROW?(OTASK?otAskBox(o):otTeachBox(o))+(OTWAZA?otWazaBox(o):""):""))}</section>
+  ${OTFC?otFcGo(g):""}
+  <section class="panel otter art" id="otMore"><h2>${nm}の こと</h2>
+  ${otGenkiBox(o,v.gk)}<p class="otstat"><b>${nm}</b> (${o.st>=4?otIco("medal"):""}${v.stn}) ・ 食べた エサ: <b>${o.fed}</b>ひき ・ お世話した 日: <b>${otCare(o)}</b>日${o.st>=4?` ・ 友だち: <b>${fn}</b>`:""}</p>
+  ${stCard()}
+  <p class="muted" id="otHow">${otHowT()}</p>${OYATSU?oyLeft(o,g.es)?`<p class="muted" id="oyWhy">👪 おうちの人に ノートを 見せたから、 おやつが とどいたよ!</p>`:oyBox(o,g):""}
+  ${otDiaryRoom(g)}
+  ${OTGROW?otPlanBox(o,g):""}
+  ${otBookBox(o)}
+  ${otFoodBook(o)}
+  ${otDressBox(o)}
   ${OTGROW?otParent():""}
-  <div class="row"><button type="button" class="ghost mini" id="otRename"${otBusy?" disabled":""}>名前を かえる</button>${o.st>=4?`<button type="button" class="ghost mini" id="otFName"${otBusy?" disabled":""}>友だちの 名前</button>`:""}${OTFAM?OTFAMD.slice(0,otFamCount(o)).map((d,i)=>`<button type="button" class="ghost mini" data-otfname="${i}"${otBusy?" disabled":""}>${esc(otFamName(o,i))}の 名前</button>`).join(""):""}</div></section>`;}
+  ${otNamesBox(o)}</section>`;}
 function otFeedRow(o,g,asa){return `<div class="otfeedrow" id="otFeedRow">
   ${asa?`<button type="button" class="primary otfeed otasa" id="otAsa"${otBusy?" disabled":""}>☀️ 朝ごはんを あげる <small>(朝だけ)</small></button>`:""}
   ${otFoodBox(o)}${otSetBox(o)}${asa&&OTFOOD&&otPickOk(o)!=="fish"?`<p class="muted">朝ごはんも ${otFoodName(otPickOk(o))}を あげるよ。</p>`:""}
@@ -3214,7 +3397,7 @@ function otRibbon(svg,st){if(!OTART)return svg; const A=(OTPX.a[OTSTG[st]+"_idle
   return svg.replace("</svg>",r(29,-1,3,"#ff6fa5")+r(35,-1,3,"#ff6fa5")+r(29,0,9,"#ff6fa5")+r(29,1,9,"#ff6fa5")+r(32,0,3,"#d6447f")+r(32,1,3,"#d6447f")+r(29,2,3,"#ff6fa5")+r(35,2,3,"#ff6fa5")+"</svg>");}
 function otFamRow(o){const n=otFamCount(o); if(!n)return ""; const st=Math.max(0,Math.min(4,o.st|0));
   return `<div class="otfams" id="otFams">${OTFAMD.slice(0,n).map((d,i)=>{const nm=otFamName(o,i), sv=otterSVG("idle","",{st:i?0:st,blink:true,color:otColor()});
-    return `<button type="button" class="otpic otfm ${i?"otbaby":"otgirl"}${otFamJoy===i?" hop":""}" data-otfam="${i}" aria-label="${esc(nm)}を なでる">${i?sv:otRibbon(sv,st)}<span class="otfm-n">${esc(nm)}</span></button>`;}).join("")}</div>`;}
+    return `<button type="button" class="otpic otfm ${i?"otbaby":"otgirl"}${otFamJoy===i?" hop":""}" data-otfam="${i}" aria-label="${esc(nm)}を なでる">${i?sv:otRibbon(sv,st)}<span class="otfm-n${ROOM65&&nm.length>4?" long":""}">${esc(nm)}</span></button>`;}).join("")}</div>`;}
 function otFamNext(o){const c=otCare(o), n=otFamCount(o), nx=OTFAMD[n];
   return `<p class="muted" id="otFamNext">お世話した 日: <b>${c}</b>日 ・ ${nx?`あと ${nx-c}日で ${n?"家族が ふえるよ":"家族が 来るよ"}(${otFamKind(n)})`:"家族が みんな そろったよ!"}</p>`;}
 function otFamPet(i){const o=lastG&&otterPass(profile,lastG.es,lastG.ms); if(!o||i<0||i>=otFamCount(o))return; const L=OTFAMSAY[i?1:0];
@@ -3375,7 +3558,7 @@ function otParent(){return `<details class="otd" id="otWhy"${OTOPEN.otWhy?" open
   ${OTGENKI?`${OTKIND?`<li>元気: 書いた 日・教えた 日は 元気 いっぱいで、 ダンスを 見せます。 休んだ 日数で 元気が 下がる ことは ありません。 何日か 休んだ あとに 開いた ときも「あっ、 来て くれた!」と うれしい 一言を 言い、 せめる・さみしがる・ねだる 言葉は 言いません。 書く 理由が「カワウソが かわいそう」に ならない ための しくみです。</li>`:`<li>元気: 3日 ノートも 教えるのも ないと さみしそうに なりますが、 ノート 1さつか 1つ 教えるだけで すぐ 元気に もどります。 小さく なったり、 物が なくなったり、 せめる 言葉を 言ったり は しません。 強い ばつは 自分から やる 気持ちを 下げやすい ためです。 書いた 日・教えた 日は 元気 いっぱいで、 ダンスを 見せます。</li>`}`:""}
   ${OTFAM?`<li>家族: 魚を あげた 日の 合計が ${OTFAMD.join("・")}日に なると、 家族の カワウソが 来ます。 れんぞくでは 数えないので、 休んだ 日が あっても へりません。</li>`:""}
   ${OTTALK?`<li>一言: なでると、 時間・曜日・きせつ・今日の ノート(しあい・練習)・元気・育ち方${OTFAM?"・家族":""}に 合わせた 言葉も 言います。 言葉が ふえても、 ごほうびは 同じです。</li>`:""}
-  ${OTFC?`<li>カワウソFC: へやの 上の「⚽ カワウソFC」から 入ります。 カワウソたちの チームに、 シュート・パス などの コツを 自分の 言葉で 教えると(1日 ${OTFCDAY}回まで)、 その のうりょくが 上がり、 動物の チームと しあいが できます。 しあいは いつもと 同じ しくみで、 しあいチケットを 1まい 使います。 自分の チームの きろく・のうりょくは かわりません。 教える ことが 自分の 学びに なる(教えて 学ぶ)ための しくみです。</li>`:""}${OTDF?`<li>1対1 とっくん: カワウソが「すぐ 足を 出して ぬかれる」と こまって います。 動画などで 調べ、 5つの 中から 正しい コツを えらび(2つは ちがう もの)、 自分の 言葉で 教えると、 お礼に とくべつな おやつを 食べます(1日 1つ、 全部で 3回)。 ちがう ものを えらんでも 何も へりません。 次の 日からは「ためせた?」と 聞きます(きろくだけ)。 中身は JFA の トレセンの 練習メニュー(かまえ・間合い、 ドリブルが 大きく なった ときに 体を 入れて 取る、 スピードを 落として おくらせる)と、 子ども向けの コーチの 本や サイト(速く 近づいて 近くで ゆっくり 止まる、 ひざを 曲げて ななめに かまえる、 味方が 来るまで おくらせる)に そって います。</li>`:""}
+  ${OTFC?`<li>カワウソFC: へやの ${ROOM65?"下":"上"}の「⚽ カワウソFC」から 入ります。 カワウソたちの チームに、 シュート・パス などの コツを 自分の 言葉で 教えると(1日 ${OTFCDAY}回まで)、 その のうりょくが 上がり、 動物の チームと しあいが できます。 しあいは いつもと 同じ しくみで、 しあいチケットを 1まい 使います。 自分の チームの きろく・のうりょくは かわりません。 教える ことが 自分の 学びに なる(教えて 学ぶ)ための しくみです。</li>`:""}${OTDF?`<li>1対1 とっくん: カワウソが「すぐ 足を 出して ぬかれる」と こまって います。 動画などで 調べ、 5つの 中から 正しい コツを えらび(2つは ちがう もの)、 自分の 言葉で 教えると、 お礼に とくべつな おやつを 食べます(1日 1つ、 全部で 3回)。 ちがう ものを えらんでも 何も へりません。 次の 日からは「ためせた?」と 聞きます(きろくだけ)。 中身は JFA の トレセンの 練習メニュー(かまえ・間合い、 ドリブルが 大きく なった ときに 体を 入れて 取る、 スピードを 落として おくらせる)と、 子ども向けの コーチの 本や サイト(速く 近づいて 近くで ゆっくり 止まる、 ひざを 曲げて ななめに かまえる、 味方が 来るまで おくらせる)に そって います。</li>`:""}
   ${GOCHI?`<li>ごちそう: 同じ 日に「動画で 勉強」(見て 分かった ことを ${GOCHARS}字)と「ボールで やってみる」(2分 タイマー)の 両方を すると、 カワウソに ごちそうを 1つ あげられます(1日 1つ、 魚の 1日 ${OTDAY}びきとは べつ)。 見た ことを すぐ 体で ためす ための しくみです。 本当に 見たか、 やったかを アプリは たしかめられないので、「何を 見たの?」「やって 見せて」と 声を かけて あげてください。</li>`:""}
   ${OYATSU?`<li>おやつ: ノートに スタンプか コメントを つけて くださると、 カワウソに とくべつな おやつが 1つ とどきます(ノート 1さつに 1つ)。 あげると よろこんで おどります。 魚の 数や 育ち方には 数えません。</li>`:""}
   ${OTSET?`<li>朝ごはん: 夕方 5時から${NIGHT?" お休みの 時こくまでに(その日の ノートを 書いた あとは 昼でも)":" 夜までに"}「明日の 朝ごはんを セット」すると、 次の 日に アプリを 開いた ときに 食べた ことに なります(1日 3びきの 中)。 朝に 開く 時間が なくても 安心です。</li>`:""}
@@ -3534,7 +3717,7 @@ function otGkRow(o,lonely){const st=Math.max(0,Math.min(4,o.st|0)), dr=otLook(o)
   if(dr==="scarf")return st>=2&&otColor().toLowerCase()===TEAMCOLORS[0]?(st>=4?"scmedal":"teen"):"";
   if(dr==="band")return st>=4&&!lonely?"master":"";
   return dr?"":st>=4?"medal":st>=2?"adult":OTGKS[st];}
-function otGkImg(st,row,src,cls){const k=OTGK.k[row], z=OTGK.h[st]/k[2]; return `<img class="otgk${cls?" "+cls:""}" src="${src}" width="${Math.round(k[0]*z)}" height="${Math.round(k[1]*z)}" alt="" aria-hidden="true" draggable="false">`;}
+function otGkImg(st,row,src,cls){const k=OTGK.k[row], z=OTGK.h[st]/k[2]; return `<img class="otgk${cls?" "+cls:""}" src="${src}" width="${Math.round(k[0]*z)}" height="${Math.round(k[1]*z)}"${ROOM65?` style="width:calc(var(--u,.46px)*${(k[0]*z*2.154).toFixed(1)});height:calc(var(--u,.46px)*${(k[1]*z*2.154).toFixed(1)})"`:""} alt="" aria-hidden="true" draggable="false">`;}
 function otPetIn(o){const mood=otterMood(o), gk=otGenki(o), lone=gk.s==="lonely", st=Math.max(0,Math.min(4,o.st|0));
   if(otDance&&(otHop||otEat||otPlay||otShow)){otDance=false; clearTimeout(otDanceT);}
   if(OTGENKI&&OTART){if(otDance){const row=otGkRow(o,false); if(row)return `<span class="otgkd">${OTGK.d[row].map((u,i)=>otGkImg(st,row,u,"f"+i)).join("")}</span>`;}
@@ -3699,7 +3882,7 @@ function fcMvpPick(j){const L=live; if(!FCMVP||!L||!L.done||!L.ot||L.mvp||!L.ot.
   const f=$("#closeLive"); if(f){try{f.focus({preventScroll:true});}catch(err){f.focus();}}}
 const fcCardOf=i=>FCMORE?FCDECK[i].t:i<OTALL.length?OTALL[i]:["🐘","どうぶつ オールスターズ",OTEXB,"いろいろな 動物の 力を 合わせた プレー"];
 const fcCardsOf=l=>{const a=[]; if(FCMORE){FCDECK.forEach((c,i)=>{if(c.g(l))a.push(i);}); return a;} for(let i=0;i<Math.min(l.i,OTALL.length);i++)a.push(i); if(l.ex>0)a.push(OTALL.length); return a;};
-const fcCardFace=i=>{const t=fcCardOf(i); return `<span class="fcc-f">${(FCMORE?FCDECK[i].ex:i===OTALL.length)?fcEmb():""}<span class="anm-i">${anmPic(t[0])}</span><span class="fcc-n">${esc(t[1])}</span><small>とくい: ${esc(t[3])}</small></span>`;};
+const fcCardFace=i=>{const t=fcCardOf(i); return `<span class="fcc-f">${(FCMORE?FCDECK[i].ex:i===OTALL.length)?fcEmb():""}<span class="anm-i">${anmPic(t[0])}</span><span class="fcc-n">${esc(t[1]).replace("ぴょんぴょん","ぴょんぴょん<wbr>")}</span><small>とくい: ${esc(t[3])}</small></span>`;};
 const fcCardBack=i=>`<span class="fcc-b"><small>${esc(fcCardOf(i)[1])}から <span class="nw">学んだ コツ</span></small><span class="fcc-t">${esc(FCMORE?FCDECK[i].tip:FCTIPS[i])}</span></span>`;
 function fcCardGot(L){if(!FCCARD||!L.res.win)return ""; const b=otlOf(L.base), n=otlOf(game), i=FCMORE?FCDECK.findIndex(c=>c.g(n)&&!c.g(b)):n.i>b.i?b.i:!b.ex&&n.ex>0?OTALL.length:-1; if(i<0)return "";
   return `<div class="fccardgot" id="fcCardGot"><b>${fcIco("cards","fcgot")}どうぶつカード ゲット!</b><div class="fccard got">${fcCardFace(i)}${fcCardBack(i)}</div></div>`;}
@@ -3720,7 +3903,7 @@ function fcWazaList(o){if(!FCWAZA)return ""; const lv=otFcLv(o); let n=0;
     return FCART?`<span class="fchs fchsp${ok?"":" lock"}">${fcHsImg(k+FCHSLV[j])}<span>${tx}</span></span>`:`<span class="fchs${ok?"":" lock"}">${tx}</span>`;}).join("")}</li>`;}).join("");
   return `<details class="otd" id="fcHs"${OTOPEN.fcHs?" open":""}><summary>${fcIco("waza","fcsum")}ひっさつわざ (${n} / ${OTFCA.length*2})</summary><ul class="fchsl">${li}</ul><p class="muted">教えて Lv.${FCHSLV[0]}と Lv.${FCHSLV[1]}に なると おぼえるよ。 しあいで 使うよ!</p></details>`;}
 function otFcGo(g){const o=g&&otterPass(profile,g.es,g.ms); if(!o)return ""; const tp=otPower(o), op=otOpp();
-  return `<section class="panel otfcgo" id="otFcGo"><button type="button" class="primary" id="fcOpen">⚽ ${esc(otTeamName(o))}</button><span class="muted">チーム力 <b>${Math.round(tp.total)}</b> ・ 次の 相手 ${op.ex?fcEmb():""}<span class="anm-i">${anmPic(op.e)}</span> ${esc(op.n)}</span></section>`;}
+  return `<section class="panel otfcgo${ROOM65?" w":""}" id="otFcGo"><button type="button" class="${ROOM65?"rmb":"primary"}" id="fcOpen">⚽ ${esc(otTeamName(o))}</button><span class="muted">チーム力 <b>${Math.round(tp.total)}</b> ・ 次の 相手 ${op.ex?fcEmb():""}<span class="anm-i">${anmPic(op.e)}</span> ${esc(op.n)}</span></section>`;}
 function fcTell(m){fcMsg=m; const p=$("#fcMsg"); if(p)p.textContent=m; say(m);}
 async function fcTeach(v){if(otBusy||!OTFC||!OTTER||!loaded()||!profReady||!lastG)return; const o=otterPass(profile,lastG.es,lastG.ms); if(!o)return;
   if(otFcToday(o)>=OTFCDAY){render(); return;} const A=OTFCA.find(a=>a[0]===fcArea); if(!A){fcTell("教える ことを 上から えらんでね!"); return;}
@@ -4456,7 +4639,7 @@ const OTGK={"d":{"baby":["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEUAAABD
 const OTICO2=1;
 const OTIMG={"face":"data:image/png;base64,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","book":"data:image/png;base64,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","whistle":"data:image/png;base64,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","present":"data:image/png;base64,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"};
 const otImg=(k,cls)=>`<img class="otimg${cls?" "+cls:""}" src="${OTIMG[k]}" alt="" aria-hidden="true" draggable="false">`;
-if(OTICO2)Object.assign(MSI,{ot_book:OTIMG.book,ot_present:OTIMG.present});
+if(OTICO2)Object.assign(MSI,{ot_book:OTIMG.book,ot_present:OTIMG.present,ot_face:OTIMG.face});
 const OTICO=1;
 let otHeadC="";
 function otHead(cls){if(OTICO2&&OTICO)return otImg("face","othead"+(cls?" "+cls:"")); if(!OTICO||!OTART||!OTPX.f.kid_idle)return ""; const A=OTPX.a.kid_idle;
@@ -6025,7 +6208,7 @@ function showStatus(){
   const st=$("#status"), t=flashMsg||base; st.hidden=!t; if(st.textContent!==t)st.textContent=t;
 }
 function render(){
-  if(ONEWAY){const ap=$("#app"); if(ap)ap.classList.toggle("nocard",tab==="write"||tab==="notes"||tab==="otter");}
+  if(ONEWAY){const ap=$("#app"); if(ap){ap.classList.toggle("nocard",tab==="write"||tab==="notes"||tab==="otter"); ap.classList.toggle("rmt",ROOM65&&tab==="otter"); ap.classList.toggle("rmx",ROOM65&&tab==="otter"&&otView!=="fc"&&!otEdit);}}
   if(PGATE)pgSweep();
   if(tab!=="match"||live){shopSheet=null;shopTry=null;gearMenu=null;}
   checkKept(); checkKeptM(); proTapsGo(); drawnDay=today(); if(KEEPTXT)goneSettle();
@@ -6705,7 +6888,7 @@ $("#view").addEventListener("click",async e=>{
   if(b.dataset.film){storyOpen(b.dataset.film);return;} if(/^stOpen[23]?$/.test(b.id)){storyOpen(+b.id.slice(6)||1);return;}
   if(b.id==="goFeed"){await goFeed();return;} if(b.id==="goStart"){goStart(true);return;} if(b.id==="goStop"){goStart(false);return;} if(b.dataset.gochi){goOpen(b.dataset.gochi);return;}
   if(b.id==="oyFeed"){await oyFeed();return;}
-  if(b.id==="otGoTeach"){go("otter"); const f=$("#otQ"); if(f)f.scrollIntoView({block:"start"}); return;}
+  if(b.id==="otGoTeach"){OTOPEN.otStudy=true; go("otter"); const f=$("#otQ"); if(f)f.scrollIntoView({block:"start"}); return;}
   if(OTFC){
     if(b.id==="fcOpen"){otView="fc"; otSay=""; fcMsg=""; render(); window.scrollTo(0,0); const f=$("#fcBack"); if(f)f.focus({preventScroll:true}); return;}
     if(b.id==="fcBack"){otView=""; otSay=""; render(); window.scrollTo(0,0); const f=$("#fcOpen"); if(f)f.focus({preventScroll:true}); return;}
@@ -6969,13 +7152,37 @@ function celebrate(before,gain,after,ticket,handoff,opt){
   const banners=bn.map(([c,h],i)=>`<div class="${c}"${i?"":' id="ovban"'}>${h}</div>`).join("");
   const pl=written(o.plan)?String(o.plan).trim():"", plan=pl?`<div class="trygoal" id="ovplan"><span class="label">${o.mk==="learn"?"やってみたい こと":o.mk==="pro"?"まねしたい こと":"次に やってみる こと"}</span><b>${esc(pl)}</b>${pl===curGoal()?`<span class="muted">今の めあてと 同じだね!</span>`:`<button class="ghost" id="ovgoal" type="button">これを めあてに する</button>`}</div>`:"";
   const fo=ONEWAY&&OTTER&&OTTAB&&profReady&&loaded()&&before.es?otterPass(profile,before.es,before.ms):null, fa=fo?otterPass(profile,after.es,after.ms):null,
-    fishN=fa?Math.max(0,fa.got-fo.got):0, ngt=NIGHT&&nightNow(), goN=GOCHI&&fa?goEarn(after.ms)-goEarn(before.ms):0, toOt=!!fa&&(fa.left>0||goN>0)&&!ngt,
+    fishN=fa?Math.max(0,fa.got-fo.got):0, ngt=NIGHT&&nightNow(), goN=GOCHI&&fa?goEarn(after.ms)-goEarn(before.ms):0, toOt=!!fa&&(fa.left>0||goN>0||RW65&&oyLeft(fa,after.es)>0)&&!ngt,
     goT=GOCHI&&fa&&o.mk&&goN<=0?goDay(after.ms,today()):null, goHalf=goT&&!ngt?(goT.study&&!goT.ball?"ball":goT.ball&&!goT.study&&o.mk==="home"?"study":""):"";
   const goLine=goN>0?`<div class="otgot gogot" id="ovgochi">${goPic(goNext(fa)[1])} <b>ごちそう ゲット!</b> 動画で 勉強して、 ボールでも やってみたね!${ngt?" 朝に あげてね。":""}</div>`
     :goHalf?`<div class="otgot gogot" id="ovgohalf">${goPic(goNext(fa)[1])} ${goHalf==="ball"?"次は ボールで 2分 やってみると、 ごちそうが もらえるよ!":"動画でも 勉強すると、 ごちそうが もらえるよ!"} <button class="ghost mini" type="button" id="ovgo">${goHalf==="ball"?"ボールで やってみる":"動画で 勉強する"}</button></div>`:"";
   const fishLine=fa&&(fishN||fa.left)?`<div class="otgot" id="ovfish">${OTICO&&OTART?otIco("fish"):"🐟"} ${fishN?`<b>魚 +${fishN}ぴき!</b> `:""}${ngt?`${esc(fa.name)}は もう ねて いるよ。 魚は 朝に あげてね。`:`${esc(fa.name)}に 魚を ${fa.left}ひき あげられるよ!`}</div>`:"";
+  const askT=o.mk==="learn"?"👪 おうちの人に 教えて あげよう!":o.mk==="pro"?"👪 見た プレーを おうちの人と 話そう!":o.mk==="home"?"👪 やった 遊びを おうちの人に 話そう!":o.mk==="mini"?"👪 遊んだ ミニゲームを おうちの人に 話そう!":o.mk==="teach"?"👪 弟に 教えた ことを おうちの人に 話そう!":o.mk==="run"?"👪 やった 練習を おうちの人に 話そう!":o.mk==="video"&&vparOpen(after,handoff)?`👪 おうちの人と いっしょに ふり返ろう! コメントで +${VIDEOPARENT}\u00a0XP`:"👪 次は おうちの人の 番!";
+  const rwNew=()=>{rmBg(); const nm=esc(fa.name), k=ngt?"":cutKey("k1",fa), oyN=Math.max(0,oyEarn(after.es)-oyEarn(before.es)), hk=n=>`${n}${n%10===3?"び":[0,1,6,8].includes(n%10)?"ぴ":"ひ"}き`, hd=fishN?`魚 +${hk(fishN)}!`:goN>0?"ごちそう ゲット!":oyN?`おやつ +${oyN}こ!`:"",
+      tk=ticket?Math.max(1,tickets(after)-tickets(before)):0, pt=PTKINDS.reduce((n,[t])=>n+(gp&&gp[t]||0),0), snack=!!(o.note&&OYATSU&&showCan(o.note)&&!showSeen(o.note)), calm=!!(o.note&&scaredDay(o.note)),
+      sub=!(fishN||goN>0||oyN||fa.left)?"":ngt?`${nm}は もう ねて いるよ。 ${fishN?"魚":goN>0?"ごちそう":oyN?"おやつ":"魚"}は 朝に あげてね。`:fa.left?`${nm}に 魚を ${hk(fa.left)} あげられるよ!`:oyN?`${nm}に とくべつな おやつが とどいたよ!`:"";
+    return `<div class="reward rw65" role="dialog" aria-modal="true" aria-label="けっか" aria-describedby="ovbig${sub?" ovfish":""}${bn.length?" ovban":""}">
+    <div class="rwpic rmsky ${ngt?"yoru":rmSky()}" aria-hidden="true">${k?`<i class="rwk" style="background-image:url(${cutB(k)})"></i>`:otterSVG(ngt?"sleepy":"happy","",otLook(fa))+(ngt?"":otDecoSVG("fish"))}</div>
+    ${hd?`<div class="rwh" id="ovbig">${hd}</div>`:`<div class="big" id="ovbig">+${gain.sum} XP</div>`}${sub?`<p class="rws" id="ovfish">${sub}</p>`:""}${goN>0?goLine+banners:banners+goLine}
+    ${lvup?`<div class="lvup">レベルアップ! Lv.${after.level}${after.level>=MAXLV?" MAX!":""}</div>${rankOf(after.level)!==rankOf(before.level)?`<div><b>「${rankOf(after.level)}」になった!</b></div>`:""}`:""}${starUp?`<div class="lvup">★ ゲット! ★×${after.stars}</div>`:""}
+    ${hd||tk||pt?`<p class="rwc">${hd?`<span>+${gain.sum} XP</span>`:""}${tk?`<span>チケット +${tk}</span>`:""}${pt?`<span>練習ポイント +${pt}</span>`:""}</p>`:""}
+    ${looks.length?`<div class="newmate"><div class="ava look">${pixSVG(Object.assign(heroOpts(after,equipNow()),{crop:lookCrop,label:heroName()}),"lk")}</div><div><b>新しい すがた!</b><br><span class="muted">${esc(looks.join("、"))}</span></div></div>`:""}
+    ${newSkills.map(s=>`<div><span class="sk${s.lv===2?" gold":""}">${s.lv===2?"★ ":""}${esc(s.n)}</span> ${s.lv===2?"が ゴールドスキルに なった!":"を おぼえた!"}</div>`).join("")}
+    ${newWaza.map(x=>`<div class="wzget"><span class="sk${x.lv===2?" gold":""}">${x.lv===2?"★ ":""}${x.n}</span> ${x.lv===2?"が ゴールドに なった!":"を おぼえた! しあいで 使えるよ!"}</div>`).join("")}
+    ${newMates.map(m=>`<div class="newmate"><div class="ava">${pixSVG(mateOpts(m),"n"+m.id)}</div><div><b>${esc(m.n)}(${m.pos})が なかまに なった!</b><br><span class="muted">${esc(m.cat)}</span><br><button class="ghost mini" type="button" data-ovmname="${m.id}" style="margin:6px 0 0">名前を かえる</button></div></div>`).join("")}
+    ${newMake.length?`<div class="craft-ask"><b>🔨 ${esc(GEAR[newMake[0]].n)}${newMake.length>1?" など":""}が 作れるよ!</b><button class="ghost" type="button" id="ovcraft">こうぼうへ</button></div>`:""}
+    <div class="rwgo">${toOt?`<button class="primary" type="button" id="ovotter">${nm}に あげに 行く</button>`:`<button class="primary" type="button" id="ovok">${calm?"OK":"やったね!"}</button>`}</div>
+    ${handoff?`<button class="rmb" type="button" id="ovpar">👪 おうちの人に 見せる ${snack?`<small id="ovshow">(${nm}の おやつ)</small>`:askT.indexOf("次は おうちの人の 番")<0?`<small class="rwa">${askT.replace("👪 ","")}</small>`:""}</button>`:""}${plan}
+    ${toOt||ngt?"":ticket?`<button class="rmb" type="button" id="ovmatch">しあいに 行く</button>`:o.noTk&&!dayFull()?`<button class="rmb" type="button" id="ovwrite">ノートを 書く</button>`:""}
+    ${o.noTk?`<p class="muted" id="ovtkn">${dayFull()?"明日 ":""}ノートを 書くと、ミッションで また しあいチケットを もらえるよ!</p>`:""}
+    <details id="ovmore"><summary>もらった XPを くわしく 見る</summary>
+    <ul>${gain.parts.map(p=>`<li${p[2]==="msn"||p[2]==="stk"?` class="${p[2]}"`:""}><span>${esc(p[0])}</span><b>+${p[1]}</b></li>`).join("")}</ul>
+    <p class="muted">${after.level>=MAXLV?`MAX! 次の ★まで あと ${toNext(after)} XP`:`次のレベルまで あと ${toNext(after)} XP`}</p>${matGot}${ptGot}
+    ${ticket?`<p><b>しあいチケット +${tk}</b> <span class="muted">(今 ${tickets(after)}まい)</span></p>`:""}
+    ${ticket&&o.note&&Date.now()<Date.parse(TKFREEGATE)&&(before.mleft||0)<TKPERNOTE?`<p class="muted" id="ovtkm">ミッションを クリアしても、しあいチケットを もらえるよ! (${TKPERNOTE}まいまで)</p>`:""}</details>
+    ${toOt?`<button class="rwl" type="button" id="ovok">${tab==="home"?"ホームへ":"とじる"}</button>`:""}</div>`;};
   const ov=document.createElement("div"); ov.className="overlay";
-  ov.innerHTML=`<div class="reward" role="dialog" aria-modal="true" aria-label="けっか" aria-describedby="ovbig${bn.length?" ovban":""}">
+  ov.innerHTML=RW65&&fa?rwNew():`<div class="reward" role="dialog" aria-modal="true" aria-label="けっか" aria-describedby="ovbig${bn.length?" ovban":""}">
     <div class="big" id="ovbig">+${gain.sum} XP</div>${banners}
     ${lvup?`<div class="lvup">レベルアップ! Lv.${after.level}${after.level>=MAXLV?" MAX!":""}</div>${rankOf(after.level)!==rankOf(before.level)?`<div><b>「${rankOf(after.level)}」になった!</b></div>`:""}`:""}
     ${starUp?`<div class="lvup">★ ゲット! ★×${after.stars}</div>`:""}
@@ -6989,7 +7196,7 @@ function celebrate(before,gain,after,ticket,handoff,opt){
     ${ticket&&o.note&&Date.now()<Date.parse(TKFREEGATE)&&(before.mleft||0)<TKPERNOTE?`<div class="muted tkask" id="ovtkm">ミッションを クリアしても、しあいチケットを もらえるよ! (${TKPERNOTE}まいまで)</div>`:""}
     ${o.noTk?`<div class="tkask" id="ovtkn"><b>${dayFull()?"明日 ":""}ノートを 書くと、ミッションで また しあいチケットを もらえるよ!</b></div>`:""}
     ${newMake.length?`<div class="craft-ask"><b>🔨 ${esc(GEAR[newMake[0]].n)}${newMake.length>1?" など":""}が 作れるよ!</b><button class="ghost" type="button" id="ovcraft">こうぼうへ</button></div>`:""}
-    ${handoff?`<div class="handoff-ask"><b>${o.mk==="learn"?"👪 おうちの人に 教えて あげよう!":o.mk==="pro"?"👪 見た プレーを おうちの人と 話そう!":o.mk==="home"?"👪 やった 遊びを おうちの人に 話そう!":o.mk==="mini"?"👪 遊んだ ミニゲームを おうちの人に 話そう!":o.mk==="teach"?"👪 弟に 教えた ことを おうちの人に 話そう!":o.mk==="run"?"👪 やった 練習を おうちの人に 話そう!":o.mk==="video"&&vparOpen(after,handoff)?`👪 おうちの人と いっしょに ふり返ろう! コメントで +${VIDEOPARENT}\u00a0XP`:"👪 次は おうちの人の 番!"}${o.note&&showCan(o.note)&&!showSeen(o.note)?` <span id="ovshow">スタンプか コメントを もらうと、しあいチケット +${SHOWTK}!</span>`:""}</b><button class="ghost" type="button" id="ovpar">おうちの人に わたす</button></div>`:""}
+    ${handoff?`<div class="handoff-ask"><b>${askT}${o.note&&showCan(o.note)&&!showSeen(o.note)?` <span id="ovshow">スタンプか コメントを もらうと、しあいチケット +${SHOWTK}!</span>`:""}</b><button class="ghost" type="button" id="ovpar">おうちの人に わたす</button></div>`:""}
     <div class="row" style="justify-content:center">${toOt?`<button class="ghost" type="button" id="ovotter">カワウソに あげに 行く</button>`:ticket&&!ngt?`<button class="ghost" type="button" id="ovmatch">しあいに 行く</button>`:o.noTk&&!dayFull()?`<button class="ghost" type="button" id="ovwrite">ノートを 書く</button>`:""}<button class="primary" type="button" id="ovok" style="flex:1">${o.note&&scaredDay(o.note)?"OK":"やったね!"}</button></div></div>`;
   document.body.appendChild(ov);
   const born=Date.now(), early=()=>Date.now()-born<500, close=f=>{ov.remove(); const el=f&&o.focus&&document.querySelector(o.focus); if(el)el.focus();};
@@ -7008,7 +7215,7 @@ function celebrate(before,gain,after,ticket,handoff,opt){
   ov.querySelectorAll("[data-ovmname]").forEach(x=>x.addEventListener("click",()=>{if(early())return;close();go("team");mateEdit=x.dataset.ovmname;render();const f=$("#mn-in");if(f){f.focus();try{f.select();}catch(err){}}}));
   ov.addEventListener("click",ev=>{if(ev.target===ov&&!early())close(true)});
   const rw=ov.querySelector(".reward");
-  ov.querySelector("#ovok").focus({preventScroll:true}); rw.scrollTop=0;
+  (RW65&&ov.querySelector("#ovotter")||ov.querySelector("#ovok")).focus({preventScroll:true}); rw.scrollTop=0;
 }
 
 mdraft=keptMissions(); mdDay=today();
@@ -7034,8 +7241,8 @@ const EMOKEY={"😣":"face_1","😕":"face_2","🙂":"face_3","😄":"face_4","�
   "💪":"power","✨":"goodplay","🗣":"cue","🎉":"news","🔨":"workshop","📓":"notebonus","💡":"hint","✏":"more","👏":"stamp_fun",
   "🎬":"video","🔍":"learn","🌟":"pro","🏠":"home","🍚":"meal1","🍜":"meal2","🚲":"bike","🛡":"prep","🦶":"foot","👪":"parent"};
 const EMOSTAMP={"👀":"stamp_read","🔥":"stamp_nice","📣":"stamp_voice","⚽":"stamp_get","🏃":"stamp_run","😊":"stamp_fun"};
-const EMORE=/(🥅|👟|🧲|🧤|🏆|🌙|🐾|📋|🤝|🎁|😣|😕|🙂|😄|🤩|☀|☁|☔|⛄|❓|🎤|👀|📣|💛|😤|🏅|🎯|📈|📅|💪|✨|🗣|🎉|🔨|📓|💡|✏|👏|🎬|🔍|🌟|🏠|🍚|🍜|🚲|🛡|🦶|👪|🔥|⚽|🏃|😊|⭐)️?/g;
-function emoKey(e,t,n){if(FCART&&e==="🏅"&&MSI.fc_mvp&&n.parentElement&&n.parentElement.closest(".otfc,.fcmvp"))return "fc_mvp";
+const EMORE=/(🦦|🥅|👟|🧲|🧤|🏆|🌙|🐾|📋|🤝|🎁|😣|😕|🙂|😄|🤩|☀|☁|☔|⛄|❓|🎤|👀|📣|💛|😤|🏅|🎯|📈|📅|💪|✨|🗣|🎉|🔨|📓|💡|✏|👏|🎬|🔍|🌟|🏠|🍚|🍜|🚲|🛡|🦶|👪|🔥|⚽|🏃|😊|⭐)️?/g;
+function emoKey(e,t,n){if(e==="🦦")return "ot_face"; if(FCART&&e==="🏅"&&MSI.fc_mvp&&n.parentElement&&n.parentElement.closest(".otfc,.fcmvp"))return "fc_mvp";
   if(EMO4){if(e==="🛡")return /ディフェンス|1対1|とっくん/.test(t)||(n.parentElement&&n.parentElement.closest("#dfBox"))?"fc_defense":"prep";
     if(e==="🤝")return /パス/.test(t)?"fc_pass":"teach_bro";
     if(e==="📣"&&n.parentElement&&n.parentElement.closest("#otFc,.otfc"))return "fc_teach";
